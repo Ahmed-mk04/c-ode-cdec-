@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  
+  <g id="lightbulb">
+    
+    <path d="M 256 66
+             C 211 66 180 99 180 140
+             C 180 165 193 188 215 203
+             C 221 207 225 214 225 222
+             L 225 236
+             C 225 242 229 246 235 246
+             L 277 246
+             C 283 246 287 242 287 236
+             L 287 222
+             C 287 214 291 207 297 203
+             C 319 188 332 165 332 140
+             C 332 99 301 66 256 66 Z" fill="#FFFFFF" />
+
+    
+    <g stroke="#000000" stroke-width="5.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      
+      <path d="M 250 246 L 250 124 L 236 110" />
+      <path d="M 262 246 L 262 124 L 276 110" />
+
+      <path d="M 241 246 L 241 146 L 224 129" />
+      <path d="M 271 246 L 271 146 L 288 129" />
+
+      
+      <path d="M 241 174 L 216 149" />
+      <path d="M 271 174 L 296 149" />
+
+      
+      <path d="M 224 176 L 224 198" />
+      <path d="M 288 176 L 288 198" />
+
+      
+      <path d="M 196 142 L 196 178 L 207 189" />
+      <path d="M 316 142 L 316 178 L 305 189" />
+    </g>
+
+    
+    <g fill="#FFFFFF" stroke="#000000" stroke-width="3.6">
+      
+      <circle cx="233" cy="107" r="5.5" />
+      <circle cx="221" cy="126" r="5.2" />
+      <circle cx="213" cy="146" r="5" />
+      <circle cx="224" cy="172" r="4.5" />
+      <circle cx="224" cy="202" r="4.5" />
+      <circle cx="196" cy="138" r="4.8" />
+      <circle cx="210" cy="192" r="4.8" />
+
+      
+      <circle cx="279" cy="107" r="5.5" />
+      <circle cx="291" cy="126" r="5.2" />
+      <circle cx="299" cy="146" r="5" />
+      <circle cx="288" cy="172" r="4.5" />
+      <circle cx="288" cy="202" r="4.5" />
+      <circle cx="316" cy="138" r="4.8" />
+      <circle cx="302" cy="192" r="4.8" />
+    </g>
+
+    
+    <rect x="225" y="254" width="62" height="12" rx="6" fill="#FFFFFF" />
+    <rect x="225" y="271" width="62" height="12" rx="6" fill="#FFFFFF" />
+    <rect x="237" y="288" width="38" height="12" rx="6" fill="#FFFFFF" />
+  </g>
+
+  
+  <g fill="#FFFFFF">
+    <circle cx="138" cy="283" r="29" />
+    <path d="M 222 252
+             C 188 298 134 334 86 356
+             C 134 366 154 388 130 456
+             C 172 392 204 324 222 252 Z" />
+  </g>
+
+  
+  <g fill="#FFFFFF">
+    <circle cx="374" cy="283" r="29" />
+    <path d="M 290 252
+             C 324 298 378 334 426 356
+             C 378 366 358 388 382 456
+             C 340 392 308 324 290 252 Z" />
+  </g>
+</svg>

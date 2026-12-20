@@ -12,7 +12,7 @@
     "start:backend": "cd backend && npm start",
     "lint": "cd backend && npm run lint && cd ../frontend && npm run lint",
     "format": "cd backend && npm run format && cd ../frontend && npm run format",
-    "test": "node --test tests"
+    "test": "node --test tests/**/*.test.js"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"

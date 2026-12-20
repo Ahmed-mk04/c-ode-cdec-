@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  
+  <circle cx="256" cy="256" r="245" fill="#1D354E" />
+
+  
+  <g id="lightbulb">
+    
+    <path d="M 256 76 C 224 76 202 100 202 128 C 202 146 212 161 227 170 C 232 173 235 178 235 184 L 235 190 C 235 193 237 195 240 195 L 272 195 C 275 195 277 193 277 190 L 277 184 C 277 178 280 173 285 170 C 300 161 310 146 310 128 C 310 100 288 76 256 76 Z" fill="#F7E84A" />
+
+    
+    <g stroke="#1D354E" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      
+      <path d="M 251 195 L 251 122 L 241 112" />
+      <circle cx="238" cy="109" r="4" fill="#F7E84A" />
+
+      
+      <path d="M 261 195 L 261 122 L 271 112" />
+      <circle cx="274" cy="109" r="4" fill="#F7E84A" />
+
+      
+      <path d="M 244 195 L 244 140 L 230 126" />
+      <circle cx="227" cy="123" r="3.8" fill="#F7E84A" />
+
+      
+      <path d="M 268 195 L 268 140 L 282 126" />
+      <circle cx="285" cy="123" r="3.8" fill="#F7E84A" />
+
+      
+      <path d="M 244 162 L 222 140" />
+      <circle cx="219" cy="137" r="3.2" fill="#F7E84A" />
+
+      
+      <path d="M 268 162 L 290 140" />
+      <circle cx="293" cy="137" r="3.2" fill="#F7E84A" />
+
+      
+      <path d="M 230 156 L 230 172" />
+      <circle cx="230" cy="153" r="3" fill="#F7E84A" />
+      <circle cx="230" cy="175" r="3" fill="#F7E84A" />
+
+      
+      <path d="M 282 156 L 282 172" />
+      <circle cx="282" cy="153" r="3" fill="#F7E84A" />
+      <circle cx="282" cy="175" r="3" fill="#F7E84A" />
+
+      
+      <path d="M 213 130 L 213 156 L 220 163" />
+      <circle cx="213" cy="127" r="3" fill="#F7E84A" />
+      <circle cx="222" cy="165" r="2.8" fill="#F7E84A" />
+
+      
+      <path d="M 299 130 L 299 156 L 292 163" />
+      <circle cx="299" cy="127" r="3" fill="#F7E84A" />
+      <circle cx="290" cy="165" r="2.8" fill="#F7E84A" />
+    </g>
+
+    
+    <rect x="234" y="201" width="44" height="7" rx="3.5" fill="#FFFFFF" />
+    <rect x="234" y="213" width="44" height="7" rx="3.5" fill="#FFFFFF" />
+    <rect x="242" y="225" width="28" height="7" rx="3.5" fill="#FFFFFF" />
+  </g>
+
+  
+  <g fill="#FFFFFF">
+    <circle cx="170" cy="218" r="19" />
+    <path d="M 234 195 C 208 232 165 256 132 268 C 166 276 178 292 164 338 C 194 294 218 245 234 195 Z" />
+  </g>
+
+  
+  <g fill="#F7E84A">
+    <circle cx="342" cy="218" r="19" />
+    <path d="M 278 195 C 304 232 347 256 380 268 C 346 276 334 292 348 338 C 318 294 294 245 278 195 Z" />
+  </g>
+
+  
+  <text x="256" y="422" text-anchor="middle" font-family="Montserrat, &#39;Century Gothic&#39;, Arial, sans-serif" font-weight="700" font-size="96" letter-spacing="4">
+    <tspan fill="#FFFFFF">CD</tspan><tspan fill="#F7E84A">E</tspan><tspan fill="#FFFFFF">C</tspan>
+  </text>
+</svg>

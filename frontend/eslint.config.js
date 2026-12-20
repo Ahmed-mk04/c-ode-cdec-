@@ -24,7 +24,7 @@ export default [
       ...react.configs.flat?.recommended?.rules ?? react.configs.recommended.rules,
       ...reactHooks.configs.recommended.rules,
       "react/react-in-jsx-scope": "off",
-      "prop-types": "off",
+      "react/prop-types": "off",
     },
   },
 ];
