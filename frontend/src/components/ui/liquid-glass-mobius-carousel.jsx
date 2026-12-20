@@ -710,10 +710,23 @@ const mobius = {
     // at 4π it is back on its original edge with its original orientation.
     const radius = 1 + .36 * halfCosine;
     if (layout.browse) {
+      // Adjust only the orbit target; the lift, stack and reveal use the original geometry.
+      const orbit = band(angle, .58, layout);
+      if (layout.portrait) {
+        orbit.x *= .85;
+        orbit.y *= .85;
+        // Keep the returning strand visible behind the larger foreground cards.
+        const lift = Math.min(layout.height * .12, layout.width * .22);
+        orbit.y -= lift * Math.max(0, -halfSine) * far;
+        // A tilted lower corner needs extra clearance on near-square stages.
+        const clearance = transition(.13, .24, orbit.y / layout.height);
+        orbit.y -= clearance * layout.cardHeight * .075;
+      }
       return {
-        ...band(angle, .58, layout),
+        ...orbit,
         rx: halfSine * far * 38, ry: sine * halfCosine * 28,
-        rz: halfSine * far * 98 - sine * 24, scale: .66 + .34 * near,
+        rz: halfSine * far * 98 - sine * 24,
+        scale: (.66 + .34 * near) * (layout.portrait ? 1.2 : 1),
       };
     }
     return {
