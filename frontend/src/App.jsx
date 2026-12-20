@@ -7,6 +7,8 @@ import IntroAnimation from './components/IntroAnimation';
 
 const BottomNavBar = lazy(() => import('./components/ui/bottom-nav-bar'));
 const COdeNavBar = lazy(() => import('./components/COdeNavBar'));
+const HeroPreview = lazy(() => import('./components/HeroPreview'));
+const COdeHero = lazy(() => import('./components/COdeHero'));
 
 const currentPath = () => window.location.pathname.replace(/\/+$/, '') || '/';
 
@@ -30,6 +32,18 @@ export default function App() {
     window.history.pushState(null, '', nextPath);
     setPath(nextPath);
     window.scrollTo(0, 0);
+  }
+
+  if (path === '/preview/hero' || path === '/preview/hero-c-ode') {
+    return (
+      <Suspense fallback={null}>
+        {path === '/preview/hero' ? <HeroPreview /> : (
+          <div className="code-hero-preview">
+            <COdeHero />
+          </div>
+        )}
+      </Suspense>
+    );
   }
 
   // Isolated preview of the original component (dedicated URL: /preview).
@@ -94,6 +108,7 @@ export default function App() {
   }
 
   const page = routes.find(route => route.path === path);
+  const isHome = path === '/';
   return (
     <>
       <main
@@ -101,9 +116,16 @@ export default function App() {
         inert={!introDone}
         aria-hidden={introDone ? undefined : true}
         aria-live="polite"
-        style={{ paddingBottom: 'calc(84px + env(safe-area-inset-bottom, 0px))' }}
+        className={isHome ? 'home-page' : undefined}
+        style={isHome
+          ? { position: 'absolute', inset: 0, height: '100dvh', background: '#061B24' }
+          : { paddingBottom: 'calc(84px + env(safe-area-inset-bottom, 0px))' }}
       >
-        {path === '/' ? <Home /> : <h1>{page?.label ?? 'Page not found'}</h1>}
+        {isHome ? (
+          <Suspense fallback={null}>
+            {introDone && <COdeHero />}
+          </Suspense>
+        ) : <h1>{page?.label ?? 'Page not found'}</h1>}
       </main>
       {introDone ? (
         <Suspense fallback={null}>
@@ -112,21 +134,6 @@ export default function App() {
       ) : (
         <IntroAnimation onComplete={() => setIntroDone(true)} />
       )}
-    </>
-  );
-}
-
-function Home() {
-  return (
-    <>
-        <h1>C-ODE</h1>
-        <p>Platform initialization complete. Ready for UI component integration.</p>
-        <p>
-          Open the isolated original-component preview at <a href="/preview">/preview</a>
-        </p>
-        <p>
-          Open the isolated C-ODE preview at <a href="/preview/c-ode">/preview/c-ode</a>
-        </p>
     </>
   );
 }
