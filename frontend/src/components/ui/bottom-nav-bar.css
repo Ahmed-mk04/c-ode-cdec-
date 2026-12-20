@@ -1,0 +1,146 @@
+/* Styles for the original BottomNavBar component (Arunachalam / 21st.dev).
+   Plain CSS equivalents of the component's Tailwind + shadcn theme classes so
+   the existing JavaScript/Vite app can render it without adding Tailwind. */
+.bottom-nav-bar {
+  --bn-card: var(--card, #ffffff);
+  --bn-border: var(--border, #e5e5e5);
+  --bn-sidebar-border: var(--sidebar-border, #e5e5e5);
+  --bn-primary: var(--primary, #171717);
+  --bn-muted: var(--muted, #f5f5f5);
+  --bn-muted-foreground: var(--muted-foreground, #737373);
+  --bn-active-bg: color-mix(in oklab, var(--bn-primary) 10%, transparent);
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 52px;
+  min-width: 320px;
+  max-width: 95vw;
+  padding: 0.5rem;
+  border: 1px solid var(--bn-border);
+  border-radius: 9999px;
+  background-color: var(--bn-card);
+  box-shadow:
+    0 20px 25px -5px rgb(0 0 0 / 0.1),
+    0 8px 10px -6px rgb(0 0 0 / 0.1);
+  color: var(--bn-primary);
+  font-family:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+}
+
+.dark .bottom-nav-bar {
+  --bn-card: var(--card, #171717);
+  --bn-border: var(--border, rgba(255, 255, 255, 0.1));
+  --bn-sidebar-border: var(--sidebar-border, rgba(255, 255, 255, 0.1));
+  --bn-primary: var(--primary, #e5e5e5);
+  --bn-muted: var(--muted, #262626);
+  --bn-muted-foreground: var(--muted-foreground, #a3a3a3);
+  --bn-active-bg: color-mix(in oklab, var(--bn-primary) 15%, transparent);
+
+  border-color: var(--bn-sidebar-border);
+}
+
+.bottom-nav-bar--sticky {
+  position: fixed;
+  right: 0;
+  bottom: 1rem;
+  left: 0;
+  z-index: 20;
+  width: fit-content;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.bottom-nav-bar,
+.bottom-nav-bar *,
+.bottom-nav-bar *::before,
+.bottom-nav-bar *::after {
+  box-sizing: border-box;
+}
+
+/* Tailwind space-x-1 */
+.bottom-nav-bar > .bottom-nav-bar__item + .bottom-nav-bar__item {
+  margin-left: 0.25rem;
+}
+
+.bottom-nav-bar__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 2.5rem;
+  min-width: 44px;
+  min-height: 40px;
+  max-height: 44px;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 9999px;
+  appearance: none;
+  background-color: transparent;
+  color: var(--bn-muted-foreground);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    text-decoration-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    fill 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    stroke 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bottom-nav-bar__item--active {
+  gap: 0.5rem;
+  background-color: var(--bn-active-bg);
+  color: var(--bn-primary);
+}
+
+.bottom-nav-bar__item--inactive {
+  background-color: transparent;
+  color: var(--bn-muted-foreground);
+}
+
+.bottom-nav-bar__item--inactive:hover {
+  background-color: var(--bn-muted);
+}
+
+.bottom-nav-bar__item:focus,
+.bottom-nav-bar__item:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.bottom-nav-bar__icon {
+  display: block;
+  transition:
+    color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    fill 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    stroke 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bottom-nav-bar__label-wrap {
+  display: flex;
+  align-items: center;
+  max-width: 72px;
+  overflow: hidden;
+}
+
+.bottom-nav-bar__label {
+  overflow: hidden;
+  color: var(--bn-primary);
+  font-size: clamp(0.625rem, 0.5263rem + 0.5263vw, 1rem);
+  font-weight: 500;
+  line-height: 1.9;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  user-select: none;
+  transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bottom-nav-bar__label--inactive {
+  opacity: 0;
+}

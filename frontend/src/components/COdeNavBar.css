@@ -1,0 +1,52 @@
+.bottom-nav-bar.code-nav {
+  --bn-card: #142d3a;
+  --bn-primary: #061b24;
+  --bn-active-bg: #f4e542;
+  --bn-muted-foreground: #c5d0d6;
+  --bn-muted: rgb(197 208 214 / 9%);
+  --bn-border: rgb(197 208 214 / 16%);
+  --bn-sidebar-border: var(--bn-border);
+  border-color: var(--bn-border);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 22%);
+  min-width: 0;
+}
+
+.code-nav.bottom-nav-bar--sticky {
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+.code-nav a.bottom-nav-bar__item {
+  text-decoration: none;
+}
+
+.code-nav .bottom-nav-bar__item:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Keep the expanding label and all six icons visible on narrow screens. */
+@media (max-width: 424px) {
+  .code-nav .bottom-nav-bar__item {
+    padding-inline: clamp(3px, calc((95vw - 258px) / 12), 12px);
+    min-width: 0;
+  }
+
+  .code-nav .bottom-nav-bar__icon {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 370px) {
+  .bottom-nav-bar.code-nav {
+    padding-inline: 4px;
+    gap: 0;
+  }
+
+  .bottom-nav-bar.code-nav > .bottom-nav-bar__item + .bottom-nav-bar__item {
+    margin-left: 0;
+  }
+
+  .code-nav .bottom-nav-bar__item {
+    padding-inline: clamp(3px, calc((95vw - 230px) / 12), 10px);
+  }
+}
