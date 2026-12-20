@@ -9,6 +9,8 @@ const BottomNavBar = lazy(() => import('./components/ui/bottom-nav-bar'));
 const COdeNavBar = lazy(() => import('./components/COdeNavBar'));
 const HeroPreview = lazy(() => import('./components/HeroPreview'));
 const COdeHero = lazy(() => import('./components/COdeHero'));
+const MobiusPreview = lazy(() => import('./components/MobiusPreview'));
+const InvestigationDeck = lazy(() => import('./components/InvestigationDeck'));
 
 const currentPath = () => window.location.pathname.replace(/\/+$/, '') || '/';
 
@@ -32,6 +34,16 @@ export default function App() {
     window.history.pushState(null, '', nextPath);
     setPath(nextPath);
     window.scrollTo(0, 0);
+  }
+
+  if (path === '/preview/mobius' || path === '/preview/mobius-c-ode') {
+    return (
+      <Suspense fallback={null}>
+        <div style={{ position: 'absolute', inset: 0 }}>
+          {path === '/preview/mobius-c-ode' ? <InvestigationDeck /> : <MobiusPreview />}
+        </div>
+      </Suspense>
+    );
   }
 
   if (path === '/preview/hero' || path === '/preview/hero-c-ode') {
@@ -118,13 +130,16 @@ export default function App() {
         aria-live="polite"
         className={isHome ? 'home-page' : undefined}
         style={isHome
-          ? { position: 'absolute', inset: 0, height: '100dvh', background: '#061B24' }
+          ? { position: 'absolute', inset: '0 0 auto', minHeight: '100dvh', background: '#061B24' }
           : { paddingBottom: 'calc(84px + env(safe-area-inset-bottom, 0px))' }}
       >
         {isHome ? (
-          <Suspense fallback={null}>
-            {introDone && <COdeHero />}
-          </Suspense>
+          introDone && <>
+            <div style={{ height: '100dvh' }}>
+              <Suspense fallback={null}><COdeHero /></Suspense>
+            </div>
+            <Suspense fallback={null}><InvestigationDeck embedded /></Suspense>
+          </>
         ) : <h1>{page?.label ?? 'Page not found'}</h1>}
       </main>
       {introDone ? (
