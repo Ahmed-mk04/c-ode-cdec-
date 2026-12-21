@@ -12,6 +12,8 @@ const COdeHero = lazy(() => import('./components/COdeHero'));
 const MobiusPreview = lazy(() => import('./components/MobiusPreview'));
 const InvestigationDeck = lazy(() => import('./components/InvestigationDeck'));
 const BracketPreview = lazy(() => import('./features/bracket/BracketPreview'));
+const LeaderboardCinematicPreview = lazy(() => import('./features/leaderboard-cinematic/LeaderboardCinematicPreview'));
+const LiveDisplayPreview = lazy(() => import('./features/live-display/LiveDisplayPreview'));
 
 const currentPath = () => window.location.pathname.replace(/\/+$/, '') || '/';
 
@@ -39,6 +41,14 @@ export default function App() {
 
   if (path === '/preview/bracket') {
     return <Suspense fallback={null}><BracketPreview /></Suspense>;
+  }
+
+  if (path === '/preview/live-display') {
+    return <Suspense fallback={null}><LiveDisplayPreview /></Suspense>;
+  }
+
+  if (path === '/preview/leaderboard-cinematic') {
+    return <Suspense fallback={null}><LeaderboardCinematicPreview /></Suspense>;
   }
 
   if (path === '/preview/mobius' || path === '/preview/mobius-c-ode') {
