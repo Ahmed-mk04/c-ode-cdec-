@@ -11,6 +11,7 @@ const HeroPreview = lazy(() => import('./components/HeroPreview'));
 const COdeHero = lazy(() => import('./components/COdeHero'));
 const MobiusPreview = lazy(() => import('./components/MobiusPreview'));
 const InvestigationDeck = lazy(() => import('./components/InvestigationDeck'));
+const BracketPreview = lazy(() => import('./features/bracket/BracketPreview'));
 
 const currentPath = () => window.location.pathname.replace(/\/+$/, '') || '/';
 
@@ -34,6 +35,10 @@ export default function App() {
     window.history.pushState(null, '', nextPath);
     setPath(nextPath);
     window.scrollTo(0, 0);
+  }
+
+  if (path === '/preview/bracket') {
+    return <Suspense fallback={null}><BracketPreview /></Suspense>;
   }
 
   if (path === '/preview/mobius' || path === '/preview/mobius-c-ode') {
