@@ -305,6 +305,8 @@ export function EdgeBlurMarqueeHero({
   repeatRows = false,
   speed = 36,
   draggable = true,
+  alwaysAnimate = false,
+  globalDrag = false,
   dragMode = "row",
   hoverPause = false,
   cardWidth = 360,
@@ -357,7 +359,9 @@ export function EdgeBlurMarqueeHero({
 
   const rootRef = useRef(null)
   const canvasRef = useRef(null)
-  const inView = useInView(rootRef)
+  // Keep drawing while an ancestor keeps the fixed canvas on screen even when
+  // this element itself has scrolled out of view.
+  const inView = useInView(rootRef) || alwaysAnimate
 
   // Which pictures each row shows: its own list > the first list (shifted) >
   // `images` (shifted per row).
@@ -642,14 +646,12 @@ export function EdgeBlurMarqueeHero({
   const rowAt = (clientY) => {
     const el = rootRef.current
     if (!el) return 0
-    const rect = el.getBoundingClientRect()
+    const rect = globalDrag ? { top: 0, height: window.innerHeight } : el.getBoundingClientRect()
     const y = clientY - rect.top - rect.height / 2
     const rr = Math.floor(y / pitch + rowCount / 2)
     return repeatRows ? mod(rr, rowCount) : clamp(rr, 0, rowCount - 1)
   }
-  const onPointerDown = (e) => {
-    if (!draggable || e.button !== 0) return
-    if ((e.target).closest("a,button,input,textarea,select")) return
+  const startDrag = (e, captureTarget) => {
     const picked = dragMode === "all" ? Array.from({ length: rowCount }, (_, i) => i) : [rowAt(e.clientY)]
     dragRef.current = {
       active: true,
@@ -661,9 +663,11 @@ export function EdgeBlurMarqueeHero({
       v: 0,
     }
     setDragging(true)
-    e.currentTarget.setPointerCapture(e.pointerId)
+    if (captureTarget?.setPointerCapture) {
+      try { captureTarget.setPointerCapture(e.pointerId) } catch {}
+    }
   }
-  const onPointerMove = (e) => {
+  const updateDrag = (e) => {
     const d = dragRef.current
     if (!d.active) return
     const now = performance.now()
@@ -676,7 +680,7 @@ export function EdgeBlurMarqueeHero({
     dirty.current = true
     kickRef.current?.()
   }
-  const onPointerUp = () => {
+  const releaseDrag = () => {
     const d = dragRef.current
     if (!d.active) return
     // Let go: the row keeps the swipe speed, then eases back to its drift.
@@ -688,6 +692,49 @@ export function EdgeBlurMarqueeHero({
     d.active = false
     setDragging(false)
   }
+  const isForegroundDragTarget = (target, pointerType) => {
+    if (!(target instanceof Element)) return true
+    if (target.closest("a, button, input, textarea, select, summary, label, [role='button'], [contenteditable='true'], dialog[open], .deck-reveal[open], .code-nav, .bottom-nav-bar, .lgmobius-gp-back, .deck-inspect, [data-home-snap-ignore]")) return true
+    // Touch inside the open carousel belongs to the carousel's swipe gestures.
+    if (globalDrag && pointerType === "touch" && target.closest(".lgmobius-gp-view, .lgmobius-dc-carousel")) return true
+    return false
+  }
+  const globalDragRef = useRef(null)
+  globalDragRef.current = { startDrag, updateDrag, releaseDrag, isForegroundDragTarget }
+  useEffect(() => {
+    if (!globalDrag || !draggable) return
+    const down = (event) => {
+      const api = globalDragRef.current
+      if (!api || event.button !== 0) return
+      if (api.isForegroundDragTarget(event.target, event.pointerType)) return
+      api.startDrag(event, event.target)
+    }
+    const move = (event) => globalDragRef.current?.updateDrag(event)
+    const up = () => globalDragRef.current?.releaseDrag()
+    window.addEventListener("pointerdown", down)
+    window.addEventListener("pointermove", move)
+    window.addEventListener("pointerup", up)
+    window.addEventListener("pointercancel", up)
+    window.addEventListener("blur", up)
+    return () => {
+      window.removeEventListener("pointerdown", down)
+      window.removeEventListener("pointermove", move)
+      window.removeEventListener("pointerup", up)
+      window.removeEventListener("pointercancel", up)
+      window.removeEventListener("blur", up)
+      if (dragRef.current.active) {
+        dragRef.current.active = false
+        setDragging(false)
+      }
+    }
+  }, [globalDrag, draggable])
+  const onPointerDown = (e) => {
+    if (!draggable || e.button !== 0) return
+    if ((e.target).closest("a,button,input,textarea,select")) return
+    startDrag(e, e.currentTarget)
+  }
+  const onPointerMove = (e) => updateDrag(e)
+  const onPointerUp = () => releaseDrag()
 
   const onKeyDown = (e) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return
@@ -755,10 +802,10 @@ export function EdgeBlurMarqueeHero({
       onKeyDown={onKeyDown}
       onMouseEnter={() => (hoveredRef.current = true)}
       onMouseLeave={() => (hoveredRef.current = false)}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
+      onPointerDown={globalDrag ? undefined : onPointerDown}
+      onPointerMove={globalDrag ? undefined : onPointerMove}
+      onPointerUp={globalDrag ? undefined : onPointerUp}
+      onPointerCancel={globalDrag ? undefined : onPointerUp}
       className={"ebm-hero " + className}
       style={{
         background,

@@ -1,0 +1,505 @@
+.clb {
+  --clb-pad: clamp(14px, 1.5vw, 20px);
+  --clb-line: #a3c3ce30;
+  --clb-line-soft: #a3c3ce1f;
+  --clb-line-strong: #a3c3ce4a;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #a3c3ce40;
+  border-radius: 14px;
+  color: #f5f5f5;
+  background: linear-gradient(110deg, #142d3ae6, #071e28d9);
+  box-shadow: inset 0 1px #ffffff09, 0 18px 50px #0002;
+  backdrop-filter: blur(14px);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.clb *,
+.clb *::before,
+.clb *::after {
+  box-sizing: border-box;
+}
+
+.clb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  flex-wrap: wrap;
+  padding: 16px var(--clb-pad) 14px;
+  border-bottom: 1px solid var(--clb-line);
+  background: linear-gradient(90deg, #f4e5420a, transparent 48%);
+}
+
+.clb-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.clb-heading-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e5c37f80;
+  border-radius: 7px;
+  color: #f4e542;
+  background: #e5c37f0c;
+}
+
+.clb-eyebrow {
+  margin: 0 0 3px;
+  color: #b9cdd6;
+  font: 500 10px/1.2 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.clb-title {
+  margin: 0;
+  color: #f5f5f5;
+  font: 600 18px/1.15 Inter, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.clb-head-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.clb-demo-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid #f4e5424d;
+  border-radius: 999px;
+  color: #f4e542;
+  background: #f4e5420d;
+  font: 500 10px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.clb-updated {
+  color: #98b1bc;
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.clb-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.clb-group {
+  min-width: 0;
+}
+
+.clb-group + .clb-group {
+  border-left: 1px solid var(--clb-line);
+}
+
+.clb-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding: 14px var(--clb-pad) 12px;
+}
+
+.clb-group-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.clb-group-code {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #e5c37f80;
+  border-radius: 5px;
+  color: #f4e542;
+  background: #e5c37f0c;
+  font: 700 18px/1 "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
+.clb-group--low .clb-group-code {
+  border-color: #8fc7d670;
+  color: #a8dbe8;
+  background: #8fc7d60d;
+}
+
+.clb-group-name {
+  margin: 0;
+  color: #f5f5f5;
+  font: 700 22px/1 "Barlow Condensed", "Arial Narrow", sans-serif;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+}
+
+.clb-group-range {
+  margin: 4px 0 0;
+  color: #a9c0ca;
+  font: 500 10px/1.2 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.clb-advance {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border: 1px solid #f4e5423d;
+  border-radius: 5px;
+  color: #f4e542;
+  background: #f4e5420d;
+  font: 600 10px/1 Inter, system-ui, sans-serif;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.clb-group--low .clb-advance {
+  border-color: #8fc7d63d;
+  color: #a8dbe8;
+  background: #8fc7d60d;
+}
+
+.clb-columns,
+.clb-row {
+  display: grid;
+  grid-template-columns: 42px 50px minmax(0, 1fr) 62px 82px;
+  column-gap: 12px;
+  align-items: center;
+}
+
+.clb-columns {
+  padding: 7px var(--clb-pad);
+  border-top: 1px solid var(--clb-line-soft);
+  border-bottom: 1px solid var(--clb-line-soft);
+  color: #8fa9b4;
+  background: #061b244d;
+  font: 500 9.5px/1.2 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.clb-col-number {
+  text-align: right;
+}
+
+.clb-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clb-row {
+  position: relative;
+  min-height: 60px;
+  padding: 10px var(--clb-pad);
+  border-bottom: 1px solid var(--clb-line-soft);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.clb-row:last-child {
+  border-bottom: 0;
+}
+
+.clb-row:hover {
+  background: #a3c3ce0a;
+}
+
+.clb-row--current,
+.clb-row--current:hover {
+  background: linear-gradient(90deg, #f4e5421f, #f4e5420a 58%, transparent);
+  box-shadow: inset 2px 0 0 #f4e542;
+}
+
+.clb-row--current:hover {
+  background: linear-gradient(90deg, #f4e54227, #f4e5420e 58%, transparent);
+}
+
+.clb-rank {
+  color: #f4e542;
+  font: 600 15px/1 "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.clb-group--low .clb-rank {
+  color: #a8dbe8;
+}
+
+.clb-move {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  width: max-content;
+  font: 600 11.5px/1 "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.clb-move--up {
+  color: #7fe0c4;
+}
+
+.clb-move--down {
+  color: #ff9d92;
+}
+
+.clb-move--flat {
+  color: #7f9ba7;
+}
+
+.clb-team {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.clb-emblem {
+  display: block;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  filter: drop-shadow(0 3px 6px #0003);
+}
+
+.clb-emblem--image {
+  border: 1px solid #a3c3ce44;
+  border-radius: 8px;
+  background: #081f29;
+  object-fit: cover;
+}
+
+.clb-team-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.clb-team-line {
+  display: flex;
+  align-items: center;
+  gap: 4px 7px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.clb-team-name {
+  color: #f5f5f5;
+  font: 600 14px/1.25 Inter, system-ui, sans-serif;
+  letter-spacing: -0.005em;
+}
+
+.clb-row--current .clb-team-name {
+  color: #fffbe0;
+}
+
+.clb-you {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 6px;
+  border-radius: 3px;
+  color: #061b24;
+  background: #f4e542;
+  font: 700 8.5px/1 Inter, system-ui, sans-serif;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.clb-members {
+  display: block;
+  color: #a9c0ca;
+  font: 400 11.5px/1.35 Inter, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.clb-solved {
+  color: #d7e4e9;
+  font: 500 13px/1 "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.clb-solved b {
+  color: #f5f5f5;
+  font-weight: 600;
+}
+
+.clb-solved-total {
+  color: #88a3ae;
+  font-size: 11px;
+}
+
+.clb-solved-word {
+  display: none;
+}
+
+.clb-points {
+  color: #ffffff;
+  font: 600 14px/1 "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.clb-points-unit {
+  display: none;
+}
+
+@media (max-width: 1120px) {
+  .clb-groups {
+    grid-template-columns: 1fr;
+  }
+
+  .clb-group + .clb-group {
+    border-top: 1px solid var(--clb-line);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .clb {
+    --clb-pad: 14px;
+  }
+
+  .clb-head {
+    align-items: flex-start;
+    padding: 14px var(--clb-pad) 12px;
+  }
+
+  .clb-title {
+    font-size: 16px;
+  }
+
+  .clb-head-meta {
+    gap: 6px 8px;
+  }
+
+  .clb-updated {
+    flex-basis: 100%;
+    font-size: 11px;
+  }
+
+  .clb-group-head {
+    padding: 13px var(--clb-pad) 11px;
+  }
+
+  .clb-group-name {
+    font-size: 20px;
+  }
+
+  .clb-advance {
+    padding: 5px 7px;
+    font-size: 9px;
+  }
+
+  .clb-columns {
+    display: none;
+  }
+
+  .clb-row {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "rank team points"
+      "move team solved";
+    column-gap: 9px;
+    row-gap: 4px;
+    align-items: start;
+    min-height: 0;
+    padding: 11px 12px;
+  }
+
+  .clb-rank {
+    grid-area: rank;
+    align-self: start;
+    padding-top: 2px;
+    font-size: 13px;
+  }
+
+  .clb-move {
+    grid-area: move;
+    align-self: end;
+    padding-bottom: 1px;
+    font-size: 10.5px;
+  }
+
+  .clb-team {
+    grid-area: team;
+    align-self: center;
+    gap: 9px;
+  }
+
+  .clb-emblem {
+    width: 36px;
+    height: 36px;
+  }
+
+  .clb-team-name {
+    font-size: 13.5px;
+  }
+
+  .clb-members {
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+
+  .clb-you {
+    padding: 3px 5px;
+    font-size: 8px;
+  }
+
+  .clb-points {
+    grid-area: points;
+    align-self: start;
+    padding-top: 2px;
+    font-size: 13px;
+  }
+
+  .clb-points-unit {
+    display: inline;
+    margin-left: 3px;
+    color: #8fa9b4;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .clb-solved {
+    grid-area: solved;
+    align-self: end;
+    padding-bottom: 1px;
+    font-size: 11px;
+  }
+
+  .clb-solved-word {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clb-row {
+    transition: none;
+  }
+}

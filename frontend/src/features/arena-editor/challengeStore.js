@@ -1,0 +1,65 @@
+// Per-challenge participant state for the Arena preview. Each challenge keeps
+// its own language, terminal transcript, judgment, submission history and
+// progress so switching cases can never overwrite another case's work.
+const storageKey = "code-arena:challenges:v1";
+const maxEntries = 400;
+const maxSubmissions = 50;
+
+export function createChallengeState() {
+  return {
+    language: null,
+    status: "unsolved",
+    earnedPoints: null,
+    acceptedAt: null,
+    submissions: [],
+    mode: "stdin",
+    view: "terminal",
+    entries: [],
+    judgment: null,
+  };
+}
+
+function sanitizeState(raw) {
+  const base = createChallengeState();
+  if (!raw || typeof raw !== "object") return base;
+  const entries = Array.isArray(raw.entries)
+    ? raw.entries.filter((entry) => entry && typeof entry === "object" && typeof entry.kind === "string" && entry.id != null).slice(-maxEntries)
+    : [];
+  const submissions = Array.isArray(raw.submissions)
+    ? raw.submissions.filter((item) => item && typeof item === "object").slice(-maxSubmissions)
+    : [];
+  const status = raw.status === "solved" || raw.status === "attempted" ? raw.status : "unsolved";
+  return {
+    language: typeof raw.language === "string" ? raw.language : base.language,
+    status,
+    earnedPoints: Number.isFinite(raw.earnedPoints) ? raw.earnedPoints : null,
+    acceptedAt: Number.isFinite(raw.acceptedAt) ? raw.acceptedAt : null,
+    submissions,
+    mode: raw.mode === "public" ? "public" : "stdin",
+    view: raw.view === "judgment" ? "judgment" : "terminal",
+    entries,
+    judgment: raw.judgment && typeof raw.judgment === "object" ? raw.judgment : null,
+  };
+}
+
+export function loadChallengeStates(challenges) {
+  let saved = {};
+  try {
+    const parsed = JSON.parse(localStorage.getItem(storageKey));
+    if (parsed && typeof parsed === "object") saved = parsed;
+  } catch {
+    // Storage can be unavailable in private browsing.
+  }
+  return Object.fromEntries(challenges.map((challenge) => [
+    challenge.id,
+    sanitizeState(saved[challenge.id]),
+  ]));
+}
+
+export function saveChallengeStates(states) {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(states));
+  } catch {
+    // Progress still works for the current session if storage is full.
+  }
+}

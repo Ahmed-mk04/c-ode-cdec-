@@ -1,0 +1,248 @@
+.cph-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cph-list *,
+.cph-list *::before,
+.cph-list *::after {
+  box-sizing: border-box;
+}
+
+.cph-item {
+  position: relative;
+  min-width: 0;
+}
+
+.cph-item + .cph-item::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 10px;
+  height: 1px;
+  background: #a3c3ce3d;
+}
+
+.cph-item--complete + .cph-item--complete::before {
+  background: #e5c37f66;
+}
+
+.cph-item--complete + .cph-item--current::before {
+  background: linear-gradient(90deg, #e5c37f99, #f4e542cc);
+}
+
+.cph-item--current + .cph-item--upcoming::before {
+  background: linear-gradient(90deg, #f4e54280, #a3c3ce3d);
+}
+
+.cph-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  height: 100%;
+  padding: 12px 12px 11px;
+  border: 1px solid #a3c3ce2b;
+  border-radius: 9px;
+  background: #0a222d80;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cph-number {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 29px;
+  height: 29px;
+  border: 1px solid #a3c3ce45;
+  border-radius: 6px;
+  color: #a9c0ca;
+  background: #081e28;
+  font: 600 11px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: -0.03em;
+}
+
+.cph-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cph-label {
+  color: #dbe6ea;
+  font: 700 17px/1.05 "Barlow Condensed", "Arial Narrow", sans-serif;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+.cph-detail {
+  color: #8fa9b4;
+  font: 400 11px/1.35 Inter, system-ui, sans-serif;
+}
+
+.cph-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  color: #8fa9b4;
+  font: 500 9px/1.2 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.cph-state svg {
+  flex: none;
+  color: #ebcd88;
+}
+
+.cph-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cph-item--complete .cph-card {
+  border-color: #e5c37f38;
+  background: linear-gradient(135deg, #e5c37f0d, #0a222d66);
+}
+
+.cph-item--complete .cph-number {
+  border-color: #e5c37f55;
+  color: #ebcd88;
+  background: #e5c37f0c;
+}
+
+.cph-item--complete .cph-state {
+  color: #b9cdd6;
+}
+
+.cph-item--current .cph-card {
+  border-color: #f4e542b8;
+  background: linear-gradient(135deg, #f4e5421c, #f4e54205 62%, #0a222d70);
+  box-shadow: 0 0 0 1px #f4e54214, 0 0 18px #f4e54222, inset 0 1px #f4e5421f;
+}
+
+.cph-item--current .cph-number {
+  border-color: #f4e542;
+  color: #061b24;
+  background: #f4e542;
+}
+
+.cph-item--current .cph-label {
+  color: #ffffff;
+}
+
+.cph-item--current .cph-detail {
+  color: #d6e3e8;
+}
+
+.cph-item--current .cph-state {
+  color: #f4e542;
+}
+
+.cph-item--current .cph-dot {
+  box-shadow: 0 0 0 3px #f4e54224;
+  animation: cph-pulse 2.2s ease-in-out infinite;
+}
+
+.cph-item--upcoming .cph-card {
+  border-color: #a3c3ce22;
+  background: #071e2859;
+}
+
+.cph-item--upcoming .cph-label {
+  color: #b7c9d0;
+}
+
+.cph-item--upcoming .cph-detail {
+  color: #829eaa;
+}
+
+.cph-item--upcoming .cph-number {
+  border-color: #a3c3ce2e;
+  color: #7f9ba7;
+}
+
+@keyframes cph-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 3px #f4e54224;
+  }
+  50% {
+    opacity: 0.65;
+    box-shadow: 0 0 0 5px #f4e54212;
+  }
+}
+
+@media (min-width: 1021px) and (max-width: 1120px) {
+  .cph-card {
+    gap: 8px;
+    padding: 11px 10px 10px;
+  }
+
+  .cph-number {
+    width: 27px;
+    height: 27px;
+    font-size: 10px;
+  }
+
+  .cph-label {
+    font-size: 15.5px;
+    letter-spacing: 0.01em;
+  }
+}
+
+@media (max-width: 1020px) {
+  .cph-list {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .cph-item + .cph-item::before {
+    display: none;
+  }
+
+  .cph-card {
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+  }
+
+  .cph-copy {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    column-gap: 9px;
+    row-gap: 2px;
+  }
+
+  .cph-state {
+    margin-top: 0;
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .cph-detail {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cph-card {
+    transition: none;
+  }
+
+  .cph-item--current .cph-dot {
+    animation: none;
+  }
+}

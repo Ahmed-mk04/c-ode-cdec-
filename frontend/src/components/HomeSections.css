@@ -1,0 +1,45 @@
+/* Home page: one of the existing hero's WebGL backgrounds spans the page. */
+.home-section {
+  position: relative;
+}
+
+.home-section--hero {
+  min-height: 100dvh;
+}
+
+.home-section--hero > .code-hero {
+  height: 100dvh;
+}
+
+.home-section--deck {
+  z-index: 1;
+}
+
+.home-page .home-sections .code-hero .ebm-canvas,
+.home-page .home-sections .code-hero > .ebm-layer:not(.ebm-canvas):not(.ebm-overlay) {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: 0;
+}
+
+/* Let the single fixed background continue behind the investigation deck. */
+.home-page .investigation-deck[data-embedded] {
+  background: transparent;
+}
+
+/* Keep the fixed background visible while the deck is expanded in place. */
+.home-page .investigation-deck[data-embedded] .lgmobius-gp-view > .lgmobius-dc-carousel {
+  background: transparent;
+}
+
+.home-page .investigation-deck[data-embedded][data-sequence="idle"] {
+  touch-action: pan-y;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page .home-sections {
+    scroll-behavior: auto;
+  }
+}

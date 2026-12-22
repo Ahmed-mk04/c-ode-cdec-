@@ -1,119 +1,37 @@
 # C-ODE
 
-Competitive programming platform — initialization phase.
+C-ODE is a competitive-programming platform under development. This repository
+contains cinematic and contestant UI previews, plus Admin and Arena preview
+work. Most competition behavior is simulated; there is no
+production competition backend, authentication, database, or judging engine.
 
-## Tech stack
+## Documentation
 
-- Frontend: React, JavaScript, Vite, Tailwind CSS (configured, not themed)
-- Backend: Node.js, Express.js
-- Version control: Git
-- Linting/formatting: ESLint, Prettier
+- [Project specification](docs/PROJECT_SPEC.md): authoritative requirements
+  and unresolved decisions.
+- [Architecture](docs/ARCHITECTURE.md): stack, routes and integration boundaries.
+- [Roadmap](docs/ROADMAP.md) and [progress checkpoint](docs/PROGRESS.md).
+- [Installation and startup](docs/installation.md).
+- [Development instructions](AGENTS.md).
 
-## Project structure
+## Quick start
 
-```
-C-ODE/
-├── frontend/          # Vite + React (JavaScript)
-│   └── src/
-│       ├── components/
-│       ├── pages/
-│       ├── features/
-│       ├── layouts/
-│       ├── hooks/
-│       ├── services/
-│       ├── styles/
-│       ├── assets/
-│       └── utils/
-├── backend/           # Node.js + Express
-│   └── src/
-│       ├── routes/
-│       ├── controllers/
-│       ├── services/
-│       ├── models/
-│       ├── middlewares/
-│       ├── config/
-│       └── utils/
-├── docs/
-├── tests/
-├── .gitignore
-└── README.md
-```
+Install dependencies separately at the repository root, in `frontend/`, and
+in `backend/` using `npm install`. Copy the backend example environment file
+to a local environment file and configure it for your environment; never
+commit secrets.
 
-## Installation
+From the repository root:
 
-1. Clone the repository and open the `C-ODE` folder.
-2. Install root dependencies:
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start backend and frontend together |
+| `npm run dev:frontend` | Start Vite (default port 3000) |
+| `npm run start:backend` | Start Express |
+| `npm run build:frontend` | Build frontend |
+| `npm run lint` | Lint backend and frontend |
+| `npm test` | Run Node tests |
 
-   ```powershell
-   npm install
-   ```
-
-3. Install frontend dependencies:
-
-   ```powershell
-   cd frontend
-   npm install
-   cd ..
-   ```
-
-4. Install backend dependencies:
-
-   ```powershell
-   cd backend
-   npm install
-   cd ..
-   ```
-
-5. Configure environment variables. Copy the example files and adjust as needed:
-
-   ```powershell
-   copy backend\.env.example backend\.env
-   ```
-
-   No frontend `.env` is required for this phase.
-
-## Startup
-
-### Start both servers (root command)
-
-```powershell
-npm run dev
-```
-
-This runs the backend (http://localhost:5000) and frontend (http://localhost:3000) concurrently.
-
-### Start individually
-
-Backend:
-
-```powershell
-npm run start:backend
-```
-
-Frontend:
-
-```powershell
-npm run dev:frontend
-```
-
-### Production build (frontend)
-
-```powershell
-npm run build:frontend
-```
-
-## Verification
-
-- Health-check endpoint: `GET http://localhost:5000/api/health`
-  Returns `{ "status": "ok", "timestamp": "..." }`.
-- Linting: `npm run lint` (backend and frontend).
-- Format: `npm run format`.
-- Tests: `npm test`.
-
-## Notes
-
-- This phase intentionally contains no website design, no competition pages, no
-  colors/fonts/animations, no UI component libraries, no authentication, no
-  database logic, and no competition rules.
-- A minimal React placeholder (`frontend/src/App.jsx`) verifies that React and
-  Vite work. UI components will be integrated in separate development steps.
+The currently implemented backend endpoint is `GET /api/health`. Preview
+routes and their development-only restrictions are listed in the architecture
+document. Check `git status` before starting to identify local changes.

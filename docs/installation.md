@@ -1,6 +1,6 @@
 # Installation and startup
 
-See the root [`README.md`](README.md) for installation and startup instructions.
+See the root [`README.md`](../README.md) for installation and startup instructions.
 
 ## Quick reference
 

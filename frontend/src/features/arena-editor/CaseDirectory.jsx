@@ -1,0 +1,188 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  Circle, CircleCheck, Clock3, FolderOpen, LockKeyhole, TriangleAlert, X,
+} from "lucide-react";
+import { challengeStatus } from "./previewData";
+import { earnedPointsAt, formatClock, pointsAt } from "./scoring";
+
+const statusLabels = {
+  unsolved: "Unsolved",
+  attempted: "Attempted",
+  solved: "Solved",
+  locked: "Locked",
+};
+
+const statusIcons = {
+  unsolved: Circle,
+  attempted: TriangleAlert,
+  solved: CircleCheck,
+  locked: LockKeyhole,
+};
+
+function CaseCard({ challenge, state, status, now, current, onSelect }) {
+  const Icon = statusIcons[status];
+  const currentValue = pointsAt(challenge, now);
+  const earned = status === "solved" ? earnedPointsAt(challenge, state, now) : null;
+  const pointsText = status === "locked"
+    ? "Locked"
+    : status === "solved" ? `Earned ${earned}` : `${currentValue} PTS`;
+  const valueLabel = status === "locked"
+    ? "locked"
+    : status === "solved" ? `earned ${earned} points` : `${currentValue} points`;
+  return (
+    <button
+      type="button"
+      className="ae-dir-card"
+      data-status={status}
+      data-current={current ? "true" : undefined}
+      aria-current={current ? "true" : undefined}
+      aria-label={`Case ${challenge.number}: ${challenge.title}, ${statusLabels[status].toLowerCase()}, ${valueLabel}`}
+      title={`Case ${challenge.number} · ${challenge.title}${status === "locked" ? " · Locked" : ""}`}
+      disabled={status === "locked"}
+      onClick={() => onSelect(challenge)}
+    >
+      <span className="ae-dir-card-case">Case</span>
+      <span className="ae-dir-card-status"><Icon aria-hidden="true" /></span>
+      <span className="ae-dir-card-num">{challenge.number}</span>
+      <span className="ae-dir-card-points">{pointsText}</span>
+    </button>
+  );
+}
+
+export default function CaseDirectory({
+  open, onClose, triggerRef, waves, states, selectedId, onSelect, now,
+}) {
+  const panelRef = useRef(null);
+  const closeRef = useRef(null);
+  const [rendered, setRendered] = useState(open);
+  const [closing, setClosing] = useState(false);
+
+  useEffect(() => {
+    let timeout;
+    if (open) {
+      setRendered(true);
+      setClosing(false);
+    } else if (rendered) {
+      setClosing(true);
+      timeout = setTimeout(() => {
+        setRendered(false);
+        setClosing(false);
+      }, 150);
+    }
+    return () => clearTimeout(timeout);
+  }, [open, rendered]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = (event) => {
+      if (panelRef.current?.contains(event.target)) return;
+      if (triggerRef.current?.contains(event.target)) return;
+      onClose("outside");
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose("escape");
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, onClose, triggerRef]);
+
+  useEffect(() => {
+    if (open && rendered) closeRef.current?.focus({ preventScroll: true });
+  }, [open, rendered]);
+
+  if (!rendered) return null;
+
+  const totalCases = waves.reduce((sum, wave) => sum + wave.cases.length, 0);
+  const unlockedCases = waves.filter((wave) => now >= wave.unlockAt).flatMap((wave) => wave.cases);
+  const solvedCases = unlockedCases.filter((challenge) => states[challenge.id]?.status === "solved").length;
+  const progress = unlockedCases.length ? Math.round((solvedCases / unlockedCases.length) * 100) : 0;
+  const nextWave = waves
+    .filter((wave) => wave.unlockAt > now)
+    .sort((a, b) => a.unlockAt - b.unlockAt)[0] ?? null;
+
+  return (
+    <div
+      id="case-directory"
+      ref={panelRef}
+      className={`ae-directory${closing ? " is-closing" : ""}`}
+      role="dialog"
+      aria-modal="false"
+      aria-label="Case Directory"
+      aria-hidden={!open || undefined}
+      inert={!open}
+    >
+      <header className="ae-dir-head">
+        <div className="ae-dir-title"><FolderOpen aria-hidden="true" /><h2>Case Directory</h2></div>
+        <button ref={closeRef} type="button" className="ae-dir-close" aria-label="Close Case Directory"
+          title="Close" onClick={() => onClose("close")}><X aria-hidden="true" /></button>
+      </header>
+
+      <div className="ae-dir-overview">
+        <div className="ae-dir-stats">
+          <div className="ae-dir-stat"><span>Total cases</span><b>{totalCases}</b></div>
+          <div className="ae-dir-stat"><span>Unlocked</span><b>{unlockedCases.length}</b></div>
+          <div className="ae-dir-stat"><span>Solved</span><b>{solvedCases}</b></div>
+        </div>
+        <div className="ae-dir-progress" role="progressbar" aria-label="Solved cases out of unlocked cases"
+          aria-valuemin={0} aria-valuemax={Math.max(1, unlockedCases.length)} aria-valuenow={solvedCases}
+          aria-valuetext={`${solvedCases} of ${unlockedCases.length} unlocked cases solved`}>
+          <span style={{ width: `${progress}%` }} />
+        </div>
+      </div>
+
+      <div className="ae-dir-body">
+        {waves.map((wave) => {
+          const waveUnlocked = now >= wave.unlockAt;
+          return (
+            <section key={wave.id} className="ae-dir-wave" data-locked={!waveUnlocked}
+              aria-label={`${wave.label} ${waveUnlocked ? "unlocked" : "classified"}`}>
+              <header className="ae-dir-wave-head">
+                {waveUnlocked ? <FolderOpen aria-hidden="true" /> : <LockKeyhole aria-hidden="true" />}
+                <span>{waveUnlocked ? wave.label : "Classified"}</span>
+                <small>{waveUnlocked ? `${wave.label} · ${wave.cases.length} cases open` : `${wave.label} · ${wave.cases.length} cases locked`}</small>
+              </header>
+              <div className="ae-dir-grid">
+                {wave.cases.map((challenge) => {
+                  const state = states[challenge.id];
+                  const status = challengeStatus(challenge, state, now);
+                  return (
+                    <CaseCard key={challenge.id} challenge={challenge} state={state} status={status}
+                      now={now} current={challenge.id === selectedId} onSelect={onSelect} />
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      <footer className="ae-dir-foot">
+        <div className="ae-dir-next">
+          <div className="ae-dir-next-title">
+            <Clock3 aria-hidden="true" /><span>Next wave</span>
+            {nextWave && <em>{nextWave.label}</em>}
+          </div>
+          {nextWave ? (
+            <>
+              <div className="ae-dir-next-count" aria-label="Time until next wave unlocks">
+                {formatClock(nextWave.unlockAt - now)}
+              </div>
+              <div className="ae-dir-next-meta">
+                <b>{nextWave.cases.length}</b><span>challenges scheduled</span>
+              </div>
+            </>
+          ) : (
+            <div className="ae-dir-next-meta ae-dir-next-all"><span>All waves unlocked</span></div>
+          )}
+        </div>
+      </footer>
+    </div>
+  );
+}

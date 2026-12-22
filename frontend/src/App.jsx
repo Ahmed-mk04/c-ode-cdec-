@@ -4,6 +4,7 @@ import { routes } from './routes';
 import GlassReveal21st from './components/GlassLogoReveal';
 import GlassRevealCOde from './components/GlassLogoRevealCOde';
 import IntroAnimation from './components/IntroAnimation';
+import HomeSections from './components/HomeSections';
 
 const BottomNavBar = lazy(() => import('./components/ui/bottom-nav-bar'));
 const COdeNavBar = lazy(() => import('./components/COdeNavBar'));
@@ -12,8 +13,12 @@ const COdeHero = lazy(() => import('./components/COdeHero'));
 const MobiusPreview = lazy(() => import('./components/MobiusPreview'));
 const InvestigationDeck = lazy(() => import('./components/InvestigationDeck'));
 const BracketPreview = lazy(() => import('./features/bracket/BracketPreview'));
+const LeaderboardPreview = lazy(() => import('./features/leaderboard/LeaderboardPreview'));
+const LeaderboardCOdePreview = lazy(() => import('./features/leaderboard-c-ode/LeaderboardCOdePreview'));
 const LeaderboardCinematicPreview = lazy(() => import('./features/leaderboard-cinematic/LeaderboardCinematicPreview'));
 const LiveDisplayPreview = lazy(() => import('./features/live-display/LiveDisplayPreview'));
+const ArenaPreview = lazy(() => import('./features/arena-layout/ArenaPreview'));
+const ArenaEditor = lazy(() => import('./features/arena-editor/ArenaEditor'));
 const BattleIntroPreview = lazy(() => import('./features/battle-intro/BattleIntroPreview'));
 const BattleVictoryPreview = lazy(() => import('./features/battle-victory/BattleVictoryPreview'));
 const PhaseLeaderPreview = lazy(() => import('./features/phase-leader/PhaseLeaderPreview'));
@@ -27,6 +32,9 @@ const WaitingRoomPreview = import.meta.env.DEV
   : null;
 const ProtocolPreview = import.meta.env.DEV
   ? lazy(() => import('./features/protocol/ProtocolPreview'))
+  : null;
+const AdminPreview = import.meta.env.DEV
+  ? lazy(() => import('./features/admin/AdminPreview'))
   : null;
 
 const currentPath = () => window.location.pathname.replace(/\/+$/, '') || '/';
@@ -55,6 +63,22 @@ export default function App() {
 
   if (path === '/preview/bracket') {
     return <Suspense fallback={null}><BracketPreview /></Suspense>;
+  }
+
+  if (path === '/preview/leaderboard') {
+    return <Suspense fallback={null}><LeaderboardPreview /></Suspense>;
+  }
+
+  if (path === '/preview/leaderboard-c-ode') {
+    return <Suspense fallback={null}><LeaderboardCOdePreview /></Suspense>;
+  }
+
+  if (path === '/preview/arena-editor') {
+    return <Suspense fallback={null}><ArenaEditor /></Suspense>;
+  }
+
+  if (path === '/preview/arena-layout') {
+    return <Suspense fallback={null}><ArenaPreview /></Suspense>;
   }
 
   if (path === '/preview/live-display') {
@@ -95,6 +119,10 @@ export default function App() {
 
   if (import.meta.env.DEV && path === '/preview/rules') {
     return <Suspense fallback={null}><ProtocolPreview /></Suspense>;
+  }
+
+  if (import.meta.env.DEV && (path === '/preview/admin' || path === '/preview/admin/teams')) {
+    return <Suspense fallback={null}><AdminPreview initialView={path === '/preview/admin/teams' ? 'teams' : 'dashboard'} /></Suspense>;
   }
 
   if (path === '/preview/mobius' || path === '/preview/mobius-c-ode') {
@@ -195,12 +223,12 @@ export default function App() {
           : { paddingBottom: 'calc(84px + env(safe-area-inset-bottom, 0px))' }}
       >
         {isHome ? (
-          introDone && <>
-            <div style={{ height: '100dvh' }}>
-              <Suspense fallback={null}><COdeHero /></Suspense>
-            </div>
-            <Suspense fallback={null}><InvestigationDeck embedded /></Suspense>
-          </>
+          introDone && (
+            <HomeSections
+              hero={<Suspense fallback={null}><COdeHero alwaysAnimate globalDrag /></Suspense>}
+              deck={<Suspense fallback={null}><InvestigationDeck embedded /></Suspense>}
+            />
+          )
         ) : <h1>{page?.label ?? 'Page not found'}</h1>}
       </main>
       {introDone ? (
