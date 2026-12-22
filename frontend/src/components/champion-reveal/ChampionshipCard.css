@@ -1,0 +1,735 @@
+/* ==========================================================================
+   C-ODE — Legendary Championship Cards
+   Scoped under .champ-card. Every internal dimension uses cqw so the same
+   architecture scales cleanly from the solo reveal to the final podium.
+   ========================================================================== */
+
+.champ-card {
+  --champ-rim: 2.4cqw;
+  --champ-shape: polygon(7% 0, 93% 0, 100% 7%, 100% 93%, 93% 100%, 7% 100%, 0 93%, 0 7%);
+  --emblem-shape: polygon(23% 0, 77% 0, 100% 23%, 100% 77%, 77% 100%, 23% 100%, 0 77%, 0 23%);
+  --metal-hi: #fff0d2;
+  --metal-1: #e9a66c;
+  --metal-2: #bd713d;
+  --metal-3: #7c4321;
+  --metal-4: #3c1d0d;
+  --metal-deep: #190a05;
+  --field-hi: #26130a;
+  --field-mid: #120905;
+  --field-lo: #060302;
+  --accent: #efb27c;
+  --accent-strong: #ffd2a8;
+  --accent-dim: #b97649;
+  --text-hi: #fff4e6;
+  --text-mid: #efbf96;
+  --text-lo: #c27b48;
+  --glow: rgba(224, 132, 66, .38);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+  container: champ-card / size;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The outer glow lives on a child so its cqw values resolve against the card
+   container itself rather than the ceremony stage. */
+.champ-card__aura {
+  box-shadow: 0 1.8cqw 3cqw rgba(0, 0, 0, .58);
+}
+
+.champ-card--bronze {
+  --champ-rim: 2.35cqw;
+  --champ-shape: polygon(7% 0, 93% 0, 100% 7%, 100% 93%, 93% 100%, 7% 100%, 0 93%, 0 7%);
+}
+
+.champ-card--silver {
+  --champ-rim: 2.85cqw;
+  --champ-shape: polygon(10% 0, 90% 0, 100% 10%, 100% 90%, 90% 100%, 10% 100%, 0 90%, 0 10%);
+  --metal-hi: #ffffff;
+  --metal-1: #e0ebf1;
+  --metal-2: #acbdc9;
+  --metal-3: #718491;
+  --metal-4: #34434d;
+  --metal-deep: #151d23;
+  --field-hi: #18242d;
+  --field-mid: #0b1117;
+  --field-lo: #04070a;
+  --accent: #d7e5ec;
+  --accent-strong: #ffffff;
+  --accent-dim: #8fa4b1;
+  --text-hi: #ffffff;
+  --text-mid: #d8e5ed;
+  --text-lo: #97acb9;
+  --glow: rgba(190, 220, 238, .3);
+}
+
+.champ-card--gold {
+  --champ-rim: 3.35cqw;
+  --champ-shape: polygon(50% 0, 60% 2.2%, 90% 2.2%, 100% 12%, 100% 88%, 90% 97%, 68% 100%, 32% 100%, 10% 97%, 0 88%, 0 12%, 10% 2.2%, 40% 2.2%);
+  --emblem-shape: circle(50% at 50% 50%);
+  --metal-hi: #fff9cf;
+  --metal-1: #ffe16b;
+  --metal-2: #e4ae35;
+  --metal-3: #b27215;
+  --metal-4: #6c3c08;
+  --metal-deep: #2a1703;
+  --field-hi: #1d1609;
+  --field-mid: #0a0907;
+  --field-lo: #020202;
+  --accent: #ffdd78;
+  --accent-strong: #fff4bc;
+  --accent-dim: #c6932e;
+  --text-hi: #fffbe8;
+  --text-mid: #ffe789;
+  --text-lo: #d29a2e;
+  --glow: rgba(255, 205, 82, .48);
+}
+
+.champ-card__aura {
+  position: absolute;
+  z-index: -1;
+  inset: -5%;
+  border-radius: 18%;
+  background: radial-gradient(ellipse at 50% 42%, var(--glow), transparent 68%);
+  opacity: .62;
+  filter: blur(1.2cqw);
+  animation: champ-aura 5.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.champ-card__armor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: var(--champ-shape);
+  background:
+    repeating-linear-gradient(118deg, rgba(255, 255, 255, .08) 0 .09cqw, transparent .09cqw .55cqw),
+    linear-gradient(135deg, var(--metal-hi) 0%, var(--metal-1) 9%, var(--metal-3) 20%, var(--metal-2) 29%, var(--metal-hi) 41%, var(--metal-1) 48%, var(--metal-4) 61%, var(--metal-2) 72%, var(--metal-hi) 82%, var(--metal-1) 88%, var(--metal-3) 100%);
+  box-shadow: inset 0 0 0 .22cqw rgba(255, 255, 255, .38);
+}
+
+.champ-card--silver .champ-card__armor {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .13) 0 .08cqw, transparent .08cqw .42cqw),
+    linear-gradient(135deg, #ffffff 0%, #dfeaf0 8%, #7b8f9c 19%, #eef6fa 31%, #aabcc8 42%, #42535f 55%, #e3edf3 67%, #9db0bd 77%, #ffffff 86%, #718591 100%);
+}
+
+.champ-card--gold .champ-card__armor {
+  background:
+    repeating-linear-gradient(118deg, rgba(255, 251, 219, .18) 0 .1cqw, transparent .1cqw .62cqw),
+    linear-gradient(135deg, #fffbe0 0%, #ffe36b 8%, #a86912 18%, #f8cf56 28%, #fff7c4 38%, #e0a62e 47%, #6b3a07 58%, #f7cb4d 69%, #fff5b5 79%, #dfa52c 87%, #8c520d 100%);
+}
+
+.champ-card__field {
+  position: absolute;
+  inset: var(--champ-rim);
+  z-index: 1;
+  overflow: hidden;
+  clip-path: var(--champ-shape);
+  background:
+    radial-gradient(ellipse 64% 44% at 50% 40%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%),
+    linear-gradient(162deg, var(--field-hi) 0%, var(--field-mid) 48%, var(--field-lo) 100%);
+  box-shadow:
+    inset 0 0 0 .22cqw rgba(255, 255, 255, .18),
+    inset 0 0 0 .52cqw rgba(0, 0, 0, .72),
+    inset 0 0 4.5cqw #000;
+}
+
+.champ-card--silver .champ-card__field {
+  background:
+    radial-gradient(ellipse 68% 44% at 50% 38%, rgba(207, 231, 244, .2), transparent 68%),
+    linear-gradient(160deg, #1a2731 0%, #0b1219 46%, #04070b 100%);
+}
+
+.champ-card--gold .champ-card__field {
+  background:
+    radial-gradient(ellipse 64% 46% at 50% 38%, rgba(255, 202, 72, .25), transparent 66%),
+    linear-gradient(166deg, #1e1608 0%, #0a0806 45%, #020202 100%);
+}
+
+.champ-card__pattern {
+  position: absolute;
+  inset: 0;
+  opacity: .78;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 .72cqw, rgba(255, 186, 122, .045) .72cqw .84cqw),
+    radial-gradient(circle at 50% 100%, rgba(224, 132, 66, .12), transparent 55%);
+}
+
+.champ-card--silver .champ-card__pattern {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 .5cqw, rgba(225, 242, 251, .04) .5cqw .58cqw),
+    repeating-linear-gradient(0deg, transparent 0 1.6cqw, rgba(211, 232, 243, .035) 1.6cqw 1.75cqw);
+}
+
+.champ-card--gold .champ-card__pattern {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 1.35cqw, rgba(255, 212, 105, .045) 1.35cqw 1.48cqw),
+    repeating-linear-gradient(-45deg, transparent 0 1.35cqw, rgba(255, 212, 105, .045) 1.35cqw 1.48cqw),
+    radial-gradient(circle at 50% 100%, rgba(255, 191, 58, .13), transparent 56%);
+}
+
+.champ-card__rays {
+  position: absolute;
+  inset: 0;
+  opacity: .8;
+  background: radial-gradient(circle at 50% 36%, rgba(240, 151, 76, .22), transparent 56%);
+}
+
+.champ-card--silver .champ-card__rays {
+  background:
+    repeating-conic-gradient(from 0deg at 50% 36%, rgba(220, 240, 252, .14) 0deg 1deg, transparent 1deg 18deg),
+    radial-gradient(circle at 50% 36%, rgba(180, 215, 235, .2), transparent 55%);
+  -webkit-mask-image: radial-gradient(ellipse 62% 46% at 50% 36%, #000 0 20%, transparent 76%);
+  mask-image: radial-gradient(ellipse 62% 46% at 50% 36%, #000 0 20%, transparent 76%);
+}
+
+.champ-card--gold .champ-card__rays {
+  background:
+    repeating-conic-gradient(from 0deg at 50% 36%, rgba(255, 215, 105, .2) 0deg 1.1deg, transparent 1.1deg 10deg),
+    radial-gradient(circle at 50% 36%, rgba(255, 195, 64, .25), transparent 56%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 52% at 50% 36%, #000 0 18%, transparent 78%);
+  mask-image: radial-gradient(ellipse 70% 52% at 50% 36%, #000 0 18%, transparent 78%);
+}
+
+.champ-card__engraving {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--accent);
+  opacity: .56;
+  pointer-events: none;
+}
+
+.champ-card--gold .champ-card__engraving { opacity: .7; }
+
+.champ-card__engraving-frame path,
+.champ-card__engraving-sides path,
+.champ-card__engraving-stud path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+
+.champ-card__engraving-corners {
+  stroke: currentColor;
+  stroke-width: 1.55;
+}
+
+.champ-card__engraving-corners path[fill="currentColor"] { stroke: none; }
+
+.champ-card__sheen {
+  position: absolute;
+  z-index: 3;
+  top: -25%;
+  bottom: -25%;
+  left: -70%;
+  width: 48%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, .04) 22%, color-mix(in srgb, var(--metal-hi) 55%, transparent) 46%, rgba(255, 255, 255, .3) 52%, transparent 78%);
+  transform: translateX(0) skewX(-18deg);
+  mix-blend-mode: screen;
+  opacity: .6;
+  animation: champ-sheen 6.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.champ-card--silver .champ-card__sheen { animation-duration: 7.4s; }
+
+.champ-card--gold .champ-card__sheen {
+  opacity: .82;
+  animation-duration: 5.2s;
+}
+
+.champ-card__motes {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.champ-card__motes i {
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  width: calc(var(--ms) * .46cqw);
+  height: calc(var(--ms) * .46cqw);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 18%, var(--accent-strong) 40%, var(--accent) 70%, transparent 100%);
+  box-shadow: 0 0 calc(var(--ms) * .9cqw) var(--accent-strong);
+  opacity: 0;
+  animation: champ-mote var(--mu) ease-in-out var(--md) infinite;
+}
+
+.champ-card__content {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15cqw;
+  padding: 7.5cqw 8.8cqw 5.4cqw;
+}
+
+.champ-card--silver .champ-card__content {
+  padding-inline: 9.2cqw;
+}
+
+.champ-card--gold .champ-card__content {
+  padding: 11.8cqw 11.6cqw 5.6cqw;
+}
+
+.champ-card__topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.4cqw;
+  color: var(--accent-dim);
+  font: 600 2.25cqw/1.2 "JetBrains Mono", monospace;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 .2cqw .35cqw #000;
+}
+
+.champ-card__topline span:last-child { color: var(--accent); }
+
+.champ-card__placement {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.7cqw;
+  padding: .7cqw 2.4cqw 1cqw;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .5) 12%, rgba(0, 0, 0, .5) 88%, transparent);
+  border-block: .12cqw solid color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+.champ-card__rank {
+  flex: none;
+  color: transparent;
+  font: 700 15.5cqw/.78 "Barlow Condensed", sans-serif;
+  letter-spacing: -.03em;
+  background: linear-gradient(180deg, var(--text-hi) 0%, var(--accent-strong) 34%, var(--text-mid) 58%, var(--text-lo) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 .45cqw 0 rgba(0, 0, 0, .62)) drop-shadow(0 0 .8cqw var(--glow));
+  -webkit-text-stroke: .1cqw rgba(0, 0, 0, .32);
+}
+
+.champ-card__placement-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+}
+
+.champ-card__placement-title {
+  color: transparent;
+  font: 700 7.9cqw/.9 "Barlow Condensed", sans-serif;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: linear-gradient(180deg, var(--text-hi) 0%, var(--text-mid) 48%, var(--text-lo) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 .38cqw .35cqw rgba(0, 0, 0, .75));
+}
+
+.champ-card--gold .champ-card__placement-title {
+  font-size: 8.4cqw;
+  letter-spacing: .085em;
+}
+
+.champ-card__placement-sub {
+  display: block;
+  margin-top: .55cqw;
+  color: var(--accent);
+  font: 600 2.15cqw/1.1 "JetBrains Mono", monospace;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 .18cqw .32cqw #000;
+}
+
+.champ-card__emblem-zone {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 34cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+
+.champ-card__emblem-zone::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 50%;
+  width: 42cqw;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.champ-card--bronze .champ-card__emblem-zone::before {
+  width: 34cqw;
+  background: radial-gradient(circle, rgba(240, 150, 76, .28), transparent 67%);
+  filter: blur(.6cqw);
+}
+
+.champ-card--silver .champ-card__emblem-zone::before {
+  width: 40cqw;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(222, 241, 252, .18) 0deg 1deg, transparent 1deg 17deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 28%, #000 37%, transparent 69%);
+  mask-image: radial-gradient(circle, transparent 0 28%, #000 37%, transparent 69%);
+  opacity: .7;
+}
+
+.champ-card--gold .champ-card__emblem-zone::before {
+  width: 48cqw;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 218, 112, .34) 0deg 1.1deg, transparent 1.1deg 10deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 27%, #000 36%, transparent 69%);
+  mask-image: radial-gradient(circle, transparent 0 27%, #000 36%, transparent 69%);
+  opacity: .72;
+  animation: champ-rays 26s linear infinite;
+}
+
+.champ-card__crown {
+  position: absolute;
+  z-index: 1;
+  top: -.4cqw;
+  left: 50%;
+  width: 23.5cqw;
+  height: auto;
+  translate: -50% 0;
+  filter: drop-shadow(0 .9cqw 1.2cqw rgba(0, 0, 0, .72)) drop-shadow(0 0 1.4cqw rgba(255, 205, 92, .42));
+  pointer-events: none;
+}
+
+.champ-card__crest-star {
+  position: absolute;
+  z-index: 1;
+  top: -.2cqw;
+  left: 50%;
+  width: 8.8cqw;
+  height: auto;
+  translate: -50% 0;
+  color: rgba(232, 246, 253, .76);
+  filter: drop-shadow(0 0 .9cqw rgba(205, 235, 250, .5));
+}
+
+.champ-card__crest-chevron {
+  position: absolute;
+  z-index: 1;
+  top: .2cqw;
+  left: 50%;
+  width: 13cqw;
+  height: auto;
+  translate: -50% 0;
+  color: rgba(242, 167, 105, .62);
+  filter: drop-shadow(0 0 .8cqw rgba(224, 132, 66, .35));
+}
+
+.champ-card__emblem {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34cqw;
+  aspect-ratio: 1;
+  margin-top: 2.7cqw;
+  filter: drop-shadow(0 1.4cqw 2cqw rgba(0, 0, 0, .72));
+}
+
+.champ-card--gold .champ-card__emblem {
+  width: 30.5cqw;
+  margin-top: 8.6cqw;
+}
+
+.champ-card__emblem::before,
+.champ-card__emblem::after,
+.champ-card__emblem-ring {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.champ-card__emblem::before {
+  inset: 0;
+  z-index: 0;
+  clip-path: var(--emblem-shape);
+  background:
+    repeating-linear-gradient(118deg, rgba(255, 255, 255, .14) 0 .1cqw, transparent .1cqw .55cqw),
+    linear-gradient(135deg, var(--metal-hi) 0%, var(--metal-1) 13%, var(--metal-3) 28%, var(--metal-2) 39%, var(--metal-hi) 53%, var(--metal-4) 69%, var(--metal-2) 82%, var(--metal-hi) 100%);
+  box-shadow: 0 .7cqw 1.4cqw rgba(0, 0, 0, .68);
+}
+
+.champ-card__emblem::after {
+  inset: 1.45cqw;
+  z-index: 1;
+  clip-path: var(--emblem-shape);
+  background: radial-gradient(circle at 50% 32%, color-mix(in srgb, var(--accent) 15%, var(--field-lo)) 0%, #020202 74%);
+  box-shadow: inset 0 0 2.2cqw #000;
+}
+
+.champ-card__emblem-ring {
+  z-index: 2;
+  inset: 1.2cqw;
+  clip-path: var(--emblem-shape);
+  box-shadow:
+    inset 0 0 0 .24cqw color-mix(in srgb, var(--metal-hi) 82%, transparent),
+    inset 0 0 0 .62cqw rgba(0, 0, 0, .5),
+    inset 0 0 0 .86cqw color-mix(in srgb, var(--metal-2) 74%, transparent);
+}
+
+.champ-card--gold .champ-card__emblem-ring {
+  box-shadow:
+    inset 0 0 0 .3cqw #fff1a4,
+    inset 0 0 0 .72cqw rgba(38, 20, 2, .72),
+    inset 0 0 0 .98cqw #d79d30,
+    inset 0 0 2.2cqw rgba(0, 0, 0, .72);
+}
+
+.champ-card__emblem-core {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 70%;
+  height: 70%;
+}
+
+.champ-card--gold .champ-card__emblem-core { width: 73%; height: 73%; }
+
+.champ-card__emblem-core img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 .5cqw .8cqw rgba(0, 0, 0, .82));
+}
+
+.champ-card__emblem-core > span {
+  color: var(--accent-strong);
+  font: 700 15cqw/1 "Barlow Condensed", sans-serif;
+  letter-spacing: .02em;
+  text-shadow: 0 .5cqw 1cqw #000;
+}
+
+.champ-card__identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.champ-card__identity h2 {
+  max-width: 100%;
+  margin: 0;
+  color: transparent;
+  font: 700 12.3cqw/.88 "Barlow Condensed", sans-serif;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  background: linear-gradient(180deg, var(--text-hi) 0%, var(--text-mid) 46%, var(--text-lo) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 .7cqw .75cqw rgba(0, 0, 0, .82));
+}
+
+.champ-card--gold .champ-card__identity h2 {
+  font-size: 12.2cqw;
+  letter-spacing: .025em;
+  background: linear-gradient(180deg, #fffef1 0%, #fff0a8 36%, #f3c352 64%, #b97918 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.champ-card--gold .champ-card__footer {
+  background: linear-gradient(180deg, rgba(6, 4, 2, .9), rgba(27, 18, 4, .82));
+  border-color: rgba(255, 221, 128, .42);
+}
+
+.champ-card--gold .champ-card__score span {
+  color: #d9aa4a;
+  text-shadow: 0 .15cqw .3cqw #000;
+}
+
+.champ-card__divider {
+  position: relative;
+  display: block;
+  width: 58%;
+  height: .22cqw;
+  margin: 1.05cqw auto .25cqw;
+  background: linear-gradient(90deg, transparent, var(--accent-dim) 18%, var(--accent-strong) 50%, var(--accent-dim) 82%, transparent);
+}
+
+.champ-card__divider::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.45cqw;
+  height: 1.45cqw;
+  translate: -50% -50%;
+  rotate: 45deg;
+  background: var(--accent-strong);
+  box-shadow: 0 0 .8cqw var(--glow), 0 0 0 .22cqw rgba(0, 0, 0, .65);
+}
+
+.champ-card__roster {
+  display: grid;
+  gap: .55cqw;
+}
+
+.champ-card__member {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  height: 4.65cqw;
+  min-width: 0;
+  padding: 0 1.5cqw;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 17%, #070707) 0%, rgba(4, 4, 4, .68) 72%, rgba(4, 4, 4, .35) 100%);
+  border-left: .34cqw solid var(--accent);
+  box-shadow: inset 0 0 0 .1cqw color-mix(in srgb, var(--accent) 22%, transparent), 0 .25cqw .5cqw rgba(0, 0, 0, .35);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1.5cqw) 100%, 0 100%);
+}
+
+.champ-card__member span {
+  flex: none;
+  color: var(--accent);
+  font: 600 2.15cqw/1 "JetBrains Mono", monospace;
+  letter-spacing: .06em;
+}
+
+.champ-card__member b {
+  min-width: 0;
+  overflow: hidden;
+  color: #f8f5ec;
+  font: 700 4.05cqw/1 "Barlow Condensed", sans-serif;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 .22cqw .35cqw #000;
+}
+
+.champ-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.4cqw;
+  height: 10.2cqw;
+  padding: 0 1.7cqw;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .58), rgba(255, 255, 255, .045));
+  border: .14cqw solid color-mix(in srgb, var(--accent) 38%, transparent);
+  box-shadow: inset 0 0 0 .22cqw rgba(0, 0, 0, .65), inset 0 0 1.4cqw rgba(0, 0, 0, .52);
+  clip-path: polygon(1.6cqw 0, calc(100% - 1.6cqw) 0, 100% 1.6cqw, 100% calc(100% - 1.6cqw), calc(100% - 1.6cqw) 100%, 1.6cqw 100%, 0 calc(100% - 1.6cqw), 0 1.6cqw);
+}
+
+.champ-card__score {
+  display: flex;
+  align-items: baseline;
+  gap: 1.1cqw;
+  min-width: 0;
+}
+
+.champ-card__score span {
+  color: var(--accent-dim);
+  font: 600 2.05cqw/1 "JetBrains Mono", monospace;
+  letter-spacing: .11em;
+  white-space: nowrap;
+}
+
+.champ-card__score b {
+  color: var(--text-hi);
+  font: 700 5.9cqw/1 "Barlow Condensed", sans-serif;
+  letter-spacing: .02em;
+  text-shadow: 0 .32cqw .5cqw #000, 0 0 .9cqw color-mix(in srgb, var(--glow) 70%, transparent);
+  white-space: nowrap;
+}
+
+.champ-card__footer-tag {
+  flex: none;
+  padding-left: 1.3cqw;
+  border-left: .14cqw solid color-mix(in srgb, var(--accent) 42%, transparent);
+  color: var(--accent);
+  font: 700 2.2cqw/1 "JetBrains Mono", monospace;
+  letter-spacing: .09em;
+  white-space: nowrap;
+  text-shadow: 0 .2cqw .35cqw #000;
+}
+
+.champ-card__seal {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  rotate: -5deg;
+  padding: .55cqw 1.15cqw;
+  color: #211303;
+  background: linear-gradient(135deg, #fff5b4 0%, #f0be43 38%, #a86b12 72%, #edc452 100%);
+  border: .2cqw solid #fff0a0;
+  box-shadow: 0 .35cqw .8cqw rgba(0, 0, 0, .62), 0 0 1.2cqw rgba(255, 205, 80, .32), inset 0 0 0 .13cqw rgba(255, 255, 255, .48);
+  font: 700 3.05cqw/1 "Barlow Condensed", sans-serif;
+  letter-spacing: .09em;
+  white-space: nowrap;
+  text-shadow: 0 .1cqw 0 rgba(255, 255, 255, .35);
+}
+
+.champ-card__placement,
+.champ-card__emblem-zone,
+.champ-card__identity,
+.champ-card__roster,
+.champ-card__footer,
+.champ-card__topline {
+  position: relative;
+}
+
+@keyframes champ-sheen {
+  0%, 14% { transform: translateX(0) skewX(-18deg); opacity: 0; }
+  24% { opacity: .72; }
+  58% { transform: translateX(390%) skewX(-18deg); opacity: .62; }
+  70%, 100% { transform: translateX(390%) skewX(-18deg); opacity: 0; }
+}
+
+@keyframes champ-aura {
+  0%, 100% { opacity: .48; }
+  50% { opacity: .78; }
+}
+
+@keyframes champ-rays {
+  to { rotate: 1turn; }
+}
+
+@keyframes champ-mote {
+  0% { opacity: 0; transform: translate3d(0, 1.2cqw, 0) scale(.55); }
+  22% { opacity: .9; }
+  62% { opacity: .55; }
+  100% { opacity: 0; transform: translate3d(calc(var(--ms) * 1.6cqw), -4.2cqw, 0) scale(1); }
+}
+
+/* Compact cards hide the micro topline so browser minimum font sizes
+   can never push it past the armored border. */
+@container champ-card (max-width: 190px) {
+  .champ-card__topline { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .champ-card__sheen,
+  .champ-card__aura,
+  .champ-card__motes i,
+  .champ-card__emblem-zone::before { animation: none !important; }
+  .champ-card__sheen { display: none; }
+  .champ-card__motes i { opacity: .45; transform: none; }
+  .champ-card__aura { opacity: .5; }
+}

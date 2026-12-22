@@ -1,0 +1,17 @@
+.cr-controls { display: flex; flex-direction: column; align-items: stretch; gap: 8px; max-height: 45dvh; overflow-y: auto; }
+.cr-controls__status, .cr-controls__notice { color: #afc2c3; margin: 0; font: 600 10px/1.35 "JetBrains Mono", monospace; letter-spacing: .08em; }
+.cr-controls__buttons, .cr-controls__volumes, .cr-controls__audio, .cr-controls__cues { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cr-controls__buttons .bip-dock__replay { font-size: 9px; padding: 7px 9px; }
+.cr-controls__buttons [aria-pressed="true"] { background: #e2cf66; color: #061b24; }
+.cr-controls__buttons button:disabled { opacity: .45; cursor: wait; }
+.cr-controls__volumes { gap: 8px 18px; }
+.cr-controls__volumes label { display: flex; align-items: center; gap: 6px; color: #e8e3d2; font: 600 9px "JetBrains Mono", monospace; text-transform: uppercase; }
+.cr-controls__volumes input { width: 85px; accent-color: #e1ce62; }
+.cr-controls__audio strong { color: #f4e542; font: 700 10px "JetBrains Mono", monospace; margin-right: 6px; }
+.cr-controls__audio .bip-dock__replay { font-size: 9px; padding: 6px 8px; }
+.cr-controls__audio [aria-pressed="true"] { border-color: #e2cf66; background: #e2cf6633; }
+.cr-controls__cues { gap: 8px 18px; }
+.cr-controls__cues div { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: #d5dddd; font: 600 9px "JetBrains Mono", monospace; text-transform: uppercase; }
+.cr-controls__cues label { display: flex; align-items: center; gap: 4px; }
+.cr-controls__cues input { width: 62px; padding: 4px; background: #061b24; border: 1px solid #67818b; color: #fff; font: inherit; }
+.cr-controls__notice { color: #e8bb79; letter-spacing: 0; }

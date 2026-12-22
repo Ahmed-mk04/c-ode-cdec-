@@ -1,0 +1,356 @@
+/* ==========================================================================
+   C-ODE — Final Championship Podium
+   Three stepped metallic pedestals. Cards rest directly on the pedestal
+   surface with a contact shadow; all heights use stage cqh/cqw.
+   ========================================================================== */
+
+.champ-podium {
+  justify-content: flex-start;
+}
+
+.champ-podium__arena {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: min(96cqw, 1820px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.champ-podium__backdrop {
+  position: absolute;
+  inset: -3cqh -4cqw 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 78% at 50% 70%, rgba(255, 210, 104, .17), transparent 64%),
+    radial-gradient(ellipse 30% 64% at 24% 76%, rgba(185, 214, 230, .12), transparent 66%),
+    radial-gradient(ellipse 28% 58% at 78% 80%, rgba(224, 142, 82, .11), transparent 66%),
+    linear-gradient(180deg, transparent 44%, rgba(0, 0, 0, .5) 82%, rgba(0, 0, 0, .72) 100%);
+}
+
+.champ-podium__backdrop::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 2.4cqh;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(246, 226, 158, .34) 24%, rgba(255, 243, 199, .58) 50%, rgba(246, 226, 158, .34) 76%, transparent);
+  box-shadow: 0 0 22px rgba(255, 219, 128, .22);
+}
+
+.champ-podium__backdrop::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 2.4cqh;
+  height: 18cqh;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 3.6cqw, rgba(255, 255, 255, .045) 3.6cqw calc(3.6cqw + 1px)),
+    linear-gradient(180deg, rgba(255, 255, 255, .045), transparent 78%);
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 92%);
+  mask-image: linear-gradient(180deg, #000, transparent 92%);
+  opacity: .8;
+}
+
+.champ-podium__columns {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(10px, 2.2cqw, 46px);
+  width: 100%;
+  height: 100%;
+  padding-bottom: 2.6cqh;
+}
+
+.champ-podium__column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.champ-podium__column--silver { width: min(20.5cqw, 36cqh); }
+.champ-podium__column--gold { width: min(28cqw, 48.5cqh); }
+.champ-podium__column--bronze { width: min(19cqw, 32.5cqh); }
+
+.champ-podium__card {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  flex: none;
+  filter: drop-shadow(0 .9cqh 1.6cqh rgba(0, 0, 0, .72));
+  /* Deliberately no transforms here: card artwork stays rigid over the podium. */
+}
+
+.champ-podium__card::after {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  left: 3%;
+  right: 3%;
+  bottom: -.5cqh;
+  height: 1.5cqh;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .72) 22%, rgba(0, 0, 0, .84) 50%, rgba(0, 0, 0, .72) 78%, transparent);
+  filter: blur(.35cqh);
+  pointer-events: none;
+}
+
+.champ-podium__step {
+  position: relative;
+  z-index: 2;
+  width: 113%;
+  flex: none;
+  filter: drop-shadow(0 1.3cqh 1.8cqh rgba(0, 0, 0, .78));
+}
+
+.champ-podium__column--silver .champ-podium__step { height: clamp(64px, 12.5cqh, 150px); }
+.champ-podium__column--gold .champ-podium__step { height: clamp(92px, 17.5cqh, 210px); }
+.champ-podium__column--bronze .champ-podium__step { height: clamp(54px, 9.6cqh, 116px); }
+
+.champ-podium__contact {
+  position: absolute;
+  z-index: 5;
+  top: -.6cqh;
+  left: 9%;
+  right: 9%;
+  height: 1.9cqh;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, .92), rgba(0, 0, 0, .58) 44%, transparent 72%);
+  filter: blur(.22cqh);
+  pointer-events: none;
+}
+
+.champ-podium__step-top {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.7cqh;
+  clip-path: polygon(3.4% 0, 96.6% 0, 100% 100%, 0 100%);
+  background: var(--pedestal-top);
+  box-shadow: inset 0 .22cqh 0 rgba(255, 255, 255, .6), inset 0 -.3cqh .4cqh rgba(0, 0, 0, .55);
+}
+
+.champ-podium__step-top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .18) 0 1px, transparent 1px 5px);
+  opacity: .55;
+}
+
+.champ-podium__step-face {
+  position: absolute;
+  z-index: 1;
+  top: 1.5cqh;
+  bottom: 0;
+  left: 1.4%;
+  right: 1.4%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1cqw, 22px);
+  padding: 0 clamp(10px, 1.35cqw, 30px);
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 96.6% 100%, 3.4% 100%);
+  background:
+    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .22) 12%, rgba(0, 0, 0, .42) 32%, rgba(0, 0, 0, .42) 68%, rgba(0, 0, 0, .22) 88%, transparent 100%),
+    var(--pedestal-face);
+  box-shadow:
+    inset 0 .28cqh 0 rgba(255, 255, 255, .24),
+    inset 0 0 0 .16cqw rgba(0, 0, 0, .48),
+    inset 0 -1.4cqh 2.4cqh rgba(0, 0, 0, .72);
+}
+
+.champ-podium__step-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .075) 0 1px, transparent 1px .42cqw),
+    linear-gradient(180deg, rgba(255, 255, 255, .16), transparent 28%, rgba(0, 0, 0, .28));
+  opacity: .8;
+  pointer-events: none;
+}
+
+.champ-podium__step-face::after {
+  content: "";
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: .95cqh;
+  height: .14cqw;
+  background: linear-gradient(90deg, transparent, var(--pedestal-accent), transparent);
+  opacity: .7;
+}
+
+.champ-podium__column--silver .champ-podium__step {
+  --pedestal-top: linear-gradient(180deg, #ffffff 0%, #dce8ef 34%, #9fb2c0 72%, #6f8291 100%);
+  --pedestal-face: linear-gradient(100deg, #5b6c79 0%, #cbd9e3 13%, #f9fdff 21%, #9db0be 32%, #e6f0f6 43%, #667887 55%, #b7c7d3 67%, #eef6fb 79%, #7a8d9b 90%, #44525e 100%);
+  --pedestal-accent: #e8f5fb;
+  --pedestal-ink: #f7fcff;
+  --pedestal-shadow: #16232c;
+}
+
+.champ-podium__column--gold .champ-podium__step {
+  --pedestal-top: linear-gradient(180deg, #fffbe2 0%, #ffe67c 32%, #dfa52c 70%, #a66a12 100%);
+  --pedestal-face: linear-gradient(100deg, #7a4c08 0%, #e5ae32 12%, #fff3ad 21%, #d99c24 31%, #ffe991 42%, #9a620e 54%, #f6c94e 66%, #fff4b8 78%, #c58a1d 89%, #5e3905 100%);
+  --pedestal-accent: #fff4b8;
+  --pedestal-ink: #fffbe4;
+  --pedestal-shadow: #3a2202;
+}
+
+.champ-podium__column--bronze .champ-podium__step {
+  --pedestal-top: linear-gradient(180deg, #ffe3c2 0%, #e2a26d 33%, #b06e3f 72%, #7c4726 100%);
+  --pedestal-face: linear-gradient(100deg, #4d2a15 0%, #b27245 12%, #f1bd8f 21%, #b67446 32%, #e6a878 43%, #75442a 55%, #d29262 67%, #f7c99e 78%, #9d603a 89%, #3f2111 100%);
+  --pedestal-accent: #ffd7b1;
+  --pedestal-ink: #fff1e0;
+  --pedestal-shadow: #2a1408;
+}
+
+.champ-podium__number {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  color: transparent;
+  font: 700 clamp(30px, 7.9cqh, 96px)/.8 "Barlow Condensed", sans-serif;
+  letter-spacing: -.02em;
+  background: linear-gradient(180deg, #ffffff 0%, var(--pedestal-ink) 34%, var(--pedestal-accent) 60%, #7d5c33 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 .32cqh .36cqh rgba(0, 0, 0, .78)) drop-shadow(0 0 .8cqh rgba(0, 0, 0, .45));
+  -webkit-text-stroke: .08cqw rgba(0, 0, 0, .35);
+}
+
+.champ-podium__column--silver .champ-podium__number { background-image: linear-gradient(180deg, #ffffff 0%, #eff8fd 34%, #d6e8f2 60%, #6d8594 100%); }
+.champ-podium__column--gold .champ-podium__number { background-image: linear-gradient(180deg, #fffdf0 0%, #fff3b0 34%, #ffd65c 60%, #9e660b 100%); }
+.champ-podium__column--bronze .champ-podium__number { background-image: linear-gradient(180deg, #fff8ef 0%, #ffe0c4 34%, #e9a773 60%, #7e4a27 100%); }
+
+.champ-podium__label {
+  position: relative;
+  z-index: 1;
+  color: var(--pedestal-ink);
+  font: 700 clamp(11px, 2.2cqh, 26px)/1 "Barlow Condensed", sans-serif;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 .24cqh .3cqh rgba(0, 0, 0, .9), 0 0 .6cqh rgba(0, 0, 0, .55);
+}
+
+.champ-podium__step-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .75cqh;
+  min-width: 0;
+  padding-left: clamp(8px, 1.05cqw, 24px);
+  border-left: .12cqw solid color-mix(in srgb, var(--pedestal-accent) 58%, transparent);
+}
+
+.champ-podium__label,
+.champ-podium__team {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.champ-podium__team {
+  position: relative;
+  z-index: 1;
+  color: var(--pedestal-ink);
+  font: 600 clamp(7px, 1.42cqh, 16px)/1.1 "JetBrains Mono", monospace;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 .2cqh .32cqh rgba(0, 0, 0, .86);
+}
+
+.champ-podium__column--gold .champ-podium__step-copy {
+  padding-left: clamp(12px, 1.5cqw, 32px);
+  gap: .95cqh;
+}
+
+.champ-podium__column--gold .champ-podium__number {
+  font-size: clamp(40px, 10.6cqh, 126px);
+}
+
+.champ-podium__column--gold .champ-podium__label {
+  font-size: clamp(13px, 2.75cqh, 32px);
+}
+
+.champ-podium__floor-shadow {
+  position: absolute;
+  z-index: 0;
+  left: -7%;
+  right: -7%;
+  bottom: -1.1cqh;
+  height: 2.8cqh;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, .92), rgba(0, 0, 0, .58) 46%, transparent 74%);
+  filter: blur(.42cqh);
+  pointer-events: none;
+}
+
+/* Keep the podium cards animated only through the existing ceremony reveal.
+   Decorative card motion inside the cards continues independently. */
+@media (prefers-reduced-motion: reduce) {
+  .champ-podium__backdrop { opacity: .86; }
+}
+
+@container bi (max-width: 760px) {
+  .cr-podium.champ-podium { padding: 3.4cqh 2cqw 2.6cqh; gap: 1.2cqh; }
+  .champ-podium__columns { gap: .6cqw; padding-bottom: 2cqh; }
+  .champ-podium__column--silver { width: 27.5cqw; }
+  .champ-podium__column--gold { width: 33cqw; }
+  .champ-podium__column--bronze { width: 25.5cqw; }
+  .champ-podium__card::after { height: 1cqh; }
+  .champ-podium__column--silver .champ-podium__step { height: 9cqh; }
+  .champ-podium__column--gold .champ-podium__step { height: 12.5cqh; }
+  .champ-podium__column--bronze .champ-podium__step { height: 7.2cqh; }
+  .champ-podium__step-top { height: 1.2cqh; }
+  .champ-podium__step-face { top: 1.1cqh; gap: 1cqw; padding: 0 1.4cqw; }
+  .champ-podium__number,
+  .champ-podium__column--gold .champ-podium__number { font-size: clamp(21px, 6.4cqh, 52px); }
+  .champ-podium__label,
+  .champ-podium__column--gold .champ-podium__label { font-size: clamp(8px, 1.9cqh, 15px); letter-spacing: .07em; }
+  .champ-podium__team { display: none; }
+  .champ-podium__step-copy,
+  .champ-podium__column--gold .champ-podium__step-copy { border-left: 0; padding-left: 1cqw; }
+  .champ-podium__floor-shadow { bottom: -1.4cqh; height: 2.2cqh; }
+}
+
+/* Short stages (small preview docks / landscape phones): compress the
+   header and pedestals so cards never collide with the title. */
+@container bi (max-height: 430px) {
+  .cr-podium.champ-podium { padding: 2.2cqh 2cqw 2cqh; gap: .8cqh; }
+  .cr-podium.champ-podium > header { gap: .2cqh; }
+  .cr-podium.champ-podium > header span { font-size: clamp(6px, 1.9cqh, 11px); letter-spacing: .16em; }
+  .cr-podium.champ-podium > header strong { font-size: clamp(16px, 5.4cqh, 30px); }
+  .champ-podium__arena { width: min(98cqw, 1820px); }
+  .champ-podium__columns { gap: 1.2cqw; padding-bottom: 2cqh; }
+  .champ-podium__column--silver { width: min(27cqw, 34cqh); }
+  .champ-podium__column--gold { width: min(32.5cqw, 47cqh); }
+  .champ-podium__column--bronze { width: min(25cqw, 30.5cqh); }
+  .champ-podium__column--silver .champ-podium__step { height: 9.4cqh; }
+  .champ-podium__column--gold .champ-podium__step { height: 13cqh; }
+  .champ-podium__column--bronze .champ-podium__step { height: 7.4cqh; }
+  .champ-podium__step-top { height: 1.3cqh; }
+  .champ-podium__step-face { top: 1.1cqh; gap: 1cqw; padding: 0 1.2cqw; }
+  .champ-podium__step-copy { padding-left: 1cqw; gap: .4cqh; }
+  .champ-podium__column--gold .champ-podium__step-copy { padding-left: 1.1cqw; gap: .5cqh; }
+  .champ-podium__number,
+  .champ-podium__column--gold .champ-podium__number { font-size: clamp(19px, 6.4cqh, 46px); }
+  .champ-podium__label,
+  .champ-podium__column--gold .champ-podium__label { font-size: clamp(7px, 2.15cqh, 13px); letter-spacing: .07em; }
+  .champ-podium__team { font-size: clamp(5px, 1.4cqh, 9px); letter-spacing: .08em; }
+}
