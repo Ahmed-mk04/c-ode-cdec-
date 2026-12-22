@@ -21,19 +21,19 @@ export function competitionRemainingMs(competition, now) {
   return Math.max(0, competition.endsAt - now);
 }
 
-// currentPoints = max(minimumPoints,
-//   initialPoints - floor(elapsedSinceUnlock / decayIntervalSeconds) * decayAmount)
-// Rewards depend only on the challenge's own schedule, never on participation.
+// Preview only: decay starts at the challenge's first accepted submission,
+// never at its unlock time. The eventual backend owns the global timestamp.
 export function rewardAt(challenge, now) {
   const {
-    initialPoints, minimumPoints, decayAmount, decayIntervalSeconds, unlockAt,
+    initialPoints, minimumPoints, decayAmount, decayIntervalSeconds, firstAcceptedAt,
   } = challenge;
   const intervalMs = Math.max(1, decayIntervalSeconds) * SECOND_MS;
-  const elapsedMs = Math.max(0, now - unlockAt);
+  const started = Number.isFinite(firstAcceptedAt) && firstAcceptedAt <= now;
+  const elapsedMs = started ? now - firstAcceptedAt : 0;
   const steps = Math.floor(elapsedMs / intervalMs);
   const points = Math.max(minimumPoints, initialPoints - steps * decayAmount);
   const minimumReached = points <= minimumPoints;
-  const nextDeductionAt = minimumReached ? null : unlockAt + (steps + 1) * intervalMs;
+  const nextDeductionAt = minimumReached || !started || decayAmount <= 0 ? null : firstAcceptedAt + (steps + 1) * intervalMs;
   const msUntilNextDeduction = nextDeductionAt == null ? 0 : Math.max(0, nextDeductionAt - now);
   const nextDeduction = minimumReached ? 0 : Math.min(decayAmount, points - minimumPoints);
   const remainingFraction = minimumReached ? 0 : clamp(msUntilNextDeduction / intervalMs, 0, 1);
@@ -46,6 +46,7 @@ export function rewardAt(challenge, now) {
     nextDeductionAt,
     msUntilNextDeduction,
     remainingFraction,
+    started,
   };
 }
 

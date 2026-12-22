@@ -17,9 +17,9 @@ coverage and limitations; do not infer official behavior from the mock.
 
 ## Phase 02 — Coding Arena Upgrade
 
-Move toward the function-based Arena and public/hidden-test behavior specified
-in `PROJECT_SPEC.md`; its existing stdin/custom-input simulator is not the
-target. Preserve independent drafts and require appropriate backend services.
+Visually approved function-based Arena preview with local mock scoring and
+public results. Real judging, authoritative integration and other outstanding
+requirements remain; see `PROGRESS.md`.
 
 ## Phase 03 — Competition and Scoring Administration
 

@@ -1,7 +1,9 @@
 // Per-challenge participant state for the Arena preview. Each challenge keeps
 // its own language, terminal transcript, judgment, submission history and
 // progress so switching cases can never overwrite another case's work.
-const storageKey = "code-arena:challenges:v1";
+// Keep the legacy unlock-decay state intact; it cannot be interpreted as
+// first-accepted global scoring data.
+const storageKey = "code-arena:challenges:v2";
 const maxEntries = 400;
 const maxSubmissions = 50;
 
@@ -11,11 +13,14 @@ export function createChallengeState() {
     status: "unsolved",
     earnedPoints: null,
     acceptedAt: null,
+    firstAcceptedAt: null,
     submissions: [],
     mode: "stdin",
     view: "terminal",
     entries: [],
     judgment: null,
+    publicResults: null,
+    runError: "",
   };
 }
 
@@ -34,11 +39,14 @@ function sanitizeState(raw) {
     status,
     earnedPoints: Number.isFinite(raw.earnedPoints) ? raw.earnedPoints : null,
     acceptedAt: Number.isFinite(raw.acceptedAt) ? raw.acceptedAt : null,
+    firstAcceptedAt: Number.isFinite(raw.firstAcceptedAt) ? raw.firstAcceptedAt : null,
     submissions,
     mode: raw.mode === "public" ? "public" : "stdin",
     view: raw.view === "judgment" ? "judgment" : "terminal",
     entries,
     judgment: raw.judgment && typeof raw.judgment === "object" ? raw.judgment : null,
+    publicResults: Array.isArray(raw.publicResults) ? raw.publicResults : null,
+    runError: typeof raw.runError === "string" ? raw.runError : "",
   };
 }
 

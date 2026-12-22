@@ -15,9 +15,7 @@ import ProblemFile from "./ProblemFile";
 import { ResultsPanel } from "./Results";
 import CodeEditor from "./CodeEditor";
 import CaseDirectory from "./CaseDirectory";
-import {
-  createInteractiveSession, runPublicTests, solutionCommand, submitSolution,
-} from "./simulation";
+import { runPublicTests, solutionCommand, submitSolution } from "./simulation";
 import "../arena-layout/arena.css";
 import "./editor.css";
 import "./directory.css";
@@ -51,38 +49,22 @@ function runEntries(result) {
   return entries;
 }
 
-function sessionEntries(events) {
-  const entries = [];
-  for (const event of events) {
-    if (event.type === "stdout") entries.push({ kind: "stdout", text: event.text });
-    else if (event.type === "stderr") entries.push({ kind: "stderr", text: event.text });
-    else if (event.type === "exit") {
-      if (event.code != null) entries.push({ kind: "note", text: `Process exited with code ${event.code}.` });
-      entries.push({ kind: "note", text: metricsLine(event) });
-    }
-  }
-  return entries;
-}
-
 function submitEntries(result) {
   return [
     ...result.publicTests.map((test) => ({ kind: "test", ...test })),
-    ...result.hiddenTests.map((test) => ({ kind: "test", ...test })),
     { kind: "verdict", verdict: result.verdict },
     { kind: "note", text: `${result.passed} / ${result.total} tests passed · ${metricsLine(result)}` },
   ];
 }
 
-function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSize, workspace, now }) {
+function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSize, workspace, now, submissionGate, submitting, cooldownUntil, onSubmissionState }) {
   const { layout, change, reveal } = workspace;
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
     Object.entries(data.starterCode).map(([id, text]) => [id, loadDraft(data.id, id, text)])
   ));
   const [views] = useState(() => new Map());
   const [status, setStatus] = useState("idle");
-  const [typed, setTyped] = useState("");
   const [phase, setPhase] = useState(null);
-  const session = useRef(null);
   const token = useRef(0);
   const changeRef = useRef(onCaseChange);
   changeRef.current = onCaseChange;
@@ -90,22 +72,18 @@ function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSiz
 
   const languageIds = Object.keys(data.starterCode);
   const language = caseState.language && data.starterCode[caseState.language] ? caseState.language : languageIds[0];
-  const mode = caseState.mode === "public" ? "public" : "stdin";
   const view = caseState.view === "judgment" ? "judgment" : "terminal";
   const judgment = caseState.judgment ?? null;
-  const entries = caseState.entries ?? [];
   const draft = drafts[language];
   const running = status !== "idle";
   const busy = running || phase !== null;
   activeRef.current = running || phase !== null;
 
   const setLanguage = (value) => onCaseChange({ language: value });
-  const setMode = (value) => onCaseChange({ mode: value });
   const setView = (value) => onCaseChange({ view: value });
 
   useEffect(() => () => {
     token.current += 1;
-    session.current = null;
     if (activeRef.current) {
       changeRef.current((old) => ({
         entries: [...(old.entries ?? []), {
@@ -129,31 +107,12 @@ function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSiz
     setDrafts((previous) => ({ ...previous, [language]: next }));
   }
 
-  function finishSession(events) {
-    session.current = null;
-    setStatus("idle");
-    setPhase(null);
-    setTyped("");
-    append(sessionEntries(events));
-  }
-
   function stop() {
     if (!running) return;
     token.current += 1;
-    session.current = null;
     setStatus("idle");
     setPhase(null);
-    setTyped("");
     append([{ kind: "note", text: "^C · process stopped by user." }]);
-  }
-
-  function sendLine(line) {
-    const active = session.current;
-    if (!active || status !== "waiting") return;
-    setTyped("");
-    append([{ kind: "stdin", text: line }]);
-    const step = active.send(line);
-    if (step.state === "finished") finishSession(step.events);
   }
 
   async function run() {
@@ -165,37 +124,20 @@ function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSiz
     const runId = ++token.current;
     append([{
       kind: "command",
-      text: mode === "public" ? `run ${command} --public-tests` : `run ${command}`,
+      text: `run ${command} --public-tests`,
     }]);
     setStatus("running");
 
-    if (mode === "public") {
-      setPhase("Compiling solution…");
-      await wait(300);
-      if (token.current !== runId) return;
-      setPhase("Running public tests…");
-      await wait(240);
-      if (token.current !== runId) return;
-      const result = runPublicTests({ problem: data, language, code });
-      setPhase(null);
-      setStatus("idle");
-      append(runEntries(result));
-      return;
-    }
-
-    setPhase("Starting process…");
-    await wait(320);
+    setPhase("Compiling solution…");
+    await wait(300);
     if (token.current !== runId) return;
-    const active = createInteractiveSession({ problem: data, language, code });
-    session.current = active;
-    const step = active.start();
-    if (step.state === "waiting") {
-      setPhase(null);
-      setStatus("waiting");
-      setTyped("");
-    } else {
-      finishSession(step.events);
-    }
+    setPhase("Running public tests…");
+    await wait(240);
+    if (token.current !== runId) return;
+    const result = runPublicTests({ problem: data, language, code });
+    setPhase(null);
+    setStatus("idle");
+    append(runEntries(result), { publicResults: result.tests, runError: result.stderr });
   }
 
   function recordSubmission(result) {
@@ -215,6 +157,7 @@ function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSiz
         judgment: result,
         entries: [...(old.entries ?? []), ...entries].slice(-400),
         status: alreadySolved ? "solved" : accepted ? "solved" : "attempted",
+        firstAcceptedAt: old.firstAcceptedAt ?? (accepted ? submittedAt : null),
         earnedPoints: alreadySolved ? frozenEarned : accepted ? awarded : null,
         acceptedAt: alreadySolved ? (old.acceptedAt ?? null) : accepted ? submittedAt : null,
         submissions: [...(old.submissions ?? []), submission].slice(-50),
@@ -223,18 +166,26 @@ function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSiz
   }
 
   async function submit() {
-    if (busy) return;
+    if (busy || submissionGate.current.pending || Date.now() < submissionGate.current.until) return;
+    submissionGate.current.pending = true;
+    submissionGate.current.until = Date.now() + 3000;
+    onSubmissionState(true, submissionGate.current.until);
     const code = draft.code;
     const submitId = ++token.current;
     setView("judgment");
     reveal();
     append([{ kind: "command", text: `submit ${solutionCommand(language)} --case ${data.number}` }]);
     setPhase("Compiling and evaluating tests…");
-    await wait(650);
-    if (token.current !== submitId) return;
-    const result = submitSolution({ problem: data, language, code });
-    recordSubmission(result);
-    setPhase(null);
+    try {
+      await wait(650);
+      if (token.current !== submitId) return;
+      const result = submitSolution({ problem: data, language, code });
+      recordSubmission(result);
+    } finally {
+      submissionGate.current.pending = false;
+      onSubmissionState(false, submissionGate.current.until);
+      if (token.current === submitId) setPhase(null);
+    }
   }
 
   const editor = (
@@ -249,7 +200,8 @@ function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSiz
           label={layout.focus ? "Exit Focus Mode" : "Enter Focus Mode"}
           onClick={() => change({ focus: !layout.focus })} />
       </header>
-      <CodeEditor {...{ language, draft, views, fontSize }} onEdit={edit} />
+      <CodeEditor {...{ language, draft, views, fontSize }} signature={data.starterCode[language].signature} onEdit={edit} />
+      {draft.legacyCode !== null && <details className="ae-helper"><summary>Previous program draft preserved — expand to copy</summary><pre>{draft.legacyCode}</pre></details>}
       <footer className="arena-actions">
         <span className="ae-sync" data-modified={draft.unsaved} role="status">
           {draft.unsaved ? "Local save failed" : "Saved"}
@@ -258,8 +210,8 @@ function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSiz
           disabled={phase !== null} onClick={running ? stop : run}>
           {running ? <Square /> : <Play />}{running ? "Stop" : "Run"}
         </button>
-        <button type="button" disabled={busy} onClick={submit}>
-          <Send />Submit
+        <button type="button" disabled={busy || submitting || now < cooldownUntil} onClick={submit}>
+          <Send />{submitting ? "Judging…" : now < cooldownUntil ? `Submit (${Math.ceil((cooldownUntil - now) / 1000)}s)` : "Submit"}
         </button>
       </footer>
     </section>
@@ -269,10 +221,9 @@ function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSiz
     <EditorWorkspace layout={layout} change={change} editor={editor}
       file={<ProblemFile data={data} caseState={caseState} now={now}
         onCollapse={() => change({ fileClosed: true })} />}
-      results={<ResultsPanel view={view} onView={setView} mode={mode} onMode={setMode}
-        entries={entries} phase={phase} status={status} typed={typed} onTyped={setTyped}
-        onLine={sendLine} judgment={judgment}
-        onClear={() => onCaseChange({ entries: [] })}
+      results={<ResultsPanel view={view} onView={setView}
+        publicTests={data.publicTests} publicResults={caseState.publicResults}
+        runError={caseState.runError} phase={phase} status={status} judgment={judgment}
         onCollapse={() => change({ consoleClosed: true })} />} />
   );
 }
@@ -285,6 +236,9 @@ export default function ArenaEditor() {
     (challenges.find((item) => isChallengeUnlocked(item)) ?? challenges[0]).id);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const submissionGate = useRef({ pending: false, until: 0 });
+  const [submissionState, setSubmissionState] = useState({ pending: false, until: 0 });
+  const onSubmissionState = useCallback((pending, until) => setSubmissionState({ pending, until }), []);
   const triggerRef = useRef(null);
 
   useEffect(() => {
@@ -311,8 +265,13 @@ export default function ArenaEditor() {
     });
   }, []);
 
-  const unlocked = challenges.filter((item) => isChallengeUnlocked(item, now));
-  const selected = challenges.find((item) => item.id === selectedId) ?? unlocked[0] ?? challenges[0];
+  const scoredWaves = waves.map((wave) => ({
+    ...wave,
+    cases: wave.cases.map((item) => ({ ...item, firstAcceptedAt: states[item.id]?.firstAcceptedAt ?? null })),
+  }));
+  const scoredChallenges = scoredWaves.flatMap((wave) => wave.cases);
+  const unlocked = scoredChallenges.filter((item) => isChallengeUnlocked(item, now));
+  const selected = scoredChallenges.find((item) => item.id === selectedId) ?? unlocked[0] ?? scoredChallenges[0];
   const currentIndex = unlocked.findIndex((item) => item.id === selected.id);
   const previous = currentIndex > 0 ? unlocked[currentIndex - 1] : null;
   const next = currentIndex >= 0 && currentIndex < unlocked.length - 1 ? unlocked[currentIndex + 1] : null;
@@ -347,7 +306,7 @@ export default function ArenaEditor() {
               <span>Case {problem.number}</span><ChevronDown aria-hidden="true" />
             </button>
             <CaseDirectory open={directoryOpen} onClose={closeDirectory} triggerRef={triggerRef}
-              waves={waves} states={states} selectedId={problem.id} onSelect={selectChallenge} now={now} />
+              waves={scoredWaves} states={states} selectedId={problem.id} onSelect={selectChallenge} now={now} />
           </div>
           <div className="ae-case-nav" role="group" aria-label="Case navigation">
             <button type="button" aria-label="Previous case" title="Previous unlocked case"
@@ -365,7 +324,9 @@ export default function ArenaEditor() {
       </header>
       <SolutionWorkspace key={problem.id} data={problem} caseState={selectedState}
         onCaseChange={(patch) => updateCase(problem.id, patch)} fontSize={fontSize}
-        setFontSize={setFontSize} workspace={workspace} now={now} />
+        setFontSize={setFontSize} workspace={workspace} now={now}
+        submissionGate={submissionGate} submitting={submissionState.pending}
+        cooldownUntil={submissionState.until} onSubmissionState={onSubmissionState} />
     </main>
   );
 }

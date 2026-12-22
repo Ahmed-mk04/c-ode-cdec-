@@ -52,7 +52,7 @@ editor.defineTheme("code-arena", {
   },
 });
 
-export default function CodeEditor({ language, draft, onEdit, views, fontSize }) {
+export default function CodeEditor({ language, draft, signature, onEdit, views, fontSize }) {
   const host = useRef(null);
   const instance = useRef(null);
   const models = useRef(new Map());
@@ -105,12 +105,26 @@ export default function CodeEditor({ language, draft, onEdit, views, fontSize })
     pane.setModel(model);
     pane.updateOptions({ ariaLabel: "Solution code" });
     if (views.has(key)) pane.restoreViewState(views.get(key));
-    const listener = model.onDidChangeContent(() => changed(model.getValue()));
+    let accepted = model.getValue();
+    let restoring = false;
+    const listener = model.onDidChangeContent(() => {
+      if (restoring) return;
+      const value = model.getValue();
+      if (!value.startsWith(`${signature}\n`)) {
+        restoring = true;
+        model.setValue(accepted);
+        pane.setPosition({ lineNumber: 2, column: 1 });
+        restoring = false;
+        return;
+      }
+      accepted = value;
+      changed(value);
+    });
     return () => {
       listener.dispose();
       if (!model.isDisposed()) views.set(key, pane.saveViewState());
     };
-  }, [key, language, views]);
+  }, [key, language, signature, views]);
 
   useLayoutEffect(() => {
     const model = models.current.get(key);

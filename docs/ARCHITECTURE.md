@@ -36,9 +36,10 @@ helpers and configuration are not an official scoring service. Admin Teams
 uses an in-memory mock adapter and transient fictional credential issuance;
 it is not connected to Login or a backend.
 
-The Arena currently uses stdin-style examples and custom input, and its mock
-decay starts on unlock. These differ from the authoritative planned
-function-based judging and first-accepted-started decay in `PROJECT_SPEC.md`.
+The Arena now uses named-argument examples and generated Python/C/C++ function
+scaffolds with a unified editor and a protected first signature line, but does not yet integrate the Phase 01
+scalar-only registry or execute code. Its in-progress decay preview starts from a
+browser-local first acceptance, not a synchronized global server event.
 
 Reusable admin elements include `AdminShell.jsx`,
 `AdminUI.jsx` (tables, filters, forms, dialogs and feedback) and

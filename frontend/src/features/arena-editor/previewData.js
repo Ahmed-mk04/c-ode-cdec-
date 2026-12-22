@@ -1,6 +1,7 @@
 import { previewCase } from "../arena-layout/previewData";
 import { mockCompetition, mockScoringConfig, mockWaves } from "./mockConfig";
 import { isChallengeUnlocked } from "./scoring";
+import { convertSample, functionDefinition, functionTemplates } from "./functionTemplates";
 
 export { formatClock, isChallengeUnlocked, pointsAt, rewardAt } from "./scoring";
 export const languages = { python: "Python 3", c: "C", cpp: "C++" };
@@ -30,22 +31,11 @@ export const competition = {
   endsAt: competitionStartedAt + mockCompetition.durationSeconds * 1000,
 };
 
-const standardInput = "First line contains n. Second line contains n space-separated integers.";
-
-function standardStarter(task) {
-  return {
-    python: `import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    values = list(map(int, data[1:1 + n]))\n\n    # TODO: ${task}\n\nmain()\n`,
-    c: `#include <stdio.h>\n\nint main(void) {\n    int n;\n    if (scanf("%d", &n) != 1) return 0;\n    int values[100000];\n    for (int i = 0; i < n; i++) scanf("%d", &values[i]);\n\n    /* TODO: ${task} */\n    return 0;\n}\n`,
-    cpp: `#include <iostream>\n#include <vector>\n\nint main() {\n    int n;\n    if (!(std::cin >> n)) return 0;\n    std::vector<int> values(n);\n    for (int& value : values) std::cin >> value;\n\n    // TODO: ${task}\n    return 0;\n}\n`,
-  };
-}
-
 function standardCase({ task, constraints, ...data }) {
+  void task;
   return {
-    inputSpec: standardInput,
     constraints: constraints ?? ["1 ≤ n ≤ 100,000", "−10,000 ≤ value ≤ 10,000"],
     ...data,
-    starterCode: data.starterCode ?? standardStarter(task),
   };
 }
 
@@ -70,11 +60,6 @@ const rawCases = [
       { input: "7\n7 3 1 6 2 4", output: "5" },
     ],
     constraints: previewCase.constraints,
-    starterCode: {
-      python: "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    n = int(data[0])\n    records = list(map(int, data[1:]))\n\n    # TODO: find and print the missing record ID\n\nmain()\n",
-      c: "#include <stdio.h>\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    int records[100000];\n    for (int i = 0; i < n - 1; i++) scanf(\"%d\", &records[i]);\n\n    /* TODO: find and print the missing record ID */\n    return 0;\n}\n",
-      cpp: "#include <iostream>\n#include <vector>\n\nint main() {\n    int n;\n    if (!(std::cin >> n)) return 0;\n    std::vector<int> records(n - 1);\n    for (int& id : records) std::cin >> id;\n\n    // TODO: find and print the missing record ID\n    return 0;\n}\n",
-    },
   },
   {
     id: "archive-count",
@@ -85,11 +70,6 @@ const rawCases = [
     inputSpec: "No input.",
     outputSpec: "Print the total number of records.",
     publicTests: [{ input: "", output: "4320" }],
-    starterCode: {
-      python: "def main():\n    cabinets = 24\n    folders = 15\n    records = 12\n\n    # TODO: print the total number of records\n\nmain()\n",
-      c: "#include <stdio.h>\n\nint main(void) {\n    int cabinets = 24;\n    int folders = 15;\n    int records = 12;\n\n    /* TODO: print the total number of records */\n    return 0;\n}\n",
-      cpp: "#include <iostream>\n\nint main() {\n    int cabinets = 24;\n    int folders = 15;\n    int records = 12;\n\n    // TODO: print the total number of records\n    return 0;\n}\n",
-    },
   },
   {
     id: "night-shift",
@@ -106,11 +86,6 @@ const rawCases = [
     ],
     publicTests: [{ input: "0 15 15 40", output: "25" }],
     constraints: ["2 ≤ events ≤ 100,000", "0 ≤ time ≤ 10,000", "Events are listed in chronological order."],
-    starterCode: {
-      python: "import sys\n\ndef main():\n    times = list(map(int, sys.stdin.read().split()))\n\n    # TODO: print the longest interval between consecutive events\n\nmain()\n",
-      c: "#include <stdio.h>\n\nint main(void) {\n    int times[100000];\n    int count = 0;\n    while (scanf(\"%d\", &times[count]) == 1) count++;\n\n    /* TODO: print the longest interval between consecutive events */\n    return 0;\n}\n",
-      cpp: "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> times;\n    int time;\n    while (std::cin >> time) times.push_back(time);\n\n    // TODO: print the longest interval between consecutive events\n    return 0;\n}\n",
-    },
   },
   standardCase({
     id: "silent-corridor",
@@ -271,8 +246,20 @@ export const waves = mockWaves.map((wave) => {
     const scoring = mockScoringConfig[id];
     if (!item) throw new Error(`Unknown challenge in directory config: ${id}`);
     if (!scoring) throw new Error(`Missing scoring configuration for challenge: ${id}`);
+    const definition = functionDefinition(id);
+    const examples = (item.examples ?? []).map((sample) => convertSample(id, sample));
+    const publicTests = [...(item.publicTests ?? []), ...(item.examples ?? [])]
+      .map((sample) => convertSample(id, sample))
+      .filter((sample, index, list) => list.findIndex((other) => other.input === sample.input && other.output === sample.output) === index);
     return {
       ...item,
+      statement: `${item.statement.replace(/\bprint\b/gi, (word) => word[0] === "P" ? "Return" : "return")} ${definition.parameters.length ? `Parameters: ${definition.parameters.map((p) => p.name).join(", ")}.` : "This function takes no arguments."} ${item.outputSpec ? item.outputSpec.replace(/\bprint\b/gi, "Return") : ""}`,
+      inputSpec: null,
+      outputSpec: null,
+      examples,
+      publicTests,
+      definition,
+      starterCode: functionTemplates(definition.name, definition.parameters),
       waveId: wave.id,
       unlockAt,
       ...scoring,

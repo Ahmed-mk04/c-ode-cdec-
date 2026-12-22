@@ -2,6 +2,45 @@
 
 Updated 2026-12-23. Check `git status` and `git log` before continuing.
 
+## Phase 02 — approved Arena preview checkpoint
+
+Phase 01 was verified and checkpointed at `2006554`. The user approved the
+Phase 02 visual design. The Arena mock reward calculation starts decay at a
+locally recorded first acceptance, shows full points before
+that event, freezes earned points, adds directory difficulty labels and
+removes individual simulated hidden-test results. Legacy unlock-decay state is
+preserved under its original browser-storage key; the revised mock uses a new
+key. Run now exposes only public tests, and a browser-local submission gate
+blocks concurrent submissions and applies a three-second mock cooldown across
+case navigation. This is not server enforcement or a synchronized global timer.
+
+Targeted corrections add generated Python/C/C++ function scaffolds, a unified
+editor with its first signature line protected, editable bodies and helpers,
+named-argument examples and color-coded public-case tabs. Unified editor drafts
+use a new key; previous body/helper and full-program drafts remain intact.
+These Arena
+fixtures use a separate array-capable scaffold; Phase 01's registry currently
+supports scalar types only. The projection/backend integration is not complete.
+The first-line-only signature rule places editable C++ includes after the
+signature; a future execution harness must supply type declarations before
+compilation. The current UI does not compile code.
+
+Still required: full Phase 01 language and challenge integration, reset
+confirmation, complete mock verdicts, negative team scoring and penalties,
+server-enforced signatures and full end-to-end integration verification. The
+approved preview is not a complete production implementation.
+
+Verification so far: 37 Node tests, lint and the frontend build passed. Browser
+smoke confirmed the Arena route, initial full-points state, difficulty display,
+submission pending/cooldown states and hidden-result presentation; fresh and
+legacy-draft browser sessions checked the generated signature, editable body,
+language switching and public tabs. A fresh browser check exercised signature
+replacement, deletion and cutting; editable body/helpers; and all four case
+color states. Final checks also covered independent case/language drafts, case
+navigation, both keyboard resize controls and the submission gate across case
+navigation. Eight existing preview-route checks also passed. The known large
+Arena chunk warning remains. Check `git status` and `git log` for checkpoint status.
+
 ## Phase 01 — Challenge Management preview
 
 Development-only `/preview/admin/challenges` adds a session-memory challenge
@@ -69,10 +108,9 @@ Recent committed UI milestones:
 
 - Most competition interfaces are previews, not integrated production
   workflows. The backend only exposes its health endpoint.
-- Arena execution is simulated, and its unlock-based mock decay conflicts with
-  the new first-accepted-started scoring specification. Its existing tests
-  describe the mock, not approved scoring. Do not treat fixture values as
-  official or send hidden tests to contestants.
+- Arena execution is simulated; the in-progress first-acceptance calculation is
+  browser-local and not authoritative. Do not treat fixture values as official
+  or send hidden tests to contestants.
 - Admin Teams is not approved as a production interface; no backend session
   enforcement exists.
 - The frontend build reports a large Arena chunk (~3 MB minified); investigate
@@ -82,6 +120,6 @@ Recent committed UI milestones:
 
 ## Next checkpoint
 
-Phase 01 visual review and verification are complete for the documented mock
-scope. Wait for authorization before Phase 02. Preserve the existing
-untracked kits and root asset copies.
+Do not start Phase 03 without a separate request. Preserve the existing
+untracked kits and root asset copies; outstanding Arena integration work remains
+documented above.

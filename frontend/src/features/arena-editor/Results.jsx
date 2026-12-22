@@ -1,176 +1,59 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
-import {
-  ChevronDown, CircleCheck, CircleX, Eraser, Gavel, LoaderCircle,
-  LockKeyhole, Terminal, TriangleAlert,
-} from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, Circle, CircleCheck, CircleX, Gavel, ListChecks, LoaderCircle, TriangleAlert } from "lucide-react";
 import { PanelButton } from "./EditorWorkspace";
 import { verdictLabels } from "./simulation";
 
-function Verdict({ verdict, compact = false }) {
-  const Icon = verdict === "accepted" ? CircleCheck : TriangleAlert;
-  return (
-    <div className={`ae-verdict${compact ? " ae-verdict-compact" : ""}`} role="status" data-verdict={verdict}>
-      <Icon aria-hidden="true" />{verdictLabels[verdict]}
-    </div>
-  );
-}
-
-function TestResult({ test }) {
-  return (
-    <div className="ae-test" data-status={test.passed ? "pass" : "fail"}>
-      <div className="ae-test-head">
-        {test.passed ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}
-        <span>{test.name}</span>
-        {test.hidden && <LockKeyhole aria-label="Hidden test data withheld" />}
-        <small>{test.passed ? "Passed" : "Failed"}</small>
-      </div>
-      {test.input !== undefined && (
-        <div className="ae-test-io"><span>input</span><pre>{test.input || "(empty)"}</pre></div>
-      )}
-      {test.output !== undefined && (
-        <div className="ae-test-io"><span>output</span><pre>{test.output || "(empty)"}</pre></div>
-      )}
-      {!test.passed && test.expected !== undefined && (
-        <div className="ae-test-io"><span>expected</span><pre>{test.expected || "(empty)"}</pre></div>
-      )}
-    </div>
-  );
-}
-
-function LogEntry({ entry }) {
-  switch (entry.kind) {
-    case "command":
-      return <div className="ae-line ae-line-cmd"><span aria-hidden="true">$</span>{entry.text}</div>;
-    case "stdin":
-      return <div className="ae-line ae-line-stdin">{entry.text || "\u00a0"}</div>;
-    case "stdout":
-      return <pre className="ae-line ae-line-out">{entry.text}</pre>;
-    case "stderr":
-      return <pre className="ae-line ae-line-err">{entry.text}</pre>;
-    case "note":
-      return <div className="ae-line ae-line-note">{entry.text}</div>;
-    case "test":
-      return <TestResult test={entry} />;
-    case "verdict":
-      return <Verdict verdict={entry.verdict} compact />;
-    default:
-      return null;
-  }
-}
-
 function Judgment({ judgment }) {
-  if (!judgment) {
-    return <p className="ae-empty">Submit the solution to receive an official verdict.</p>;
-  }
+  if (!judgment) return <p className="ae-empty">Submit to see a simulated verdict.</p>;
+  const Icon = judgment.verdict === "accepted" ? CircleCheck : TriangleAlert;
   return <>
-    <Verdict verdict={judgment.verdict} />
-    <div className="ae-metrics">
-      <span>Simulated evaluation</span>
-      <span>{judgment.passed} / {judgment.total} tests passed</span>
-      <span>{judgment.duration.toFixed(2)} s</span>
-      <span>{judgment.memory} MB</span>
-    </div>
+    <div className="ae-verdict" role="status" data-verdict={judgment.verdict}><Icon aria-hidden="true" />{verdictLabels[judgment.verdict]}</div>
+    <div className="ae-metrics"><span>Simulated evaluation — no code executed</span><span>{judgment.duration.toFixed(2)} s</span><span>{judgment.memory} MB</span></div>
     {judgment.stderr && <pre className="ae-line ae-line-err">{judgment.stderr}</pre>}
-    <ul className="ae-test-summary">
-      {[...judgment.publicTests, ...judgment.hiddenTests].map((test) => (
-        <li key={test.name} data-status={test.passed ? "pass" : "fail"}>
-          {test.passed ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}
-          <span>{test.name}</span>
-          {test.hidden && <LockKeyhole aria-label="Hidden test data withheld" />}
-          <small>{test.passed ? "Passed" : "Failed"}</small>
-        </li>
-      ))}
-    </ul>
   </>;
 }
 
-const stateLabels = { running: "Running", waiting: "Waiting for input" };
-
-export function ResultsPanel({
-  view, onView, mode, onMode, entries, phase, status, typed, onTyped,
-  onLine, judgment, onClear, onCollapse,
-}) {
-  const viewport = useRef(null);
-  const input = useRef(null);
-  const waiting = status === "waiting";
-
-  useLayoutEffect(() => {
-    const panel = viewport.current;
-    if (panel) panel.scrollTop = panel.scrollHeight;
-  }, [entries, phase, status, typed]);
-
-  useEffect(() => {
-    if (view === "terminal" && waiting) input.current?.focus();
-  }, [view, waiting]);
-
-  function submitLine(event) {
-    event.preventDefault();
-    onLine(typed);
-  }
-
-  return (
-    <section className="arena-pane ae-results">
-      <header className="ae-results-bar">
-        <div className="ae-views" role="group" aria-label="Result view">
-          <button type="button" aria-pressed={view === "terminal"} aria-label="Terminal"
-            title="Terminal" onClick={() => onView("terminal")}>
-            <Terminal /><span>Terminal</span>
-          </button>
-          <button type="button" aria-pressed={view === "judgment"} aria-label="Judgment"
-            title="Official judgment" onClick={() => onView("judgment")}>
-            <Gavel /><span>Judgment</span>
-            {judgment && <span className="ae-verdict-dot" data-verdict={judgment.verdict} />}
-          </button>
-        </div>
-        <span className="ae-sim" title="Frontend simulation · no code is executed">Simulated</span>
-        {view === "terminal" && status !== "idle" && (
-          <span className="ae-run-state" data-state={status} role="status">{stateLabels[status]}</span>
-        )}
-        {view === "terminal" && <>
-          <div className="ae-modes" role="group" aria-label="Run mode">
-            <button type="button" aria-pressed={mode === "stdin"} disabled={status !== "idle"}
-              title="Run with interactive terminal input" onClick={() => onMode("stdin")}>stdin</button>
-            <button type="button" aria-pressed={mode === "public"} disabled={status !== "idle"}
-              title="Run the public test cases" onClick={() => onMode("public")}>public</button>
-          </div>
-          <PanelButton icon={Eraser} label="Clear terminal" disabled={status !== "idle"} onClick={onClear} />
-        </>}
-        <PanelButton icon={ChevronDown} label="Collapse Results" onClick={onCollapse} />
-      </header>
-      {view === "terminal" ? (
-        <div className="ae-terminal">
-          <div ref={viewport} className="ae-term-out" tabIndex={0}
-            onClick={() => { if (waiting) input.current?.focus(); }}>
-            <div role="log" aria-live="polite" aria-label="Terminal output">
-              {entries.length === 0 && !phase && status === "idle" && (
-                <p className="ae-term-hint">Simulated terminal. Run the solution to start a session.</p>
-              )}
-              {entries.map((entry) => <LogEntry key={entry.id} entry={entry} />)}
-              {phase && <div className="ae-term-phase"><LoaderCircle aria-hidden="true" />{phase}</div>}
-            </div>
-            {waiting && (
-              <form className="ae-term-input" onSubmit={submitLine}>
-                <span className="ae-term-typed">{typed}</span>
-                <span className="ae-term-cursor" aria-hidden="true" />
-                <input ref={input} className="ae-term-ghost" value={typed}
-                  aria-label="Terminal input" autoComplete="off" autoCapitalize="off"
-                  autoCorrect="off" spellCheck={false}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-                      event.preventDefault();
-                      onLine(typed);
-                    }
-                  }}
-                  onChange={(event) => onTyped(event.target.value)} />
-              </form>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="ae-judgment" role="region" aria-label="Official judgment">
-          <Judgment judgment={judgment} />
-        </div>
-      )}
-    </section>
-  );
+export function ResultsPanel({ view, onView, publicTests, publicResults, runError, phase, status, judgment, onCollapse }) {
+  const [selected, setSelected] = useState(0);
+  const index = Math.min(selected, Math.max(0, publicTests.length - 1));
+  const test = publicTests[index];
+  const result = publicResults?.[index];
+  const running = status !== "idle";
+  const resultState = (item) => running ? "running" : !item ? "untested" : item.passed ? "passed" : "failed";
+  const selectedState = resultState(result);
+  const inputs = test?.input === "No arguments" ? [] : String(test?.input ?? "").split(/,\s*(?=[A-Za-z_]\w*\s*=)/).map((part) => {
+    const position = part.indexOf("=");
+    return position < 0 ? { name: "Input", value: part } : { name: part.slice(0, position).trim(), value: part.slice(position + 1).trim() };
+  });
+  return <section className="arena-pane ae-results">
+    <header className="ae-results-bar">
+      <div className="ae-views" role="group" aria-label="Result view">
+        <button type="button" aria-pressed={view === "terminal"} onClick={() => onView("terminal")}><ListChecks /><span>Test Results</span></button>
+        <button type="button" aria-pressed={view === "judgment"} onClick={() => onView("judgment")}><Gavel /><span>Judgment</span></button>
+      </div>
+      <span className="ae-sim">Simulated · no code executed</span>
+      <PanelButton icon={ChevronDown} label="Collapse Results" onClick={onCollapse} />
+    </header>
+    {view === "terminal" ? <div className="ae-judgment" role="region" aria-label="Public test results">
+      {phase && status !== "idle" && <div role="status"><LoaderCircle aria-hidden="true" /> {phase}</div>}
+      {runError && <pre className="ae-line ae-line-err" role="alert">{runError}</pre>}
+      <div className="ae-test-tabs" role="tablist" aria-label="Public test cases">
+        {publicTests.map((_, i) => {
+          const state = resultState(publicResults?.[i]);
+          const Icon = state === "passed" ? CircleCheck : state === "failed" ? CircleX : state === "running" ? LoaderCircle : Circle;
+          return <button type="button" role="tab" data-state={state} aria-selected={i === index} aria-label={`Case ${i + 1}: ${state}`} key={i} onClick={() => setSelected(i)}>
+            <Icon aria-hidden="true" /> Case {i + 1}
+          </button>;
+        })}
+      </div>
+      {test ? <div className="ae-result-content">
+        <p className="ae-result-verdict" data-state={selectedState} role="status">{selectedState === "untested" ? "Not run" : selectedState === "running" ? "Running · simulated" : `${result.passed ? "Passed" : "Failed"} · simulated`}</p>
+        <section className="ae-result-section"><h3>Input</h3>
+          {inputs.length ? inputs.map((input, i) => <div className="ae-result-value" key={i}><span>{input.name}</span><pre>{input.value}</pre></div>) : <div className="ae-result-value"><pre>No arguments</pre></div>}
+        </section>
+        <section className="ae-result-section"><h3>Your Output</h3><div className="ae-result-value"><pre>{!running && result?.output ? result.output : "—"}</pre></div></section>
+        <section className="ae-result-section"><h3>Expected Output</h3><div className="ae-result-value"><pre>{test.output || "—"}</pre></div></section>
+      </div> : <p className="ae-empty">No public tests configured.</p>}
+    </div> : <div className="ae-judgment" role="region" aria-label="Submission judgment"><Judgment judgment={judgment} /></div>}
+  </section>;
 }

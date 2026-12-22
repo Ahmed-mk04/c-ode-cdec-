@@ -15,7 +15,7 @@ export const verdictLabels = {
 
 const hiddenTestCount = 5;
 const placeholder = /\bTODO\b|Write your solution here/i;
-const outputCall = /print\s*\(|printf\s*\(|std::cout\s*<<|(?<![:\w])cout\s*<</;
+const returnStatement = /\breturn\b/;
 
 const faults = [
   {
@@ -81,7 +81,7 @@ function executionFault(code) {
 }
 
 function isComplete(code) {
-  return outputCall.test(code) && !placeholder.test(code);
+  return returnStatement.test(code) && !placeholder.test(code);
 }
 
 const normalize = (value) => (value ?? "").replace(/\r\n/g, "\n").trim();
@@ -198,19 +198,13 @@ export function submitSolution({ problem, language, code }) {
     hidden: false,
     passed: passedPublic,
   }));
-  const hiddenTests = Array.from({ length: hiddenTestCount }, (_, index) => ({
-    name: `Hidden test ${index + 1}`,
-    hidden: true,
-    passed: complete && !fault,
-  }));
   const verdict = fault?.verdict ?? (complete ? "accepted" : "wrong-answer");
   return {
     verdict,
     stderr: fault?.message ?? "",
     publicTests,
-    hiddenTests,
-    passed: [...publicTests, ...hiddenTests].filter((test) => test.passed).length,
-    total: publicTests.length + hiddenTests.length,
+    passed: publicTests.filter((test) => test.passed).length + (complete && !fault ? hiddenTestCount : 0),
+    total: publicTests.length + hiddenTestCount,
     ...metrics(code, verdict),
   };
 }

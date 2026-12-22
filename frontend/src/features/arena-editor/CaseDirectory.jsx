@@ -36,7 +36,7 @@ function CaseCard({ challenge, state, status, now, current, onSelect }) {
       data-status={status}
       data-current={current ? "true" : undefined}
       aria-current={current ? "true" : undefined}
-      aria-label={`Case ${challenge.number}: ${challenge.title}, ${statusLabels[status].toLowerCase()}, ${valueLabel}`}
+      aria-label={`Case ${challenge.number}: ${challenge.title}, ${challenge.difficulty}, ${statusLabels[status].toLowerCase()}, ${valueLabel}`}
       title={`Case ${challenge.number} · ${challenge.title}${status === "locked" ? " · Locked" : ""}`}
       disabled={status === "locked"}
       onClick={() => onSelect(challenge)}
@@ -44,6 +44,7 @@ function CaseCard({ challenge, state, status, now, current, onSelect }) {
       <span className="ae-dir-card-case">Case</span>
       <span className="ae-dir-card-status"><Icon aria-hidden="true" /></span>
       <span className="ae-dir-card-num">{challenge.number}</span>
+      <span className="ae-dir-card-level" data-difficulty={challenge.difficulty}>{challenge.difficulty}</span>
       <span className="ae-dir-card-points">{pointsText}</span>
     </button>
   );

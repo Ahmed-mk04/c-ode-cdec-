@@ -6,6 +6,7 @@ import {
 import {
   competitionRemainingMs, earnedPointsAt, formatClock, isChallengeUnlocked, pointsAt, rewardAt,
 } from "../frontend/src/features/arena-editor/scoring.js";
+import { submitSolution } from "../frontend/src/features/arena-editor/simulation.js";
 
 const unlockAt = Date.UTC(2026, 0, 1, 12, 0, 0);
 const minute = 60_000;
@@ -15,10 +16,15 @@ const baseChallenge = {
   decayIntervalSeconds: 60,
   decayAmount: 10,
   unlockAt,
+  firstAcceptedAt: unlockAt,
 };
 
 describe("Arena dynamic reward calculation", () => {
-  it("starts at the initial reward and counts down from the challenge unlock time", () => {
+  it("keeps full points until the first accepted submission", () => {
+    const unsolved = rewardAt({ ...baseChallenge, firstAcceptedAt: null }, unlockAt + 300 * minute);
+    assert.equal(unsolved.points, 250);
+    assert.equal(unsolved.nextDeductionAt, null);
+    assert.equal(unsolved.started, false);
     const atUnlock = rewardAt(baseChallenge, unlockAt);
     assert.equal(atUnlock.points, 250);
     assert.equal(atUnlock.steps, 0);
@@ -29,9 +35,16 @@ describe("Arena dynamic reward calculation", () => {
 
     const beforeUnlock = rewardAt(baseChallenge, unlockAt - 30_000);
     assert.equal(beforeUnlock.points, 250);
-    assert.equal(beforeUnlock.nextDeductionAt, unlockAt + minute);
-    assert.equal(beforeUnlock.msUntilNextDeduction, 90_000);
-    assert.equal(beforeUnlock.remainingFraction, 1, "progress stays full before the first interval begins");
+    assert.equal(beforeUnlock.nextDeductionAt, null);
+    assert.equal(beforeUnlock.started, false);
+  });
+
+  it("uses independent first-accepted timestamps for each challenge", () => {
+    const first = { ...baseChallenge, firstAcceptedAt: unlockAt };
+    const second = { ...baseChallenge, firstAcceptedAt: unlockAt + minute };
+    assert.equal(pointsAt(first, unlockAt + 2 * minute), 230);
+    assert.equal(pointsAt(second, unlockAt + 2 * minute), 240);
+    assert.equal(pointsAt({ ...first, firstAcceptedAt: null }, unlockAt + 2 * minute), 250);
   });
 
   it("deducts only at completed interval boundaries", () => {
@@ -75,7 +88,7 @@ describe("Arena dynamic reward calculation", () => {
 
   it("reports the actual next deduction when the final step is smaller than the decay amount", () => {
     const nearMinimum = {
-      initialPoints: 250, minimumPoints: 115, decayIntervalSeconds: 60, decayAmount: 30, unlockAt,
+      initialPoints: 250, minimumPoints: 115, decayIntervalSeconds: 60, decayAmount: 30, unlockAt, firstAcceptedAt: unlockAt,
     };
     const beforeFinalDrop = rewardAt(nearMinimum, unlockAt + 4 * minute);
     assert.equal(beforeFinalDrop.points, 130);
@@ -88,7 +101,7 @@ describe("Arena dynamic reward calculation", () => {
     assert.equal(clamped.nextDeductionAt, null);
   });
 
-  it("uses only the challenge schedule and never participant solve counts", () => {
+  it("uses the challenge's first acceptance and not participant solve counts", () => {
     const now = unlockAt + 7 * minute + 15_000;
     const first = rewardAt(baseChallenge, now);
     const withIrrelevantFields = rewardAt({ ...baseChallenge, solvers: 10_000, popularity: 99 }, now);
@@ -108,6 +121,16 @@ describe("Arena dynamic reward calculation", () => {
     const legacyState = { status: "solved", earnedPoints: null, acceptedAt: submittedAt };
     assert.equal(earnedPointsAt(baseChallenge, legacyState, submittedAt + 20 * minute), 230);
   });
+});
+
+it("does not expose individual simulated hidden-test results", () => {
+  const result = submitSolution({
+    problem: { publicTests: [{ input: "1", output: "2" }] },
+    language: "python",
+    code: "print(2)",
+  });
+  assert.equal(Object.hasOwn(result, "hiddenTests"), false);
+  assert.equal(JSON.stringify(result).includes("Hidden test"), false);
 });
 
 describe("Arena shared timeline helpers", () => {
@@ -163,7 +186,7 @@ describe("Arena mock scoring configuration", () => {
   it("decays from initial to the configured floor without going lower", () => {
     for (const id of ids) {
       const config = mockScoringConfig[id];
-      const challenge = { ...config, unlockAt };
+      const challenge = { ...config, unlockAt, firstAcceptedAt: unlockAt };
       assert.equal(rewardAt(challenge, unlockAt).points, config.initialPoints, `${id} starts at initial points`);
       const intervalsToFloor = Math.ceil((config.initialPoints - config.minimumPoints) / config.decayAmount);
       const atFloor = rewardAt(challenge, unlockAt + intervalsToFloor * config.decayIntervalSeconds * 1000);

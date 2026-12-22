@@ -16,7 +16,7 @@ function Samples({ title, items }) {
           {input && <div>Input<pre>{input}</pre></div>}
           {output && <div>Output<pre>{output}</pre></div>}
         </div>}
-        {explanation && <p>{explanation}</p>}
+        {explanation && <p><b>Explanation:</b> {explanation}</p>}
       </section>
     ))}
   </>
@@ -65,6 +65,16 @@ function RewardSummary({ data, caseState, now }) {
     );
   }
 
+  if (!reward.started) {
+    return <div className="ae-reward" data-state="waiting">
+      <div className="ae-reward-top"><div className="ae-reward-current">
+        <span className="ae-reward-label"><Gem aria-hidden="true" />Current reward</span>
+        <b className="ae-reward-value">{reward.points} PTS</b>
+      </div></div>
+      <div className="ae-reward-meta"><span>Full points until the first accepted submission · simulated</span></div>
+    </div>;
+  }
+
   return (
     <div className="ae-reward" data-state="decaying" role="group"
       aria-label={`Current reward: ${reward.points} points. Next deduction in ${formatClock(reward.msUntilNextDeduction)}.`}>
@@ -105,7 +115,7 @@ export default function ProblemFile({ data, caseState, now, onCollapse }) {
         <div className="ae-case">
           <div className="ae-case-meta">
             <Fingerprint aria-hidden="true" /><span className="ae-case-number">Case {data.number}</span>
-            <span className="ae-case-level">{data.difficulty}</span>
+            <span className="ae-case-level" data-difficulty={data.difficulty}>{data.difficulty}</span>
           </div>
           <h1>{data.title}</h1>
           <RewardSummary data={data} caseState={caseState} now={now} />
@@ -121,7 +131,6 @@ export default function ProblemFile({ data, caseState, now, onCollapse }) {
         {data.inputSpec && <><h2>Input</h2><p>{data.inputSpec}</p></>}
         {data.outputSpec && <><h2>Output</h2><p>{data.outputSpec}</p></>}
         <Samples title="Examples" items={data.examples} />
-        <Samples title="Public tests" items={data.publicTests} />
         {data.constraints?.length > 0 && <>
           <h2><ListChecks />Constraints</h2>
           <ul>{data.constraints.map((text) => <li key={text}>{text}</li>)}</ul>
