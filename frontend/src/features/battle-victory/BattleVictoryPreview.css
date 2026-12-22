@@ -1,0 +1,7 @@
+.bv-preview-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.bv-preview-controls [aria-pressed="true"] { background: #f4e542; color: #061b24; }
+@media (max-width: 500px) {
+  .bv-preview-dock { justify-content: center; }
+  .bv-preview-dock .bip-dock__status { width: 100%; justify-content: center; }
+  .bv-preview-controls { justify-content: center; }
+}

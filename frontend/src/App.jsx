@@ -15,6 +15,7 @@ const BracketPreview = lazy(() => import('./features/bracket/BracketPreview'));
 const LeaderboardCinematicPreview = lazy(() => import('./features/leaderboard-cinematic/LeaderboardCinematicPreview'));
 const LiveDisplayPreview = lazy(() => import('./features/live-display/LiveDisplayPreview'));
 const BattleIntroPreview = lazy(() => import('./features/battle-intro/BattleIntroPreview'));
+const BattleVictoryPreview = lazy(() => import('./features/battle-victory/BattleVictoryPreview'));
 
 const currentPath = () => window.location.pathname.replace(/\/+$/, '') || '/';
 
@@ -54,6 +55,10 @@ export default function App() {
 
   if (path === '/preview/battle-intro') {
     return <Suspense fallback={null}><BattleIntroPreview /></Suspense>;
+  }
+
+  if (path === '/preview/battle-victory') {
+    return <Suspense fallback={null}><BattleVictoryPreview /></Suspense>;
   }
 
   if (path === '/preview/mobius' || path === '/preview/mobius-c-ode') {

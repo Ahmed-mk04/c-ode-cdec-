@@ -12,7 +12,9 @@ import {
 import codeLogo from '../../assets/logos/c-ode-full-logo.svg';
 import { Barcode, BloodSplash, FingerprintGlyph, SlashMark } from './BattleIntroGraphics';
 import { createBattleIntroAudio, unlockBattleIntroAudio } from './battleIntroAudio';
+import CinematicEffects from '../cinematic/CinematicEffects';
 import './BattleIntro.css';
+import './BattleIntroFight.css';
 
 /**
  * C-ODE cinematic pre-match confrontation intro.
@@ -535,8 +537,8 @@ export default function BattleIntro({
 
   return (
     <div
-      className={`bi-root ${className}`.trim()}
-      style={{ ...style, '--bi-dur': `${durationMs}ms` }}
+      className={`bi-root bi-fight ${className}`.trim()}
+      style={{ ...style, '--bi-dur': `${durationMs}ms`, '--fx-duration': `${durationMs}ms` }}
       data-phase={phase}
       data-phase-index={PHASE_ORDER.indexOf(phase)}
       data-countdown={countdown ?? undefined}
@@ -570,6 +572,7 @@ export default function BattleIntro({
           <div className="bi-bg__fog" />
         </div>
 
+        <CinematicEffects mode="intro" />
         <div className="bi-hud" aria-hidden="true">
           <div className="bi-hud__left">
             <img className="bi-hud__logo" src={codeLogo} alt="" draggable="false" />

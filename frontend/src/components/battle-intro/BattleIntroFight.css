@@ -1,0 +1,23 @@
+/* Fight choreography layered over the original dossier presentation. */
+.bi-fight .bi-shake { animation: fight-intro-camera var(--bi-dur) linear both; }
+.bi-fight .bi-detect__title { animation: fight-type calc(var(--bi-dur) * .08) cubic-bezier(.12,.8,.2,1) both; }
+.bi-fight .bi-dossier__inner { animation-name: fight-entrance; animation-timing-function: cubic-bezier(.13,.82,.25,1); }
+.bi-fight .bi-dossier--a { --fight-direction: 1; animation: fight-collision var(--bi-dur) linear both; }
+.bi-fight .bi-dossier--b { --fight-direction: -1; animation: fight-collision var(--bi-dur) linear both; }
+.bi-fight .bi-vs__wrap { animation-name: fight-vs-slam; }
+.bi-fight .bi-vs__splash { display: none; }
+.bi-fight .bi-vs__letter { text-shadow: 4px 3px #a51526, -3px -1px #16869699, 0 5px #5b4305, 0 15px 35px #000; }
+@keyframes fight-type { 0% { opacity: 0; transform: scale(1.7) skewX(-9deg); filter: blur(12px) } 38% { opacity: 1; transform: scale(.96); filter: blur(0) } 65% { transform: scale(1.03) } 100% { transform: none } }
+@keyframes fight-entrance { 0% { opacity: 0; transform: translate3d(calc(var(--bi-dir) * 180%), 0, -200px) rotateY(calc(var(--bi-dir) * 30deg)) scale(.9); filter: blur(14px) } 40% { opacity: 1; filter: blur(5px) } 60% { transform: translate3d(calc(var(--bi-dir) * -7%), 0, 40px) rotateY(calc(var(--bi-dir) * -5deg)) scale(1.03); filter: blur(0) } 75% { transform: translate3d(calc(var(--bi-dir) * 2%), 0, 0) scale(.99) } 100% { opacity: 1; transform: none; filter: none } }
+@keyframes fight-collision { 0%, 26% { transform: translateY(-50%) rotate(var(--bi-tilt)) } 28% { transform: translate(calc(var(--fight-direction) * -2cqw), -50%) rotate(var(--bi-tilt)) } 30%, 30.7% { transform: translate(calc(var(--fight-direction) * 9cqw), -50%) rotate(0deg) scale(1.06) } 33% { transform: translate(calc(var(--fight-direction) * -2cqw), -50%) rotate(var(--bi-tilt)) scale(.98) } 36%, 100% { transform: translateY(-50%) rotate(var(--bi-tilt)) } }
+@keyframes fight-vs-slam { 0% { opacity: 0; transform: scale(3) rotate(-8deg); filter: blur(15px) } 28% { opacity: 1; transform: scale(.85) rotate(2deg); filter: blur(0) } 48% { transform: scale(1.12) rotate(-1deg) } 75% { transform: scale(.98) } 100% { opacity: 1; transform: scale(1); filter: none } }
+@keyframes fight-intro-camera { 0%, 15%, 25%, 28% { transform: none } 15.5% { transform: translate(-4px, 2px) } 16% { transform: translate(2px, 0) } 25.5% { transform: translate(4px, 2px) } 26% { transform: none } 29% { transform: scale(1.025) } 30%, 30.7% { transform: scale(1.08) } 31.2% { transform: scale(1.05) translate(-6px, 3px) } 31.8% { transform: scale(1.03) translate(4px, -2px) } 34%, 59%, 69%, 79%, 100% { transform: none } 60.5%, 70.5%, 80.5% { transform: scale(1.015) translate(2px, 1px) } 62%, 72%, 82% { transform: none } }
+@container bi (max-width: 760px) {
+  .bi-fight .bi-dossier--a, .bi-fight .bi-dossier--b { animation-name: fight-collision-mobile; }
+}
+@keyframes fight-collision-mobile { 0%, 26% { transform: rotate(var(--bi-tilt)) } 28% { transform: translateY(calc(var(--fight-direction) * -1cqh)) rotate(var(--bi-tilt)) } 30%, 30.7% { transform: translateY(calc(var(--fight-direction) * 3cqh)) scale(1.04) } 34%, 100% { transform: rotate(var(--bi-tilt)) } }
+@media (prefers-reduced-motion: reduce) {
+  .bi-fight .bi-shake, .bi-fight .bi-dossier--a, .bi-fight .bi-dossier--b, .bi-fight .bi-detect__title { animation: none !important; }
+  .bi-fight .bi-dossier__inner { animation-name: bi-fade-in !important; }
+  .bi-fight .bi-vs__wrap { animation-name: bi-vs-fade !important; }
+}
