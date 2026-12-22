@@ -1,0 +1,212 @@
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin-wght.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+/* Standalone preview shell: fixed full viewport, cinematic stage + dock. */
+
+.bip-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: #020b10;
+  color: #efe7d6;
+  font-family: Inter, system-ui, sans-serif;
+  overscroll-behavior: none;
+}
+
+.bip-shell *,
+.bip-shell *::before,
+.bip-shell *::after {
+  box-sizing: border-box;
+}
+
+.bip-stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: #020b10;
+}
+
+.bip-dock {
+  position: relative;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  min-height: 50px;
+  padding: 8px clamp(12px, 2.4vw, 28px);
+  padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  background:
+    linear-gradient(180deg, rgba(8, 28, 37, 0.98), rgba(4, 16, 22, 0.99));
+  border-top: 1px solid rgba(244, 229, 66, 0.22);
+  box-shadow: 0 -12px 34px rgba(0, 0, 0, 0.5);
+  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+}
+
+.bip-dock__meta,
+.bip-dock__right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  min-width: 0;
+}
+
+.bip-dock__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid rgba(72, 182, 196, 0.34);
+  background: rgba(72, 182, 196, 0.08);
+  color: #7fe3ee;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.bip-dock__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: rgba(239, 231, 214, 0.8);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bip-dock__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e34348;
+  box-shadow: 0 0 9px rgba(227, 67, 72, 0.8);
+  animation: bip-dot-pulse 1.5s ease-in-out infinite;
+}
+
+.bip-dock__dot--done {
+  background: #f4e542;
+  box-shadow: 0 0 9px rgba(244, 229, 66, 0.75);
+  animation: none;
+}
+
+.bip-dock__note {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: rgba(127, 154, 163, 0.9);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.bip-dock__replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid rgba(244, 229, 66, 0.62);
+  background: linear-gradient(180deg, rgba(244, 229, 66, 0.18), rgba(244, 229, 66, 0.07));
+  color: #f4e542;
+  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.bip-dock__replay:hover {
+  background: #f4e542;
+  color: #061b24;
+  border-color: #f4e542;
+}
+
+.bip-dock__replay:active {
+  transform: translateY(1px);
+}
+
+.bip-dock__replay:focus-visible {
+  outline: 2px solid #f4e542;
+  outline-offset: 2px;
+}
+
+@keyframes bip-dot-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@media (max-width: 720px) {
+  .bip-dock {
+    justify-content: space-between;
+    gap: 6px 10px;
+    min-height: 46px;
+    padding: 7px 12px;
+    padding-bottom: max(7px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .bip-dock__note {
+    display: none;
+  }
+
+  .bip-dock__chip {
+    padding: 3px 6px;
+    font-size: 8px;
+    letter-spacing: 0.1em;
+  }
+
+  .bip-dock__status {
+    font-size: 8px;
+    letter-spacing: 0.08em;
+  }
+
+  .bip-dock__replay {
+    padding: 7px 10px;
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+  }
+}
+
+@media (max-width: 430px) {
+  .bip-dock__status {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .bip-dock__meta {
+    flex: 1 1 150px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bip-dock__dot {
+    animation: none;
+  }
+
+  .bip-dock__replay {
+    transition: none;
+  }
+}
