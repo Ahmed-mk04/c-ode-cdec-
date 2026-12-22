@@ -1,0 +1,783 @@
+/* ==========================================================================
+   C-ODE — Team Login preview shell
+   Scoped under .codelogin. Fixed full-viewport stage; no global resets.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/fonts/barlow-condensed-latin-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin-wght.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+.codelogin {
+  --cl-navy-0: #020b10;
+  --cl-navy: #061b24;
+  --cl-navy-2: #0a2632;
+  --cl-teal: #86c0c7;
+  --cl-teal-bright: #bfe5e9;
+  --cl-yellow: #f4e542;
+  --cl-yellow-soft: #ffe970;
+  --cl-yellow-deep: #c9b323;
+  --cl-red: #b7363d;
+  --cl-red-soft: #e28a7d;
+  --cl-ink: #f3f5ef;
+  --cl-muted: #a9c1c4;
+  --cl-dim: #7f9da1;
+
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--cl-navy-0);
+  color: var(--cl-ink);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.codelogin *,
+.codelogin *::before,
+.codelogin *::after {
+  box-sizing: border-box;
+}
+
+.codelogin__layout {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: clamp(10px, 2.2vh, 26px) clamp(12px, 2.4vw, 28px);
+  overflow: hidden;
+}
+
+.codelogin-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Layout padding is tuned here (not in TeamLogin.css) because this sheet is
+   injected after the panel stylesheet and owns the stage-level rules. */
+@media (max-height: 660px) {
+  .codelogin__layout {
+    padding: clamp(6px, 1.2vh, 12px) 12px;
+  }
+}
+
+@media (max-height: 500px) {
+  .codelogin__layout {
+    padding: 5px 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .codelogin__layout {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Animated investigation background
+   -------------------------------------------------------------------------- */
+
+.codelogin-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  background: #020b10;
+}
+
+.codelogin-bg__camera {
+  position: absolute;
+  inset: -3.5%;
+  animation: codelogin-camera 42s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.codelogin-bg__base {
+  position: absolute;
+  inset: 0;
+  background: url("/images/login/crime-scene.jpg") center 42% / cover no-repeat;
+  filter: brightness(.8) contrast(1.06) saturate(.94);
+}
+
+/* Investigation-room evidence wall emerging from the left depth plane. */
+.codelogin-bg__room {
+  position: absolute;
+  left: -8%;
+  top: 13%;
+  width: 47%;
+  height: 74%;
+  background: url("/images/login/investigation-room.jpg") center / cover no-repeat;
+  opacity: .5;
+  filter: brightness(.7) contrast(1.08) saturate(.72);
+  -webkit-mask-image: radial-gradient(ellipse 70% 68% at 42% 50%, #000 0%, rgba(0, 0, 0, .82) 36%, transparent 74%);
+  mask-image: radial-gradient(ellipse 70% 68% at 42% 50%, #000 0%, rgba(0, 0, 0, .82) 36%, transparent 74%);
+  animation: codelogin-drift-left 19s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Investigation board emerging on the right; luminosity pulls it into the
+   teal grade so it reads as one cinematic scene rather than a collage. */
+.codelogin-bg__board {
+  position: absolute;
+  right: -5%;
+  top: 1%;
+  width: 53%;
+  height: 82%;
+  background: url("/images/login/investigation-board.jpg") center / cover no-repeat;
+  opacity: .46;
+  mix-blend-mode: luminosity;
+  filter: contrast(1.14) brightness(.9);
+  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 55% 46%, #000 0%, rgba(0, 0, 0, .74) 36%, transparent 74%);
+  mask-image: radial-gradient(ellipse 68% 66% at 55% 46%, #000 0%, rgba(0, 0, 0, .74) 36%, transparent 74%);
+  animation: codelogin-drift-right 23s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.codelogin-bg__grade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 58% 72% at 50% 48%, rgba(2, 10, 15, .36) 0%, rgba(2, 10, 15, .12) 46%, transparent 74%),
+    linear-gradient(180deg, rgba(2, 12, 18, .62) 0%, rgba(3, 16, 22, .24) 30%, rgba(2, 12, 18, .32) 62%, rgba(1, 7, 11, .86) 100%),
+    radial-gradient(ellipse 86% 88% at 50% 48%, transparent 34%, rgba(1, 7, 11, .72) 100%);
+}
+
+.codelogin-bg__grid {
+  position: absolute;
+  inset: -80px;
+  opacity: .55;
+  background-image:
+    linear-gradient(rgba(134, 192, 199, .065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(134, 192, 199, .065) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 82% 78% at 50% 50%, transparent 10%, #000 74%);
+  mask-image: radial-gradient(ellipse 82% 78% at 50% 50%, transparent 10%, #000 74%);
+  animation: codelogin-grid 22s linear infinite;
+  will-change: transform;
+}
+
+.codelogin-bg__evidence {
+  position: absolute;
+  inset: 0;
+}
+
+/* Red investigation strings (separate SVG layer). */
+.codelogin-bg__strings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 5px rgba(190, 52, 62, .45));
+}
+
+.codelogin-string path {
+  fill: none;
+  stroke: #c0202b;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  opacity: .62;
+}
+
+.codelogin-string--soft path {
+  stroke-width: 7;
+  opacity: .09;
+}
+
+.codelogin-pin__halo {
+  fill: none;
+  stroke: rgba(224, 82, 90, .5);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: codelogin-pin 6.5s ease-in-out infinite;
+}
+
+.codelogin-pin__head {
+  fill: #c62e39;
+  stroke: rgba(40, 8, 12, .65);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.codelogin-pin__shine {
+  fill: rgba(255, 210, 205, .75);
+}
+
+/* Classified documents. */
+.codelogin-doc {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(8px, .85vw, 13px);
+  border-radius: 1px;
+  background:
+    linear-gradient(155deg, rgba(228, 220, 199, .9) 0%, rgba(180, 169, 145, .86) 55%, rgba(124, 115, 95, .82) 100%);
+  color: #171b1b;
+  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, .58), inset 0 1px 0 rgba(255, 255, 255, .24);
+  opacity: .5;
+  rotate: var(--rot, 0deg);
+  animation: codelogin-float var(--dur, 12s) ease-in-out var(--delay, 0s) infinite alternate;
+  will-change: transform;
+}
+
+.codelogin-doc::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f07a7f, #b5323b 55%, #5a1117 100%);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .55), 0 0 0 2px rgba(34, 9, 11, .3);
+}
+
+.codelogin-doc--case {
+  left: 4.2%;
+  top: 17%;
+  width: clamp(112px, 11vw, 192px);
+  --rot: -4deg;
+  --dur: 11s;
+}
+
+.codelogin-doc--witness {
+  left: 3%;
+  bottom: 12%;
+  width: clamp(118px, 11.5vw, 196px);
+  --rot: 3.4deg;
+  --dur: 14s;
+  --delay: -4s;
+}
+
+.codelogin-doc--suspect {
+  right: 4.2%;
+  top: 16%;
+  width: clamp(108px, 10.5vw, 180px);
+  --rot: 4.2deg;
+  --dur: 13s;
+  --delay: -6s;
+}
+
+.codelogin-doc--evidence {
+  right: 3%;
+  bottom: 12%;
+  width: clamp(114px, 11vw, 190px);
+  --rot: -3.2deg;
+  --dur: 12s;
+  --delay: -2s;
+}
+
+.codelogin-doc__kicker {
+  display: block;
+  font-size: clamp(5px, .56vw, 8px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: .1em;
+  opacity: .78;
+  white-space: nowrap;
+}
+
+.codelogin-doc__title {
+  display: block;
+  margin: 2px 0 clamp(5px, .55vw, 9px);
+  font: 700 clamp(14px, 1.5vw, 23px) / .95 "Barlow Condensed", "Arial Narrow", sans-serif;
+  letter-spacing: .06em;
+}
+
+.codelogin-doc__lines {
+  display: block;
+  height: clamp(30px, 4vw, 60px);
+  background: repeating-linear-gradient(180deg, rgba(22, 28, 28, .55) 0 1px, transparent 1px 6px);
+  opacity: .68;
+}
+
+.codelogin-doc__lines--short {
+  height: clamp(18px, 2.4vw, 34px);
+}
+
+.codelogin-doc__mugshots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin: 2px 0 6px;
+}
+
+.codelogin-doc__mugshots i {
+  display: block;
+  height: clamp(22px, 2.8vw, 42px);
+  background:
+    radial-gradient(circle at 50% 34%, rgba(18, 22, 22, .82) 0 18%, transparent 19%),
+    radial-gradient(ellipse at 50% 104%, rgba(18, 22, 22, .82) 0 52%, transparent 53%),
+    rgba(38, 46, 46, .34);
+  border: 1px solid rgba(22, 28, 28, .45);
+}
+
+.codelogin-doc__barcode {
+  display: block;
+  height: clamp(14px, 1.7vw, 24px);
+  margin-top: 5px;
+  background: repeating-linear-gradient(90deg, rgba(18, 22, 22, .8) 0 1px, transparent 1px 3px, rgba(18, 22, 22, .7) 3px 5px, transparent 5px 7px);
+  opacity: .7;
+}
+
+.codelogin-doc__stamp {
+  position: absolute;
+  right: 6%;
+  bottom: 8%;
+  padding: 2px 5px;
+  border: 2px solid rgba(160, 28, 38, .72);
+  color: rgba(142, 24, 33, .88);
+  font: 700 clamp(7px, .8vw, 11px) / 1 "Barlow Condensed", "Arial Narrow", sans-serif;
+  letter-spacing: .13em;
+  rotate: -8deg;
+  opacity: .88;
+}
+
+/* Fingerprint patterns with an internal scanning band. */
+.codelogin-fp {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: rgba(146, 206, 214, .3);
+  filter: drop-shadow(0 0 12px rgba(134, 192, 199, .14));
+}
+
+.codelogin-fp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.codelogin-fp::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 42%, rgba(190, 244, 248, .72) 50%, transparent 58%);
+  opacity: .8;
+  animation: codelogin-fp-scan 6.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.codelogin-fp--a {
+  right: 14%;
+  top: 6%;
+  width: clamp(74px, 7.6vw, 132px);
+  height: clamp(92px, 9.4vw, 162px);
+  rotate: -14deg;
+}
+
+.codelogin-fp--a::after {
+  animation-delay: -1.4s;
+}
+
+.codelogin-fp--b {
+  left: 15%;
+  bottom: 4%;
+  width: clamp(62px, 6.4vw, 108px);
+  height: clamp(78px, 8vw, 134px);
+  rotate: 12deg;
+  opacity: .78;
+}
+
+/* Muted red reflections + teal ambient breathing. */
+.codelogin-bg__red {
+  position: absolute;
+  inset: -2%;
+  background:
+    radial-gradient(ellipse 32% 44% at 13% 84%, rgba(183, 54, 61, .27), transparent 70%),
+    radial-gradient(ellipse 28% 40% at 88% 20%, rgba(183, 54, 61, .2), transparent 72%),
+    radial-gradient(ellipse 26% 36% at 78% 90%, rgba(140, 32, 44, .17), transparent 70%);
+  mix-blend-mode: screen;
+  opacity: .88;
+  animation: codelogin-red 11s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.codelogin-bg__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 72% 82% at 50% 50%, transparent 42%, rgba(1, 6, 10, .55) 78%, rgba(0, 3, 6, .86) 100%),
+    linear-gradient(180deg, rgba(1, 7, 11, .28) 0%, transparent 22%, transparent 74%, rgba(1, 6, 10, .55) 100%);
+}
+
+/* Yellow crime-scene tape: outer sway + independent inner slide. */
+.codelogin-tape {
+  position: absolute;
+  z-index: 7;
+  height: clamp(24px, 2.5vw, 36px);
+  overflow: hidden;
+  background: linear-gradient(180deg, #f6e958 0%, #ead732 46%, #cdb821 100%);
+  border-top: 2px solid rgba(10, 14, 14, .56);
+  border-bottom: 2px solid rgba(10, 14, 14, .56);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .55), 0 0 34px rgba(244, 229, 66, .13);
+  rotate: var(--tilt, 0deg);
+  opacity: .84;
+  animation: codelogin-tape-sway 10s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.codelogin-tape--a {
+  left: -12%;
+  top: 76%;
+  width: 62%;
+  --tilt: -4.5deg;
+}
+
+.codelogin-tape--b {
+  right: -14%;
+  top: 9%;
+  width: 56%;
+  --tilt: 5deg;
+  animation-delay: -3s;
+}
+
+.codelogin-tape__track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: codelogin-tape-slide 34s linear infinite;
+  will-change: transform;
+}
+
+.codelogin-tape--b .codelogin-tape__track {
+  animation-duration: 39s;
+  animation-direction: reverse;
+}
+
+.codelogin-tape__group {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.codelogin-tape__group span {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(12px, 1.5vw, 24px);
+  padding-right: clamp(12px, 1.5vw, 24px);
+  color: rgba(5, 10, 12, .9);
+  font: 700 clamp(13px, 1.35vw, 21px) / 1 "Barlow Condensed", "Arial Narrow", sans-serif;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .2);
+}
+
+.codelogin-tape__group i {
+  font-style: normal;
+  font-size: .7em;
+  opacity: .8;
+}
+
+/* Slow scanning lights. */
+.codelogin-bg__scan {
+  position: absolute;
+  top: -15%;
+  bottom: -15%;
+  left: 0;
+  width: 34vw;
+  background: linear-gradient(90deg, transparent 0%, rgba(102, 196, 208, .05) 28%, rgba(168, 232, 238, .13) 50%, rgba(102, 196, 208, .05) 72%, transparent 100%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: translate3d(-45vw, 0, 0) skewX(-14deg);
+  animation: codelogin-scan 19s cubic-bezier(.45, 0, .55, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.codelogin-bg__scan--warm {
+  top: 22%;
+  bottom: auto;
+  width: 46vw;
+  height: 74%;
+  background: radial-gradient(ellipse at center, rgba(244, 229, 66, .12), rgba(183, 54, 61, .08) 36%, transparent 68%);
+  opacity: .72;
+  transform: translate3d(-30vw, 0, 0);
+  animation: codelogin-scan-warm 23s ease-in-out infinite alternate;
+}
+
+/* Floating dust particles. */
+.codelogin-bg__dust {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  overflow: hidden;
+}
+
+.codelogin-bg__dust i {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: calc(var(--s) * 1px);
+  height: calc(var(--s) * 1px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 188, .9) 0%, rgba(244, 229, 66, .3) 55%, transparent 76%);
+  opacity: 0;
+  animation: codelogin-dust var(--dur) linear var(--delay) infinite;
+  will-change: transform, opacity;
+}
+
+/* Controlled cinematic grain. */
+.codelogin-bg__grain {
+  position: absolute;
+  inset: -70px;
+  z-index: 10;
+  pointer-events: none;
+  opacity: .085;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: codelogin-grain 1s steps(4) infinite;
+  will-change: transform;
+}
+
+@keyframes codelogin-camera {
+  from { transform: scale(1.025) translate3d(-.55%, .35%, 0); }
+  to { transform: scale(1.085) translate3d(.7%, -.45%, 0); }
+}
+
+@keyframes codelogin-drift-left {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(1.8%, -1.2%, 0) scale(1.035); }
+}
+
+@keyframes codelogin-drift-right {
+  from { transform: translate3d(0, 0, 0) scale(1.02); }
+  to { transform: translate3d(-1.9%, 1.1%, 0) scale(1.06); }
+}
+
+@keyframes codelogin-grid {
+  to { transform: translate3d(64px, 64px, 0); }
+}
+
+@keyframes codelogin-pin {
+  0%, 100% { opacity: .28; transform: scale(.85); }
+  50% { opacity: .8; transform: scale(1.38); }
+}
+
+@keyframes codelogin-float {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -8px, 0); }
+}
+
+@keyframes codelogin-fp-scan {
+  0%, 16% { opacity: 0; transform: translate3d(0, -70%, 0); }
+  26% { opacity: .8; }
+  62% { opacity: 0; transform: translate3d(0, 70%, 0); }
+  100% { opacity: 0; transform: translate3d(0, 70%, 0); }
+}
+
+@keyframes codelogin-red {
+  from { opacity: .62; transform: scale(1); }
+  to { opacity: .94; transform: scale(1.03); }
+}
+
+@keyframes codelogin-tape-sway {
+  from { transform: translate3d(0, -4px, 0); }
+  to { transform: translate3d(0, 5px, 0); }
+}
+
+@keyframes codelogin-tape-slide {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes codelogin-scan {
+  0%, 8% { opacity: 0; transform: translate3d(-45vw, 0, 0) skewX(-14deg); }
+  14% { opacity: .85; }
+  56% { opacity: .85; transform: translate3d(118vw, 0, 0) skewX(-14deg); }
+  64%, 100% { opacity: 0; transform: translate3d(118vw, 0, 0) skewX(-14deg); }
+}
+
+@keyframes codelogin-scan-warm {
+  from { transform: translate3d(-30vw, 4%, 0) scale(1); }
+  to { transform: translate3d(65vw, -4%, 0) scale(1.12); }
+}
+
+@keyframes codelogin-dust {
+  0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(.7); }
+  18% { opacity: .72; }
+  72% { opacity: .38; }
+  100% { opacity: 0; transform: translate3d(calc(var(--drift) * 1px), -92px, 0) scale(1.1); }
+}
+
+@keyframes codelogin-grain {
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-14px, 9px, 0); }
+  50% { transform: translate3d(11px, -13px, 0); }
+  75% { transform: translate3d(-8px, -7px, 0); }
+  100% { transform: translate3d(12px, 10px, 0); }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive background adjustments
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1180px) {
+  .codelogin-doc--witness,
+  .codelogin-doc--evidence {
+    opacity: .36;
+  }
+
+  .codelogin-bg__room {
+    width: 54%;
+    opacity: .42;
+  }
+
+  .codelogin-bg__board {
+    width: 58%;
+    opacity: .4;
+  }
+}
+
+@media (max-width: 760px) {
+  .codelogin-doc--witness,
+  .codelogin-doc--evidence,
+  .codelogin-fp--b {
+    display: none;
+  }
+
+  .codelogin-doc--case {
+    left: 3%;
+    top: 9%;
+    width: 120px;
+    opacity: .38;
+  }
+
+  .codelogin-doc--suspect {
+    right: 3%;
+    top: 11%;
+    width: 112px;
+    opacity: .38;
+  }
+
+  .codelogin-fp--a {
+    right: 7%;
+    top: 24%;
+    width: 86px;
+    height: 108px;
+    opacity: .72;
+  }
+
+  .codelogin-tape--a {
+    top: 82%;
+    width: 86%;
+    left: -18%;
+  }
+
+  .codelogin-tape--b {
+    top: 6%;
+    width: 82%;
+    right: -20%;
+  }
+}
+
+@media (max-width: 520px) {
+  .codelogin-doc {
+    display: none;
+  }
+
+  .codelogin-fp--a {
+    top: 16%;
+    right: 4%;
+    opacity: .5;
+  }
+
+  .codelogin-bg__grid {
+    background-size: 48px 48px;
+  }
+
+  .codelogin-bg__room {
+    left: -24%;
+    width: 76%;
+  }
+
+  .codelogin-bg__board {
+    right: -18%;
+    width: 82%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion: keep the composition, freeze all decorative movement.
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .codelogin-bg__camera,
+  .codelogin-bg__room,
+  .codelogin-bg__board,
+  .codelogin-bg__grid,
+  .codelogin-doc,
+  .codelogin-fp::after,
+  .codelogin-pin__halo,
+  .codelogin-bg__red,
+  .codelogin-tape,
+  .codelogin-tape__track,
+  .codelogin-bg__scan,
+  .codelogin-bg__scan--warm,
+  .codelogin-bg__dust i,
+  .codelogin-bg__grain {
+    animation: none !important;
+  }
+
+  .codelogin-bg__scan {
+    opacity: .35;
+    transform: translate3d(22vw, 0, 0) skewX(-14deg);
+  }
+
+  .codelogin-bg__scan--warm {
+    opacity: .4;
+    transform: translate3d(8vw, 0, 0);
+  }
+
+  .codelogin-bg__dust i {
+    opacity: .36;
+    transform: none;
+  }
+
+  .codelogin-fp::after {
+    opacity: .35;
+    transform: translate3d(0, 8%, 0);
+  }
+
+  .codelogin-bg__grain {
+    opacity: .055;
+  }
+}
