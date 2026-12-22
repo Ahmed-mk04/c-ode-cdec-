@@ -22,6 +22,9 @@ const LoginPreview = lazy(() => import('./features/login/LoginPreview'));
 const MyTeamPreview = import.meta.env.DEV
   ? lazy(() => import('./features/my-team/MyTeamPreview'))
   : null;
+const WaitingRoomPreview = import.meta.env.DEV
+  ? lazy(() => import('./features/waiting-room/WaitingRoomPreview'))
+  : null;
 
 const currentPath = () => window.location.pathname.replace(/\/+$/, '') || '/';
 
@@ -81,6 +84,10 @@ export default function App() {
 
   if (import.meta.env.DEV && path === '/preview/my-team') {
     return <Suspense fallback={null}><MyTeamPreview /></Suspense>;
+  }
+
+  if (import.meta.env.DEV && path === '/preview/waiting-room') {
+    return <Suspense fallback={null}><WaitingRoomPreview /></Suspense>;
   }
 
   if (path === '/preview/mobius' || path === '/preview/mobius-c-ode') {

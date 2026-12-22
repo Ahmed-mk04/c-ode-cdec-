@@ -1,0 +1,13 @@
+.wr-demo { position: fixed; z-index: 50; right: 18px; bottom: 16px; color: #e5efef; font: 500 11px/1.4 Inter, sans-serif; }
+.wr-demo *, .wr-demo *::before, .wr-demo *::after { box-sizing: border-box; }
+.wr-demo__toggle { display: flex; align-items: center; gap: 7px; margin-left: auto; padding: 9px 12px; border: 1px solid #e3d25c80; border-radius: 7px; color: #f4e542; background: #102e38; font: 700 10px "JetBrains Mono", monospace; cursor: pointer; box-shadow: 0 5px 20px #0007; }
+.wr-demo__panel { position: absolute; right: 0; bottom: 42px; width: min(430px, calc(100vw - 36px)); max-height: calc(100vh - 80px); overflow-y: auto; padding: 14px; border: 1px solid #9ab8c04a; border-radius: 9px; background: #0b222c; box-shadow: 0 15px 50px #000b; }
+.wr-demo__heading { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 12px; color: #f4e542; font: 700 10px "JetBrains Mono", monospace; }
+.wr-demo__heading span { color: #9ab2b9; font-size: 9px; }
+.wr-demo__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wr-demo__grid label { display: flex; flex-direction: column; gap: 4px; min-width: 0; color: #b8cbd0; font-size: 10px; }
+.wr-demo__grid select, .wr-demo__grid input[type=number], .wr-demo__grid textarea { width: 100%; min-width: 0; padding: 7px; border: 1px solid #8aa9b34d; border-radius: 5px; color: #eef6f5; background: #061820; font: 11px Inter, sans-serif; }
+.wr-demo__grid .wr-demo__check { flex-direction: row; align-items: center; gap: 7px; }
+.wr-demo__check input { accent-color: #f4e542; }
+.wr-demo__announcement { grid-column: 1 / -1; }
+.wr-demo :focus-visible { outline: 2px solid #f4e542; outline-offset: 2px; }
