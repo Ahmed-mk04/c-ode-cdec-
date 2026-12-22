@@ -19,6 +19,9 @@ const BattleVictoryPreview = lazy(() => import('./features/battle-victory/Battle
 const PhaseLeaderPreview = lazy(() => import('./features/phase-leader/PhaseLeaderPreview'));
 const ChampionPreview = lazy(() => import('./features/champion-reveal/ChampionPreview'));
 const LoginPreview = lazy(() => import('./features/login/LoginPreview'));
+const MyTeamPreview = import.meta.env.DEV
+  ? lazy(() => import('./features/my-team/MyTeamPreview'))
+  : null;
 
 const currentPath = () => window.location.pathname.replace(/\/+$/, '') || '/';
 
@@ -74,6 +77,10 @@ export default function App() {
 
   if (path === '/preview/login') {
     return <Suspense fallback={null}><LoginPreview /></Suspense>;
+  }
+
+  if (import.meta.env.DEV && path === '/preview/my-team') {
+    return <Suspense fallback={null}><MyTeamPreview /></Suspense>;
   }
 
   if (path === '/preview/mobius' || path === '/preview/mobius-c-ode') {
