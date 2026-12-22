@@ -25,6 +25,9 @@ const MyTeamPreview = import.meta.env.DEV
 const WaitingRoomPreview = import.meta.env.DEV
   ? lazy(() => import('./features/waiting-room/WaitingRoomPreview'))
   : null;
+const ProtocolPreview = import.meta.env.DEV
+  ? lazy(() => import('./features/protocol/ProtocolPreview'))
+  : null;
 
 const currentPath = () => window.location.pathname.replace(/\/+$/, '') || '/';
 
@@ -88,6 +91,10 @@ export default function App() {
 
   if (import.meta.env.DEV && path === '/preview/waiting-room') {
     return <Suspense fallback={null}><WaitingRoomPreview /></Suspense>;
+  }
+
+  if (import.meta.env.DEV && path === '/preview/rules') {
+    return <Suspense fallback={null}><ProtocolPreview /></Suspense>;
   }
 
   if (path === '/preview/mobius' || path === '/preview/mobius-c-ode') {
