@@ -56,7 +56,7 @@ Preview URLs are standalone and do not imply production integration.
 | Cinematics / event displays | `/preview/battle-intro`, `/preview/battle-victory`, `/preview/phase-leader`, `/preview/champion`, `/preview/leaderboard-cinematic`, `/preview/live-display`, `/preview/bracket` | Committed previews |
 | Arena | `/preview/arena-layout`, `/preview/arena-editor` | Mock previews |
 | Leaderboard variants | `/preview/leaderboard`, `/preview/leaderboard-c-ode` | Previews |
-| Admin | `/preview/admin`, `/preview/admin/teams` | Development-only mock previews |
+| Admin | `/preview/admin`, `/preview/admin/teams`, `/preview/admin/challenges` | Development-only mock previews |
 
 Other preview routes in `App.jsx` are `/preview`, `/preview/c-ode`,
 `/preview/navbar`, `/preview/navbar/c-ode`, `/preview/hero`,
@@ -71,6 +71,8 @@ Backend services must own team credentials and session enforcement; role-based
 authorization; challenge/test privacy and secure execution; competition
 timers, scoring and state; projector synchronization; and published rules.
 Preview state and permissions are visual contracts, not security controls.
-Use one authoritative settings source for eventual published rules. No actual
-bulk challenge import or administrator-side automatic starter-code generation
-was found in the current feature tree.
+Use one authoritative settings source for eventual published rules. The Admin
+challenge preview uses an in-memory adapter, versioned JSON import, a
+contestant-shaped projection and starter templates; these are not backend
+storage, authorization or a judging engine. Never send hidden tests or
+reference solutions to contestant clients in the eventual backend.

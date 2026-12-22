@@ -11,11 +11,9 @@ Checkpoint status and remaining issues are recorded in `PROGRESS.md`.
 
 ## Phase 01 — Challenges Management, Bulk Import and Starter Code Generator
 
-Next checkpoint; **not started**. Reuse the Admin Shell and combine challenge
-and test-case management. Prepare preview/validation/edit/confirmation for bulk
-import and function-based starter generation. Confirm the import format,
-supported languages, validation and publication details before implementation.
-Preserve prior work; do not infer rules from mock scoring or timers.
+Visually approved Admin mock combines challenges and test cases, JSON v1
+import and a 20-language template registry. See `PROGRESS.md` for verified
+coverage and limitations; do not infer official behavior from the mock.
 
 ## Phase 02 — Coding Arena Upgrade
 

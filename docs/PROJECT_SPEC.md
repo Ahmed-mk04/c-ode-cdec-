@@ -23,7 +23,10 @@ The contestant, administration, and projector experiences remain distinct.
 - Administrators can manually create challenges and bulk-import statements,
   examples, constraints, reference solutions, function signatures and tests.
   Import requires preview, validation, editing and confirmation before
-  publishing. The import file format and supported language list are pending.
+  publishing. Phase 01 selects versioned JSON for bulk import. The language
+  registry targets C, C++, Python 3, Java, JavaScript, TypeScript, C#, Go,
+  Rust, Kotlin, Swift, Ruby, PHP, Dart, Scala, Racket, Erlang, Elixir, Haskell
+  and OCaml; actual judging support remains pending.
 - Generate language-specific starter code automatically. Difficulty levels
   are configurable. Challenges are organized into unlockable waves; previously
   unlocked challenges remain available during the active phase.
@@ -128,8 +131,8 @@ Client-side mock behavior and filtering are not security boundaries.
 
 ## Pending configuration decisions
 
-Do not invent final values or infer them from previews: supported programming
-languages; bulk import format; phase and match durations; exact scoring
+Do not invent final values or infer them from previews: executable language
+availability and versions; phase and match durations; exact scoring
 amounts; tie-breaker policy; pause and timer behavior; knockout scoring; and
 whether knockout matches are simultaneous or sequential. Detailed fair-play
 restrictions/penalties and competition duration also require confirmation.

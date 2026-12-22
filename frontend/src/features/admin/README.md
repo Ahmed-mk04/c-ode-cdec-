@@ -11,6 +11,10 @@ production admin route yet.
   local placeholders, not routes.
 - `AdminDashboard.jsx`: presentational overview, searchable/filterable/paged
   team table, static projector preview and sample event feed.
+- `teams/`: in-memory Teams Management preview.
+- `challenges/`: in-memory Challenges and Test Cases preview with JSON import
+  and starter templates. This development-only interface is not a security
+  boundary; no judging or persistent backend is connected.
 - `AdminUI.jsx`: reusable status, statistics, table, search, filter, pagination,
   form/select, modal/confirmation, empty/loading/error and toast primitives.
 - `adminModel.js`: role identifiers (`ADMIN`, `PROJECTOR`, `TEAM`) for future

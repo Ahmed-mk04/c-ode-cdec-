@@ -121,8 +121,9 @@ export default function App() {
     return <Suspense fallback={null}><ProtocolPreview /></Suspense>;
   }
 
-  if (import.meta.env.DEV && (path === '/preview/admin' || path === '/preview/admin/teams')) {
-    return <Suspense fallback={null}><AdminPreview initialView={path === '/preview/admin/teams' ? 'teams' : 'dashboard'} /></Suspense>;
+  if (import.meta.env.DEV && ['/preview/admin', '/preview/admin/teams', '/preview/admin/challenges'].includes(path)) {
+    const view = path.split('/').pop();
+    return <Suspense fallback={null}><AdminPreview initialView={view === 'admin' ? 'dashboard' : view} /></Suspense>;
   }
 
   if (path === '/preview/mobius' || path === '/preview/mobius-c-ode') {

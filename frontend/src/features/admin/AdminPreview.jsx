@@ -7,6 +7,8 @@ import { ADMIN_NAVIGATION } from './adminNavigation';
 import { MOCK_DASHBOARD, MOCK_STATES } from './mockAdminData';
 import TeamsManagement from './teams/TeamsManagement';
 import { createMockTeamsAdapter } from './teams/mockTeamsAdapter';
+import ChallengesManagement from './challenges/ChallengesManagement';
+import { createChallengeAdapter } from './challenges/challengeModel';
 import './Admin.css';
 
 const ACTIONS = {
@@ -19,6 +21,7 @@ const ACTIONS = {
 export default function AdminPreview({ initialView = 'dashboard' }) {
   const [view, setView] = useState(initialView);
   const [teamsAdapter] = useState(createMockTeamsAdapter);
+  const [challengesAdapter] = useState(createChallengeAdapter);
   const [snapshot, setSnapshot] = useState('running');
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -31,11 +34,14 @@ export default function AdminPreview({ initialView = 'dashboard' }) {
   const closeMobile = useCallback(() => setMobileOpen(false), []);
   const navigate = useCallback((next) => {
     setView(next);
-    const path = next === 'teams' ? '/preview/admin/teams' : '/preview/admin';
+    const path = ['teams', 'challenges'].includes(next) ? `/preview/admin/${next}` : '/preview/admin';
     if (window.location.pathname !== path) window.history.pushState(null, '', path);
   }, []);
   useEffect(() => {
-    const sync = () => setView(window.location.pathname.replace(/\/+$/, '') === '/preview/admin/teams' ? 'teams' : 'dashboard');
+    const sync = () => {
+      const segment = window.location.pathname.replace(/\/+$/, '').split('/').pop();
+      setView(['teams', 'challenges'].includes(segment) ? segment : 'dashboard');
+    };
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
   }, []);
@@ -48,6 +54,7 @@ export default function AdminPreview({ initialView = 'dashboard' }) {
       {view === 'dashboard'
         ? <AdminDashboard data={MOCK_DASHBOARD} competition={competition} onAction={setDialog} onNavigate={navigate} search={search} setSearch={setSearch} filter={filter} setFilter={setFilter} page={page} setPage={setPage} />
         : view === 'teams' ? <TeamsManagement adapter={teamsAdapter} />
+          : view === 'challenges' ? <ChallengesManagement adapter={challengesAdapter} />
           : <section className="adm-placeholder"><span><Construction size={24} /></span><p>MODULE // DEVELOPMENT PLACEHOLDER</p><h1>{current?.label}</h1><div>This administration module is not implemented. No competition data or controls are connected.</div><button type="button" className="adm-button" onClick={() => navigate('dashboard')}><ArrowLeft size={15} /> Back to dashboard</button></section>}
     </AdminShell>
     {dialog && <ConfirmDialog title={ACTIONS[dialog].title} description={ACTIONS[dialog].description} confirmLabel={ACTIONS[dialog].confirm} onClose={closeDialog} onConfirm={() => { setDialog(null); setToast('Mock action confirmed. No competition state was changed.'); }} />}

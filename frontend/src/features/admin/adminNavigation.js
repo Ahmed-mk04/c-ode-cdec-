@@ -1,4 +1,4 @@
-import { Activity, BookOpen, Boxes, ClipboardList, FileCode2, Flag, Gauge, LayoutDashboard, ListChecks, MonitorPlay, Settings2, SlidersHorizontal, Swords, Trophy, Users } from 'lucide-react';
+import { Activity, BookOpen, Boxes, ClipboardList, FileCode2, Flag, Gauge, LayoutDashboard, MonitorPlay, Settings2, SlidersHorizontal, Swords, Trophy, Users } from 'lucide-react';
 
 // Route identifiers are local shell view keys, not routes or permissions.
 export const ADMIN_NAVIGATION = [
@@ -9,7 +9,6 @@ export const ADMIN_NAVIGATION = [
   { label: 'MANAGEMENT', items: [
     { id: 'teams', label: 'Teams Management', icon: Users },
     { id: 'challenges', label: 'Challenges Management', icon: FileCode2 },
-    { id: 'tests', label: 'Test Cases', icon: ListChecks },
     { id: 'scoring', label: 'Scoring Settings', icon: SlidersHorizontal },
     { id: 'waves', label: 'Challenge Waves', icon: Boxes },
     { id: 'submissions', label: 'Submissions', icon: ClipboardList },
