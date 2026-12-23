@@ -20,6 +20,7 @@ export function createChallengeState() {
     entries: [],
     judgment: null,
     publicResults: null,
+    publicTestsKey: null,
     runError: "",
   };
 }
@@ -46,27 +47,30 @@ function sanitizeState(raw) {
     entries,
     judgment: raw.judgment && typeof raw.judgment === "object" ? raw.judgment : null,
     publicResults: Array.isArray(raw.publicResults) ? raw.publicResults : null,
+    publicTestsKey: typeof raw.publicTestsKey === "string" ? raw.publicTestsKey : null,
     runError: typeof raw.runError === "string" ? raw.runError : "",
   };
 }
 
-export function loadChallengeStates(challenges) {
+export function loadChallengeStates(challenges, key = storageKey, preserveOthers = false) {
   let saved = {};
   try {
-    const parsed = JSON.parse(localStorage.getItem(storageKey));
+    const parsed = JSON.parse(localStorage.getItem(key));
     if (parsed && typeof parsed === "object") saved = parsed;
   } catch {
     // Storage can be unavailable in private browsing.
   }
-  return Object.fromEntries(challenges.map((challenge) => [
-    challenge.id,
-    sanitizeState(saved[challenge.id]),
+  const ids = new Set([...challenges.map((challenge) => challenge.id), ...(preserveOthers ? Object.keys(saved) : [])]);
+  return Object.fromEntries([...ids].map((id) => [
+    id,
+    sanitizeState(saved[id]),
   ]));
 }
 
-export function saveChallengeStates(states) {
+export function saveChallengeStates(states, key = storageKey) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(states));
+    const next = JSON.stringify(states);
+    if (localStorage.getItem(key) !== next) localStorage.setItem(key, next);
   } catch {
     // Progress still works for the current session if storage is full.
   }

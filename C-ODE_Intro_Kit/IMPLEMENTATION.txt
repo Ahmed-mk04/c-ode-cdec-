@@ -1,0 +1,20 @@
+C-ODE | STEP 02.1 — Intro Animation only
+
+Read the supplied files in the extracted C-ODE_Intro_Kit directory:
+- liquid-glass-logo-reveal.tsx: original source (preserve attribution).
+- original-prompt.txt: original reference; the instructions below override it.
+- c-ode-logo.svg: supplied C-ODE event wordmark.
+
+Inspect the existing React + JavaScript + Vite frontend and keep its current structure.
+Do not migrate to TypeScript, Next.js or shadcn. Do not change the backend.
+Before changes, inspect git status; avoid touching unrelated work.
+
+1. Integrate the original glass reveal engine into a dedicated .jsx component, removing TypeScript-only syntax while preserving the shaders, animation and attribution. Resolve the cn utility locally using the project's conventions without unnecessary dependencies.
+2. Create a separate IntroAnimation.jsx wrapper in the actual frontend/src/components structure. Derive the centered icon-only logo from the original SVG's existing yellow geometry, preserving its shape, and keep the full original wordmark as a separate asset. Use the supplied SVG, never the original 21st.dev logo. The full wordmark uses live text fonts, so inspect for clipping before using it elsewhere; do not substitute a redesigned logo.
+3. Set a dark background (#061B24), yellow logo (#F4E542), white secondary text; adapt glass glow subtly to the investigation theme without overwhelming the brand. Preserve the actual liquid-glass reveal animation.
+4. Intro is a viewport-covering overlay on the existing home placeholder. Show the animated C-ODE icon centered and a short C-ODE label below if useful. One sequence only, target about 2–3 seconds including a smooth fade out, with a safe finite timeout and visible Skip control. Do not replay on internal navigation. Play once per browser session (sessionStorage when available); provide a reduced-motion and WebGL failure fallback using the supplied static logo. Do not delay access more than necessary. Clean up timeouts, animation frames, observers, WebGL resources and event listeners on unmount. Do not leave focus trapped or scrolling locked.
+5. Do not implement Navbar, Hero Section or any other page yet. Keep all existing backend and frontend functions working.
+6. Run existing lint, tests and frontend production build. If browser testing is possible, verify one playback, clear branding, skip, fallback, resizing, mobile view, no console errors, and no repeated intro when navigating. Report any checks not actually run.
+7. Report changed files, commands, results and how to preview/replay the intro for design review. Stop.
+
+The result is a provisional design to be approved after visual inspection.

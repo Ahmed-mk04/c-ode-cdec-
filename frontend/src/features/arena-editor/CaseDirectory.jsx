@@ -19,7 +19,7 @@ const statusIcons = {
   locked: LockKeyhole,
 };
 
-function CaseCard({ challenge, state, status, now, current, onSelect }) {
+function CaseCard({ challenge, state, status, now, current, onSelect, onEdit }) {
   const Icon = statusIcons[status];
   const currentValue = pointsAt(challenge, now);
   const earned = status === "solved" ? earnedPointsAt(challenge, state, now) : null;
@@ -29,7 +29,7 @@ function CaseCard({ challenge, state, status, now, current, onSelect }) {
   const valueLabel = status === "locked"
     ? "locked"
     : status === "solved" ? `earned ${earned} points` : `${currentValue} points`;
-  return (
+  const card = (
     <button
       type="button"
       className="ae-dir-card"
@@ -48,10 +48,11 @@ function CaseCard({ challenge, state, status, now, current, onSelect }) {
       <span className="ae-dir-card-points">{pointsText}</span>
     </button>
   );
+  return onEdit ? <div className="ae-admin-card">{card}<button type="button" className="ae-admin-action" onClick={() => onEdit(challenge.id)} aria-label={`Edit ${challenge.title}`}>Edit · {challenge.title}</button></div> : card;
 }
 
 export default function CaseDirectory({
-  open, onClose, triggerRef, waves, states, selectedId, onSelect, now,
+  open, onClose, triggerRef, waves, states, selectedId, onSelect, now, admin,
 }) {
   const panelRef = useRef(null);
   const closeRef = useRef(null);
@@ -105,7 +106,7 @@ export default function CaseDirectory({
   const solvedCases = unlockedCases.filter((challenge) => states[challenge.id]?.status === "solved").length;
   const progress = unlockedCases.length ? Math.round((solvedCases / unlockedCases.length) * 100) : 0;
   const nextWave = waves
-    .filter((wave) => wave.unlockAt > now)
+    .filter((wave) => wave.unlockAt > now && !wave.manual)
     .sort((a, b) => a.unlockAt - b.unlockAt)[0] ?? null;
 
   return (
@@ -124,6 +125,7 @@ export default function CaseDirectory({
         <button ref={closeRef} type="button" className="ae-dir-close" aria-label="Close Case Directory"
           title="Close" onClick={() => onClose("close")}><X aria-hidden="true" /></button>
       </header>
+      {admin && <div className="ae-admin-toolbar"><button type="button" onClick={admin.onNew}>New Challenge</button><button type="button" onClick={admin.onImport}>Import JSON</button><button type="button" onClick={admin.onNewWave}>New Wave</button></div>}
 
       <div className="ae-dir-overview">
         <div className="ae-dir-stats">
@@ -148,6 +150,7 @@ export default function CaseDirectory({
                 {waveUnlocked ? <FolderOpen aria-hidden="true" /> : <LockKeyhole aria-hidden="true" />}
                 <span>{waveUnlocked ? wave.label : "Classified"}</span>
                 <small>{waveUnlocked ? `${wave.label} · ${wave.cases.length} cases open` : `${wave.label} · ${wave.cases.length} cases locked`}</small>
+                {admin && wave.editable && <><button type="button" className="ae-admin-action" onClick={() => admin.onEditWave(wave.id)}>Edit Wave</button>{!waveUnlocked && <button type="button" className="ae-admin-action" disabled={!wave.canUnlock} title={wave.canUnlock ? undefined : "Waves can only unlock during Phase One."} onClick={() => admin.onUnlockWave(wave.id)}>Unlock Wave</button>}</>}
               </header>
               <div className="ae-dir-grid">
                 {wave.cases.map((challenge) => {
@@ -155,7 +158,7 @@ export default function CaseDirectory({
                   const status = challengeStatus(challenge, state, now);
                   return (
                     <CaseCard key={challenge.id} challenge={challenge} state={state} status={status}
-                      now={now} current={challenge.id === selectedId} onSelect={onSelect} />
+                      now={now} current={challenge.id === selectedId} onSelect={onSelect} onEdit={admin?.onEdit} />
                   );
                 })}
               </div>
@@ -170,7 +173,7 @@ export default function CaseDirectory({
             <Clock3 aria-hidden="true" /><span>Next wave</span>
             {nextWave && <em>{nextWave.label}</em>}
           </div>
-          {nextWave ? (
+            {nextWave ? (
             <>
               <div className="ae-dir-next-count" aria-label="Time until next wave unlocks">
                 {formatClock(nextWave.unlockAt - now)}
@@ -179,7 +182,11 @@ export default function CaseDirectory({
                 <b>{nextWave.cases.length}</b><span>challenges scheduled</span>
               </div>
             </>
-          ) : (
+            ) : waves.length === 0 ? (
+            <div className="ae-dir-next-meta"><span>No waves yet</span></div>
+            ) : waves.some((wave) => wave.manual && wave.unlockAt > now) ? (
+              <div className="ae-dir-next-meta ae-dir-next-all"><span>Awaiting mock administrator unlock</span></div>
+            ) : (
             <div className="ae-dir-next-meta ae-dir-next-all"><span>All waves unlocked</span></div>
           )}
         </div>

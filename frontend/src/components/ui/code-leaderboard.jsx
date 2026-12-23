@@ -88,6 +88,7 @@ function StandingRow({
   scoreLabel,
   currentTeamId,
   problemsTotal,
+  onEditPoints,
 }) {
   const movement = getMovement(entry, rank);
   const movementTone = movement > 0 ? "up" : movement < 0 ? "down" : "flat";
@@ -138,6 +139,7 @@ function StandingRow({
           <div className="clb-team-line">
             <span className="clb-team-name">{entry.name}</span>
             {isCurrent && <span className="clb-you">Your team</span>}
+            {onEditPoints && <button type="button" className="clb-admin-edit" onClick={() => onEditPoints(entry)} aria-label={`Edit points for ${entry.name}`}>Edit Points</button>}
           </div>
           {members.length > 0 && <span className="clb-members">{members.join(" · ")}</span>}
         </div>
@@ -181,6 +183,8 @@ export function COdeLeaderboard({
   demoLabel = "Demo standings",
   updatedLabel,
   className,
+  onEditPoints,
+  onHistory,
 }) {
   const headingId = useId();
   const limit = Number.isFinite(maxEntries) ? Math.max(0, Math.floor(maxEntries)) : entries.length;
@@ -239,6 +243,7 @@ export function COdeLeaderboard({
             </span>
           )}
           {updatedLabel && <span className="clb-updated">{updatedLabel}</span>}
+          {onHistory && <button type="button" className="clb-admin-edit" onClick={onHistory}>Adjustment History</button>}
         </div>
       </header>
 
@@ -284,6 +289,7 @@ export function COdeLeaderboard({
                   scoreLabel={scoreLabel}
                   currentTeamId={currentTeamId}
                   problemsTotal={problemsTotal}
+                  onEditPoints={onEditPoints}
                 />
               ))}
             </ol>

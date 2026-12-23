@@ -1,0 +1,7 @@
+.arena.ae.ae-shared { bottom: 76px; }
+.ae-empty-shared { padding: 24px; color: #b9cdd6; }
+.ae-shared .ae-problem-text { white-space: pre-wrap; }
+.shared-arena-notice { position: fixed; top: 63px; right: 8px; z-index: 80; padding: 5px 8px; background: #0a222a; color: #e4d870; font: 600 10px "JetBrains Mono", monospace; }
+.shared-arena-error { position: fixed; top: 95px; right: 8px; z-index: 80; padding: 8px; background: #7b2424; color: white; font: 12px Inter, sans-serif; }
+.shared-arena-dialog .adm-modal { width: min(1000px, calc(100vw - 24px)); max-width: 1000px; }
+.shared-arena-dialog .ch-editor { max-height: min(75vh, 800px); overflow: auto; }

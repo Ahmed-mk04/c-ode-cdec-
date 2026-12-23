@@ -50,6 +50,9 @@ export default function LeaderboardCOdePreview({
   stats = demoConfig.stats,
   timerSeconds = demoConfig.initialTimerSeconds,
   updatedLabel = demoConfig.updatedLabel,
+  onEditPoints,
+  onHistory,
+  shared = false,
 }) {
   const registeredTeams = stats?.registeredTeams ?? entries.length;
   const participants =
@@ -83,7 +86,7 @@ export default function LeaderboardCOdePreview({
           <p>
             <span>{registeredTeams} teams</span>
             <span>{participants} participants</span>
-            <span>All {registeredTeams} teams advance to knockout</span>
+            {!shared && <span>All {registeredTeams} teams advance to knockout</span>}
           </p>
         </header>
 
@@ -142,6 +145,7 @@ export default function LeaderboardCOdePreview({
         <section className="clp-board" aria-label="Preliminary competition leaderboard">
           <COdeLeaderboard
             entries={entries}
+            maxEntries={shared ? entries.length : 16}
             eyebrow="Leaderboard"
             title="Preliminary standings"
             currentTeamId={currentTeamId}
@@ -149,14 +153,15 @@ export default function LeaderboardCOdePreview({
             problemsTotal={demoConfig.problemsTotal}
             demoLabel="Demo standings"
             updatedLabel={updatedLabel}
+            onEditPoints={onEditPoints}
+            onHistory={onHistory}
           />
         </section>
 
         <footer className="clp-footer">
           <p>
             <Info size={14} aria-hidden="true" />
-            Preview only — all teams, members, ranks, scores, phases and timers are fictional
-            demonstration data.
+            {shared ? "Development mock standings — ties use existing input order for display only; no official tie-break is defined." : "Preview only — all teams, members, ranks, scores, phases and timers are fictional demonstration data."}
           </p>
           <span>No live feed · no backend connected</span>
         </footer>

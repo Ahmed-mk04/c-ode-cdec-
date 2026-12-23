@@ -1,12 +1,18 @@
 // Function-body drafts have their own version. Old full-program drafts are
 // never overwritten or deleted and remain available for copying.
-export function loadDraft(problem, language, fallback) {
-  const key = `code-arena:function:v3:${problem}:${language}`;
+export function hasProtectedDeclaration(code, signature, declaration) {
+  return declaration ? code.split("\n").includes(declaration) : code.startsWith(`${signature}\n`);
+}
+
+export function loadDraft(problem, language, fallback, teamKey = null) {
+  const key = teamKey
+    ? `code-arena:mock-team:${teamKey}:function:v3:${problem}:${language}`
+    : `code-arena:function:v3:${problem}:${language}`;
   const bodyKey = `code-arena:function:v2:${problem}:${language}`;
   const legacyKey = `code-arena:v1:${problem}:${language}`;
   let legacyCode = null;
   try {
-    const raw = localStorage.getItem(legacyKey);
+    const raw = teamKey ? null : localStorage.getItem(legacyKey);
     if (raw !== null) {
       try {
         const old = JSON.parse(raw);
@@ -20,14 +26,15 @@ export function loadDraft(problem, language, fallback) {
   }
   try {
     const saved = JSON.parse(localStorage.getItem(key));
-    if (typeof saved?.code === "string" && saved.code.startsWith(`${fallback.signature}\n`)) return { key, code: saved.code, legacyCode };
+    if (typeof saved?.code === "string" && hasProtectedDeclaration(saved.code, fallback.signature, fallback.declaration)) return { key, code: saved.code, legacyCode };
+    if (teamKey && typeof saved?.code === "string") legacyCode = saved.code;
   } catch {
     // Storage can be unavailable in private browsing.
   }
   let body = fallback.body;
   let helper = fallback.helper;
   try {
-    const previous = JSON.parse(localStorage.getItem(bodyKey));
+    const previous = teamKey ? null : JSON.parse(localStorage.getItem(bodyKey));
     if (typeof previous?.code === "string") body = previous.code;
     if (typeof previous?.helper === "string") helper = previous.helper;
   } catch {

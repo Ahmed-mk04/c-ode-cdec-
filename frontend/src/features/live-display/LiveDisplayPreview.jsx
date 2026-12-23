@@ -15,7 +15,7 @@ function SeedHeader({ high }) {
   );
 }
 
-function Standings({ entries, gain }) {
+export function Standings({ entries, gain }) {
   return (
     <section className="led-board" aria-label="Team standings">
       <SeedHeader high />

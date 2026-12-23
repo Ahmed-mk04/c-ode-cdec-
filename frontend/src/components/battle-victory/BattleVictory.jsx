@@ -163,7 +163,7 @@ function playVictoryAudio(duration, direction) {
 }
 
 /** Winner is selected explicitly by "a", "b", or a matching team id. */
-export default function BattleVictory({ teamA, teamB, winner, scoreA, scoreB, matchId = '04', round = 'QUARTER FINAL', duration = 10000, soundEnabled = true, onComplete }) {
+export default function BattleVictory({ teamA, teamB, winner, scoreA, scoreB, matchId = '04', round = 'QUARTER FINAL', duration = 10000, sharedStart, eliminated = true, soundEnabled = true, onComplete }) {
   const ms = Math.max(4000, Number.isFinite(Number(duration)) ? Number(duration) : 9000);
   const winnerIsB = winner === 'b' || (teamB?.id != null && winner === teamB.id);
   const [muted, setMuted] = useState(false);
@@ -177,7 +177,7 @@ export default function BattleVictory({ teamA, teamB, winner, scoreA, scoreB, ma
     let frame;
     let previous = 'conclusion';
     const tick = (now) => {
-      const p = (now - start) / ms;
+      const p = (sharedStart == null ? now - start : Date.now() - sharedStart) / ms;
       const next = p < 1 / 9 ? 'conclusion' : p < 2 / 9 ? 'reveal' : p < 3 / 9 ? 'confirmed' : p < 4 / 9 ? 'slash' : p < 5 / 9 ? 'eliminated' : p < 8 / 9 ? 'winner' : 'transition';
       if (next !== previous) { previous = next; setPhase(next); }
       if (p >= 1) { callback.current?.(); return; }
@@ -185,7 +185,7 @@ export default function BattleVictory({ teamA, teamB, winner, scoreA, scoreB, ma
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [ms]);
+  }, [ms, sharedStart]);
   useEffect(() => {
     if (soundEnabled) audioStop.current = playVictoryAudio(ms, winnerIsB ? 'b' : 'a');
     return () => { audioStop.current?.dispose(); audioStop.current = null; };
@@ -249,7 +249,7 @@ export default function BattleVictory({ teamA, teamB, winner, scoreA, scoreB, ma
                     <i key={i} className={`bv-debris bv-debris--burst-${i % 3} ${i % 3 === 0 ? 'bv-debris--paper' : 'bv-debris--ink'}`} style={{ '--i': i, '--x': `${(i * 37) % 95}%`, '--dx': `${(winnerIsB ? -1 : 1) * (35 + (i * 29) % 150)}px`, '--dy': `${-100 + (i * 53) % 230}px`, '--r': `${i * 67}deg` }} />
                   ))}
                 </div>
-                <div className="bv-eliminated"><small>OFFICIAL VERDICT // CASE {matchId}</small><strong>ELIMINATED</strong><small>SUBJECT REMOVED FROM INVESTIGATION</small></div>
+                <div className="bv-eliminated"><small>OFFICIAL VERDICT // CASE {matchId}</small><strong>{eliminated ? 'ELIMINATED' : 'MATCH LOST'}</strong><small>{eliminated ? 'SUBJECT REMOVED FROM INVESTIGATION' : 'MATCH RESULT CONFIRMED'}</small></div>
               </>}
             </div>
           );

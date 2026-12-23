@@ -5,6 +5,7 @@ import "monaco-editor/editor/contrib/clipboard/browser/clipboard.js";
 import * as python from "monaco-editor/languages/definitions/python/python.js";
 import * as cpp from "monaco-editor/languages/definitions/cpp/cpp.js";
 import EditorWorker from "monaco-editor/editor/editor.worker.js?worker";
+import { hasProtectedDeclaration } from "./drafts";
 
 window.MonacoEnvironment = { getWorker: () => new EditorWorker() };
 for (const [id, definition] of Object.entries({ python, c: cpp, cpp })) {
@@ -52,7 +53,7 @@ editor.defineTheme("code-arena", {
   },
 });
 
-export default function CodeEditor({ language, draft, signature, onEdit, views, fontSize }) {
+export default function CodeEditor({ language, draft, signature, declaration, onEdit, views, fontSize }) {
   const host = useRef(null);
   const instance = useRef(null);
   const models = useRef(new Map());
@@ -110,10 +111,11 @@ export default function CodeEditor({ language, draft, signature, onEdit, views, 
     const listener = model.onDidChangeContent(() => {
       if (restoring) return;
       const value = model.getValue();
-      if (!value.startsWith(`${signature}\n`)) {
+      if (!hasProtectedDeclaration(value, signature, declaration)) {
         restoring = true;
         model.setValue(accepted);
-        pane.setPosition({ lineNumber: 2, column: 1 });
+        const declarationLine = declaration ? accepted.split("\n").indexOf(declaration) + 1 : signature.split("\n").length;
+        pane.setPosition({ lineNumber: Math.min(declarationLine + 1, model.getLineCount()), column: 1 });
         restoring = false;
         return;
       }
@@ -124,7 +126,7 @@ export default function CodeEditor({ language, draft, signature, onEdit, views, 
       listener.dispose();
       if (!model.isDisposed()) views.set(key, pane.saveViewState());
     };
-  }, [key, language, signature, views]);
+  }, [key, language, signature, declaration, views]);
 
   useLayoutEffect(() => {
     const model = models.current.get(key);

@@ -1,22 +1,74 @@
-import { useMemo, useState } from 'react';
-import { BookOpen, FilePlus2, Layers, Upload } from 'lucide-react';
-import { ConfirmDialog, DataTable, FilterSelect, Pagination, SearchField, StatCard } from '../AdminUI';
-import { contestantProjection, emptyChallenge, importTemplate, parseImport, validateChallenge } from './challengeModel';
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
+import { ChevronDown, FilePlus2, LockKeyhole, MoreHorizontal, UnlockKeyhole, Upload } from 'lucide-react';
+import { ConfirmDialog, Modal, SearchField, Toast } from '../AdminUI';
+import { contestantProjection, emptyChallenge, importTemplate, normalizeChallengeAssignment, parseImport, validateChallenge } from './challengeModel';
+import { resolveWave } from './waveAssignment';
 import { generateStarter, LANGUAGES, TYPES } from './languages';
+import { TOURNAMENT_STAGES } from '../tournament/tournamentSchedule';
 import './challenges.css';
 
 const copy = (value) => structuredClone(value);
 const options = (values) => values.map((value) => ({ value, label: value }));
-const Field = ({ label, value, onChange, multiline = false, type = 'text' }) => <label className="ch-field"><span>{label}</span>{multiline ? <textarea value={value ?? ''} onChange={(event) => onChange(event.target.value)} /> : <input type={type} value={value ?? ''} onChange={(event) => onChange(type === 'number' ? (event.target.value === '' ? '' : Number(event.target.value)) : event.target.value)} />}</label>;
-const Select = ({ label, value, onChange, values }) => <label className="ch-field"><span>{label}</span><select value={value ?? ''} onChange={(event) => onChange(event.target.value)}>{values.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>;
+const FieldErrors = createContext({});
+function ChallengeField({ label, issue, children }) {
+  const id = useId();
+  const errors = useContext(FieldErrors)[issue ?? label];
+  return <div className="ch-field"><label htmlFor={id}>{label}</label>{children({
+    id, 'aria-invalid': errors?.length ? true : undefined,
+    'aria-describedby': errors?.length ? `${id}-error` : undefined,
+  })}{errors?.length > 0 && <span className="ch-field-error" id={`${id}-error`}>{errors.join(' ')}</span>}</div>;
+}
+const Field = ({ label, issue, value, onChange, multiline = false, type = 'text' }) => <ChallengeField label={label} issue={issue}>{(props) => multiline
+  ? <textarea {...props} value={value ?? ''} onChange={(event) => onChange(event.target.value)} />
+  : <input {...props} type={type} value={value ?? ''} onChange={(event) => onChange(type === 'number' ? (event.target.value === '' ? '' : Number(event.target.value)) : event.target.value)} />}</ChallengeField>;
+const Select = ({ label, issue, value, onChange, values }) => <ChallengeField label={label} issue={issue}>{(props) => <select {...props} value={value ?? ''} onChange={(event) => onChange(event.target.value)}>{values.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>}</ChallengeField>;
 const Button = ({ children, onClick, primary = false, disabled = false }) => <button type="button" disabled={disabled} className={`adm-button${primary ? ' adm-button--primary' : ''}`} onClick={onClick}>{children}</button>;
 const Tabs = ['Details', 'Function & Starter Code', 'Test Cases', 'Scoring', 'Preview'];
+const validationFields = [
+  [/^Case identifier|^Invalid case identifier/, 'Case identifier', 0],
+  [/^Title/, 'Title', 0],
+  [/^Difficulty/, 'Difficulty', 0],
+  [/valid competition phase/, 'Competition phase', 0],
+  [/^Tournament stage/, 'Tournament stage', 0],
+  [/^Wave is required|^Wave assignment:/, 'Wave assignment', 0],
+  [/^Problem statement/, 'Problem statement', 0],
+  [/^Constraints/, 'Constraints', 0],
+  [/^Provide at least one complete example/, 'examples', 0],
+  [/^Function name/, 'Function name', 1],
+  [/^Function parameters|^Parameters require/, 'parameters', 1],
+  [/^Return type/, 'Return type', 1],
+  [/^Reference solution/, 'Reference solution (admin only)', 1],
+  [/^Starter templates/, 'Starter code (editable override)', 1],
+  [/^publicTests|at least one public test/, 'publicTests JSON array (edit tests here)', 2],
+  [/^hiddenTests|at least one hidden test/, 'hiddenTests JSON array (edit tests here)', 2],
+  [/output comparator|^Unordered comparison/, 'Output comparison', 2],
+  [/^Numeric tolerance/, 'Numeric tolerance', 2],
+  [/^Scoring/, 'scoring', 3],
+];
 
-function Editor({ initial, records, onSave, onCancel }) {
+export function Editor({ initial, records, waves, onSave, onCancel }) {
   const [draft, setDraft] = useState(() => copy(initial));
   const [tab, setTab] = useState(initial._preview ? 'Preview' : Tabs[0]);
   const [language, setLanguage] = useState('python');
   const [errors, setErrors] = useState([]);
+  const assignment = draft.phase === 'knockout' ? {} : resolveWave(draft, waves);
+  const editorRef = useRef(null);
+  useEffect(() => {
+    if (!errors.length) return;
+    const editor = editorRef.current;
+    (editor?.querySelector('[aria-invalid="true"]') ?? editor?.querySelector('.ch-errors'))?.focus();
+  }, [errors]);
+  const inlineErrors = {};
+  for (const error of errors) {
+    const field = validationFields.find(([pattern]) => pattern.test(error));
+    if (field) (inlineErrors[field[1]] ??= []).push(error);
+  }
+  if (assignment.error && !inlineErrors['Wave assignment']) inlineErrors['Wave assignment'] = [assignment.error];
+  const showErrors = (problems) => {
+    setErrors(problems);
+    const first = validationFields.find(([pattern]) => problems.some((problem) => pattern.test(problem)));
+    if (first) setTab(Tabs[first[2]]);
+  };
   const [testDeletion, setTestDeletion] = useState(null);
   const [testText, setTestText] = useState(() => ({
     publicTests: JSON.stringify(initial.publicTests ?? [], null, 2),
@@ -42,12 +94,16 @@ function Editor({ initial, records, onSave, onCancel }) {
       const tests = parsedTests();
       const { _originalId, _preview, ...fields } = draft;
       const next = { ...fields, ...tests, status: publish ? 'published' : 'draft' };
-      if (publish) {
-        const problems = validateChallenge(next, records, initial._originalId || '');
-        if (problems.length) { setErrors(problems); return; }
+      if (JSON.stringify(next.scoring) !== JSON.stringify(initial.scoring)) {
+        next.scoringMode = 'override';
+        next.scoringProfileId = null;
       }
-      onSave(next, initial._originalId || '');
-    } catch (error) { setErrors([error.message]); }
+      if (publish) {
+        const problems = validateChallenge(next, records, initial._originalId || '', { waves });
+        if (problems.length) { showErrors(problems); return; }
+      }
+      onSave(normalizeChallengeAssignment(next, waves, { allowUnassigned: !publish }), initial._originalId || '');
+    } catch (error) { showErrors([error.message]); }
   };
   const changeTests = (key, mutate) => {
     try {
@@ -62,17 +118,25 @@ function Editor({ initial, records, onSave, onCancel }) {
   };
   let preview;
   try { preview = contestantProjection(draft, language); } catch { preview = null; }
-  return <section className="ch-editor">
+  return <FieldErrors.Provider value={inlineErrors}><section className="ch-editor" ref={editorRef}>
     <div className="ch-heading"><div><p>CHALLENGE MANAGEMENT // MOCK EDITOR</p><h1>{initial._originalId ? 'Edit challenge' : 'Create challenge'}</h1><span>Changes exist only in this browser session. No code is executed.</span></div><Button onClick={onCancel}>Back to challenges</Button></div>
     <div className="ch-tabs" role="tablist" aria-label="Challenge editor">{Tabs.map((item) => <button type="button" role="tab" aria-selected={tab === item} key={item} onClick={() => setTab(item)}>{item}</button>)}</div>
-    {errors.length > 0 && <div role="alert" className="ch-errors"><strong>Please review</strong><ul>{errors.map((error, i) => <li key={`${i}-${error}`}>{error}</li>)}</ul></div>}
+    {errors.length > 0 && <div role="alert" className="ch-errors" tabIndex={-1}><strong>Please review</strong><ul>{errors.map((error, i) => <li key={`${i}-${error}`}>{error}</li>)}</ul></div>}
     <div className="ch-panel">
       {tab === 'Details' && <div className="ch-form">
-        <div className="ch-grid"><Field label="Case identifier" value={draft.id} onChange={(v) => set('id', v)} /><Field label="Title" value={draft.title} onChange={(v) => set('title', v)} /><Field label="Difficulty (configurable)" value={draft.difficulty} onChange={(v) => set('difficulty', v)} /><Field label="Wave assignment" value={draft.wave} onChange={(v) => set('wave', v)} /></div>
+        <div className="ch-grid"><Field label="Case identifier" value={draft.id} onChange={(v) => set('id', v)} /><Field label="Title" value={draft.title} onChange={(v) => set('title', v)} /><Field label="Difficulty" value={draft.difficulty} onChange={(v) => set('difficulty', v)} />
+          <Select label="Competition phase" value={draft.phase || 'phase-one'} onChange={(v) => set('phase', v)} values={[{ value: 'phase-one', label: 'Phase One' }, { value: 'knockout', label: 'Knockout' }]} />
+          {draft.phase === 'knockout' ? <Select label="Tournament stage" value={draft.tournamentStage ?? ''} onChange={(v) => set('tournamentStage', v === '' ? null : Number(v))} values={[{ value: '', label: 'Unassigned' }, ...TOURNAMENT_STAGES.map((stage, index) => ({ value: String(index), label: `Stage ${index + 1} · ${stage.name}` }))]} /> : <Select label="Wave assignment" value={assignment.error ? 'unresolved' : assignment.wave?.id ?? ''} onChange={(id) => {
+            const wave = waves.find((item) => item.id === id);
+            setDraft((d) => ({ ...d, phase: 'phase-one', waveId: wave?.id ?? null, wave: wave?.name ?? '' }));
+            setErrors((previous) => previous.filter((error) => !/^Wave is required|^Wave assignment:/.test(error)));
+          }} values={[...(assignment.error ? [{ value: 'unresolved', label: 'Unresolved assignment' }] : []), { value: '', label: 'Unassigned' }, ...waves.map(({ id, name }) => ({ value: id, label: name }))]} />}
+        </div>
         <Field label="Problem statement" multiline value={draft.statement} onChange={(v) => set('statement', v)} /><Field label="Constraints" multiline value={draft.constraints} onChange={(v) => set('constraints', v)} />
-        <h3>Examples</h3>{(draft.examples || []).map((example, i) => <div className="ch-block" key={i}><strong>Example {i + 1}</strong><Field label="Input" value={example.input} onChange={(v) => listUpdate('examples', i, 'input', v)} /><Field label="Output" value={example.output} onChange={(v) => listUpdate('examples', i, 'output', v)} /><Field label="Explanation" value={example.explanation} onChange={(v) => listUpdate('examples', i, 'explanation', v)} /><Button onClick={() => set('examples', draft.examples.filter((_, index) => index !== i))}>Remove example</Button></div>)}<Button onClick={() => set('examples', [...(draft.examples || []), { input: '', output: '', explanation: '' }])}>Add example</Button>
+        <h3>Examples</h3>{inlineErrors.examples && <p className="ch-field-error">{inlineErrors.examples.join(' ')}</p>}{(draft.examples || []).map((example, i) => <div className="ch-block" key={i}><strong>Example {i + 1}</strong><Field label="Input" value={example.input} onChange={(v) => listUpdate('examples', i, 'input', v)} /><Field label="Output" value={example.output} onChange={(v) => listUpdate('examples', i, 'output', v)} /><Field label="Explanation" value={example.explanation} onChange={(v) => listUpdate('examples', i, 'explanation', v)} /><Button onClick={() => set('examples', draft.examples.filter((_, index) => index !== i))}>Remove example</Button></div>)}<Button onClick={() => set('examples', [...(draft.examples || []), { input: '', output: '', explanation: '' }])}>Add example</Button>
       </div>}
       {tab === 'Function & Starter Code' && <div className="ch-form">
+        {inlineErrors.parameters && <p className="ch-field-error">{inlineErrors.parameters.join(' ')}</p>}
         <div className="ch-grid"><Field label="Function name" value={fn.name} onChange={(v) => nested('function', 'name', v)} /><Select label="Return type" value={fn.returnType} values={options(TYPES)} onChange={(v) => nested('function', 'returnType', v)} /></div>
         <h3>Typed parameters</h3>{params.map((param, i) => <div className="ch-inline" key={i}><Field label={`Parameter ${i + 1}`} value={param.name} onChange={(v) => nested('function', 'parameters', params.map((p, j) => j === i ? { ...p, name: v } : p))} /><Select label="Type" value={param.type} values={options(TYPES)} onChange={(v) => nested('function', 'parameters', params.map((p, j) => j === i ? { ...p, type: v } : p))} /><Button onClick={() => nested('function', 'parameters', params.filter((_, j) => j !== i))}>Remove</Button></div>)}<Button onClick={() => nested('function', 'parameters', [...params, { name: '', type: 'integer' }])}>Add parameter</Button>
         <Select label="Reference solution language (admin only)" value={draft.reference?.language} values={LANGUAGES.map(({ id, label }) => ({ value: id, label }))} onChange={(v) => nested('reference', 'language', v)} /><Field label="Reference solution (admin only)" multiline value={draft.reference?.solution} onChange={(v) => nested('reference', 'solution', v)} />
@@ -84,22 +148,22 @@ function Editor({ initial, records, onSave, onCancel }) {
         {['publicTests', 'hiddenTests'].map((key) => <div className="ch-block" key={key}><h3>{key === 'publicTests' ? 'Public tests' : 'Hidden tests — administrator only'}</h3><Field label={`${key} JSON array (edit tests here)`} multiline value={testText[key]} onChange={(v) => setTestText((t) => ({ ...t, [key]: v }))} /><Button onClick={() => changeTests(key, (list) => [...list, { args: [], expected: null }])}>Add test</Button>{testList(key).map((_, i) => <div className="ch-inline" key={i}><span>Test {i + 1}</span><Button onClick={() => changeTests(key, (list) => [...list, copy(list[i])])}>Duplicate test {i + 1}</Button><Button onClick={() => setTestDeletion({ key, index: i })}>Delete test {i + 1}</Button></div>)}</div>)}
         <Select label="Output comparison" value={draft.comparison?.mode} values={options(['exact', 'unordered', 'numeric-tolerance'])} onChange={(v) => nested('comparison', 'mode', v)} />{draft.comparison?.mode === 'numeric-tolerance' && <Field type="number" label="Numeric tolerance" value={draft.comparison?.tolerance} onChange={(v) => nested('comparison', 'tolerance', v)} />}<p className="ch-note">Unordered comparison requires collection types, which are not yet supported.</p>
       </div>}
-      {tab === 'Scoring' && <div className="ch-form"><p className="ch-note">Global decay begins only after the first accepted submission; this preview does not calculate or award scores.</p><div className="ch-grid">{[['initialPoints', 'Initial points'], ['decayInterval', 'Decay interval (seconds)'], ['decayAmount', 'Decay amount'], ['minimumPoints', 'Minimum points'], ['wrongPenalty', 'Wrong submission penalty']].map(([key, label]) => <Field key={key} type="number" label={label} value={draft.scoring?.[key]} onChange={(v) => nested('scoring', key, v)} />)}</div></div>}
+      {tab === 'Scoring' && <div className="ch-form"><p className="ch-note">Points stay at the initial value until the first accepted submission. Decay begins after that acceptance; earned points remain unchanged. Mock preview only.</p>{inlineErrors.scoring && <p className="ch-field-error">{inlineErrors.scoring.join(' ')}</p>}<div className="ch-grid"><Field type="number" label="Initial points" value={draft.scoring?.initialPoints} onChange={(v) => nested('scoring', 'initialPoints', v)} /><Field type="number" label="Point deduction interval (minutes)" value={draft.scoring?.decayInterval === '' ? '' : draft.scoring?.decayInterval / 60} onChange={(v) => nested('scoring', 'decayInterval', v === '' ? '' : Math.round(v * 60))} /><Field type="number" label="Points deducted per interval" value={draft.scoring?.decayAmount} onChange={(v) => nested('scoring', 'decayAmount', v)} /><Field type="number" label="Minimum reward" value={draft.scoring?.minimumPoints} onChange={(v) => nested('scoring', 'minimumPoints', v)} /><Field type="number" label="Penalty per incorrect submission" value={draft.scoring?.wrongPenalty} onChange={(v) => nested('scoring', 'wrongPenalty', v)} /></div>{draft.scoring && Number.isFinite(draft.scoring.initialPoints) && Number.isFinite(draft.scoring.minimumPoints) && Number.isFinite(draft.scoring.decayAmount) && draft.scoring.decayInterval > 0 && <div className="ch-block"><strong>Point decay preview</strong><p>First accepted: {draft.scoring.initialPoints} points → after {draft.scoring.decayInterval / 60} min: {Math.max(draft.scoring.minimumPoints, draft.scoring.initialPoints - draft.scoring.decayAmount)} points → minimum: {draft.scoring.minimumPoints} points.</p></div>}</div>}
       {tab === 'Preview' && <div className="ch-form">{preview ? <><span className="ch-tag">{preview.difficulty}</span><h2>{preview.title || 'Untitled challenge'}</h2><p>{preview.statement}</p><h3>Constraints</h3><p>{preview.constraints}</p>{preview.examples.map((example, i) => <div className="ch-block" key={i}><strong>Example {i + 1}</strong><p><b>Input:</b> {example.input}</p><p><b>Output:</b> {example.output}</p><p><b>Explanation:</b> {example.explanation}</p></div>)}<Select label="Preview language" value={language} values={LANGUAGES.map(({ id, label }) => ({ value: id, label }))} onChange={setLanguage} /><pre>{preview.starterCode}</pre></> : <p>Complete a valid function definition to preview starter code.</p>}</div>}
     </div>
     <div className="ch-footer"><Button onClick={onCancel}>Cancel</Button><Button onClick={() => save(false)}>Save draft</Button><Button primary onClick={() => save(true)}>Validate & publish</Button></div>
     {testDeletion && <ConfirmDialog title="Delete test?" description={`Remove test ${testDeletion.index + 1} from this draft?`} confirmLabel="Delete test" onClose={() => setTestDeletion(null)} onConfirm={() => { changeTests(testDeletion.key, (list) => list.filter((_, i) => i !== testDeletion.index)); setTestDeletion(null); }} />}
-  </section>;
+  </section></FieldErrors.Provider>;
 }
 
-function Importer({ records, onImport, onCancel }) {
+export function Importer({ records, waves, onImport, onCancel }) {
   const [raw, setRaw] = useState('');
   const [message, setMessage] = useState('');
   const [confirm, setConfirm] = useState(false);
   let entries = [];
   let parseError = '';
   if (raw.trim()) {
-    try { entries = parseImport(raw, records); } catch (error) { parseError = error.message; }
+    try { entries = parseImport(raw, records, waves); } catch (error) { parseError = error.message; }
   }
   const valid = entries.filter((entry) => !entry.errors.length && !entry.conflict);
   const conflicts = entries.filter((entry) => entry.conflict).length;
@@ -110,52 +174,63 @@ function Importer({ records, onImport, onCancel }) {
     try { setRaw(await file.text()); setMessage(''); } catch { setRaw(''); setMessage('Unable to read file.'); }
   };
   const download = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(importTemplate, null, 2)], { type: 'application/json' }));
+    const template = { ...importTemplate, challenges: importTemplate.challenges.map((item) => ({ ...item, wave: '' })) };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' }));
     const link = document.createElement('a'); link.href = url; link.download = 'c-ode-challenges-v1.json';
     document.body.appendChild(link); link.click(); link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return <section className="ch-editor">
-    <div className="ch-heading"><div><p>CHALLENGE MANAGEMENT // IMPORT</p><h1>Import challenges</h1><span>Version 1 JSON only. Nothing is overwritten; imported records remain drafts.</span></div><Button onClick={onCancel}>Back to challenges</Button></div>
+    <div className="ch-heading"><div><p>CHALLENGE MANAGEMENT // IMPORT</p><h1>Import challenges</h1><span>Version 1 JSON only. Imported records remain drafts. Use an existing waveId or an unambiguous Wave name, or leave assignment blank and select it in the editor.</span></div><Button onClick={onCancel}>Back to challenges</Button></div>
     <div className="ch-panel ch-form">
       <div className="ch-drop" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); load(event.dataTransfer.files[0]); }}><Upload size={22} /><strong>Drop JSON here or select a file</strong><input aria-label="Choose JSON file" type="file" accept=".json,application/json" onChange={(event) => load(event.target.files[0])} /></div>
       <Button onClick={download}>Download JSON template</Button>
       <Field label="Import JSON — edit to correct entries and conflicts" multiline value={raw} onChange={setRaw} />
       {(parseError || message) && <div className="ch-errors" role="alert">{parseError || message}</div>}
-      {entries.length > 0 && <><p><strong>{valid.length} valid</strong> · {invalid} invalid · {conflicts} conflicting</p><div className="ch-import-list">{entries.map((entry, i) => <div className="ch-block" key={i}><strong>{typeof entry.challenge?.id === 'string' && entry.challenge.id ? entry.challenge.id : `Entry ${i + 1}`} — {typeof entry.challenge?.title === 'string' && entry.challenge.title ? entry.challenge.title : 'Untitled'}</strong><p>{entry.conflict ? 'CONFLICT — change identifier; no overwrite is permitted.' : entry.errors.length ? 'INVALID' : 'READY TO IMPORT'}</p>{entry.errors.length > 0 && <ul>{entry.errors.map((error, j) => <li key={j}>{error}</li>)}</ul>}</div>)}</div></>}
+      {entries.length > 0 && <><p><strong>{valid.length} valid</strong> · {invalid} invalid · {conflicts} conflicting</p><div className="ch-import-list">{entries.map((entry, i) => <div className="ch-block" key={i}><strong>{typeof entry.challenge?.id === 'string' && entry.challenge.id ? entry.challenge.id : `Entry ${i + 1}`} — {typeof entry.challenge?.title === 'string' && entry.challenge.title ? entry.challenge.title : 'Untitled'}</strong><p>{entry.conflict ? 'CONFLICT — change identifier; no overwrite is permitted.' : entry.errors.length ? 'INVALID' : 'READY TO IMPORT'}</p>{entry.errors.length > 0 ? <ul>{entry.errors.map((error, j) => <li key={j}>{error}</li>)}</ul> : <p>{entry.challenge.phase === 'knockout' ? TOURNAMENT_STAGES[entry.challenge.tournamentStage]?.name ?? 'Unassigned Tournament Stage' : entry.challenge.wave || 'Unassigned Wave'}</p>}</div>)}</div></>}
     </div>
     <div className="ch-footer"><Button onClick={onCancel}>Cancel</Button><Button primary disabled={!valid.length} onClick={() => setConfirm(true)}>Import {valid.length} valid drafts</Button></div>
     {confirm && <ConfirmDialog title="Import valid drafts?" description={`${valid.length} valid challenges will be added as drafts. Invalid and conflicting entries will be skipped; no records are overwritten.`} confirmLabel="Import drafts" onClose={() => setConfirm(false)} onConfirm={() => { onImport(valid.map((entry) => entry.challenge)); setConfirm(false); }} />}
   </section>;
 }
 
-export default function ChallengesManagement({ adapter }) {
+export function WaveEditor({ wave, onClose, onSave }) {
+  const [name, setName] = useState(wave?.name || '');
+  const [error, setError] = useState('');
+  return <Modal title={wave?.id ? 'Edit wave' : 'New wave'} onClose={onClose}><div className="adm-modal__body">
+    <Field label="Wave name" value={name} onChange={setName} />{error && <p role="alert">{error}</p>}
+  </div><footer><Button onClick={onClose}>Cancel</Button><Button primary onClick={() => { try { onSave(name); } catch (err) { setError(err.message); } }}>Save wave</Button></footer></Modal>;
+}
+
+export default function ChallengesManagement({ adapter, competitionAdapter }) {
   const [records, setRecords] = useState(() => adapter.list());
   const [editor, setEditor] = useState(null);
   const [importing, setImporting] = useState(false);
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('all');
-  const [difficulty, setDifficulty] = useState('all');
-  const [wave, setWave] = useState('all');
-  const [sort, setSort] = useState('id');
-  const [page, setPage] = useState(1);
   const [confirm, setConfirm] = useState(null);
   const [notice, setNotice] = useState('');
+  const [noticeTone, setNoticeTone] = useState('success');
+  const [collapsed, setCollapsed] = useState({});
+  const [waveInput, setWaveInput] = useState(null);
+  const [waveVersion, setWaveVersion] = useState(0);
+  const closeWaveDialog = useCallback(() => setWaveInput(null), []);
+  const waves = competitionAdapter.snapshot().waves;
+  void waveVersion;
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timeout = setTimeout(() => setNotice(''), 3500);
+    return () => clearTimeout(timeout);
+  }, [notice]);
   const refresh = () => setRecords(adapter.list());
-  const rows = useMemo(() => {
-    const value = (item) => sort === 'initial points' ? item.scoring?.initialPoints
-      : sort === 'public tests' ? item.publicTests?.length
-        : sort === 'hidden tests' ? item.hiddenTests?.length : item[sort];
-    return records.filter((item) => `${item.id} ${item.title} ${item.wave}`.toLowerCase().includes(query.toLowerCase()) && (status === 'all' || item.status === status) && (difficulty === 'all' || item.difficulty === difficulty) && (wave === 'all' || item.wave === wave)).sort((a, b) => String(value(a) ?? '').localeCompare(String(value(b) ?? ''), undefined, { numeric: true }));
-  }, [records, query, status, difficulty, wave, sort]);
-  const pageCount = Math.max(1, Math.ceil(rows.length / 8));
-  const current = Math.min(page, pageCount);
+  const refreshWaves = () => { setWaveVersion((value) => value + 1); refresh(); };
+  const runAction = (fn) => { try { fn(); refreshWaves(); setConfirm(null); setNoticeTone('success'); setNotice('Mock changes saved for this session.'); } catch (error) { setConfirm(null); setNoticeTone('error'); setNotice(error.message); } };
+  const rows = records.filter((item) => `${item.id} ${item.title} ${item.wave}`.toLowerCase().includes(query.toLowerCase()));
   const save = (challenge, originalId) => {
     adapter.save(challenge, originalId);
-    refresh(); setEditor(null); setNotice(`Challenge ${challenge.id} saved as ${challenge.status}.`);
+    refresh(); setEditor(null); setNoticeTone('success'); setNotice(`Challenge ${challenge.id} saved as ${challenge.status}.`);
   };
   const action = (kind, challenge) => {
-    if (kind === 'edit' || kind === 'preview') { setEditor({ ...copy(challenge), _originalId: challenge.id, _preview: kind === 'preview' }); return; }
+    if (kind === 'edit') { setEditor({ ...copy(challenge), _originalId: challenge.id }); return; }
     if (kind === 'duplicate') {
       const duplicate = copy(challenge); let id = `${challenge.id}-copy`; let number = 2;
       while (records.some((item) => item.id.toLowerCase() === id.toLowerCase())) id = `${challenge.id}-copy-${number++}`;
@@ -163,19 +238,33 @@ export default function ChallengesManagement({ adapter }) {
     }
     setConfirm({ kind, challenge });
   };
-  if (editor) return <Editor initial={editor} records={records} onCancel={() => setEditor(null)} onSave={save} />;
-  if (importing) return <Importer records={records} onCancel={() => setImporting(false)} onImport={(items) => { items.forEach((item) => adapter.save({ ...item, status: 'draft' })); refresh(); setImporting(false); setNotice(`${items.length} drafts imported. No records were overwritten.`); }} />;
-  const columns = [
-    ...[['id', 'ID'], ['title', 'Title'], ['difficulty', 'Difficulty'], ['wave', 'Wave'], ['points', 'Initial points'], ['tests', 'Public / hidden'], ['status', 'Status']].map(([key, label]) => ({ key, label, render: (row) => key === 'points' ? row.scoring?.initialPoints : key === 'tests' ? `${row.publicTests?.length || 0} / ${row.hiddenTests?.length || 0}` : row[key] })),
-    { key: 'actions', label: 'Actions', render: (row) => <div className="ch-actions">{['edit', 'preview', 'duplicate', 'archive', 'delete'].map((kind) => <button type="button" key={kind} onClick={() => action(kind, row)}>{kind}</button>)}</div> },
-  ];
+  if (editor) return <Editor initial={editor} records={records} waves={waves} onCancel={() => setEditor(null)} onSave={save} />;
+  if (importing) return <Importer records={records} waves={waves} onCancel={() => setImporting(false)} onImport={(items) => runAction(() => { adapter.importDrafts(items); setImporting(false); })} />;
+  const phaseOne = (item) => item.phase !== 'knockout';
+  const belongsTo = (item, wave) => phaseOne(item) && resolveWave(item, waves).wave?.id === wave?.id;
+  const sections = [...[...waves, null].map((wave) => ({ wave, items: rows.filter((item) => belongsTo(item, wave)), count: records.filter((item) => belongsTo(item, wave)).length })), { wave: null, knockout: true, items: rows.filter((item) => !phaseOne(item)), count: records.filter((item) => !phaseOne(item)).length }];
   return <section className="ch-page">
-    <div className="ch-heading"><div><p>ADMINISTRATION // CONTENT</p><h1>Challenges Management</h1><span>Manage challenge drafts, tests and starter templates. Preview data is simulated.</span></div><div className="ch-inline"><Button onClick={() => setImporting(true)}><Upload size={15} /> Import JSON</Button><Button primary onClick={() => setEditor(emptyChallenge())}><FilePlus2 size={15} /> New challenge</Button></div></div>
-    {notice && <div role="status" className="ch-notice">{notice}<button type="button" onClick={() => setNotice('')}>Dismiss</button></div>}
-    <div className="ch-stats"><StatCard label="TOTAL CHALLENGES" value={records.length} detail="All mock records" icon={BookOpen} /><StatCard label="DRAFTS" value={records.filter((r) => r.status === 'draft').length} detail="Not published" icon={FilePlus2} /><StatCard label="PUBLISHED" value={records.filter((r) => r.status === 'published').length} detail="Preview status only" icon={Layers} /></div>
-    <div className="ch-panel"><div className="ch-filters"><SearchField label="Search challenges" value={query} onChange={(v) => { setQuery(v); setPage(1); }} placeholder="Search ID, title or wave" /><FilterSelect label="Filter status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={[{ value: 'all', label: 'All statuses' }, ...options(['draft', 'published', 'archived'])]} /><FilterSelect label="Filter difficulty" value={difficulty} onChange={(v) => { setDifficulty(v); setPage(1); }} options={[{ value: 'all', label: 'All difficulties' }, ...options([...new Set(records.map((r) => r.difficulty).filter(Boolean))])]} /><FilterSelect label="Filter wave" value={wave} onChange={(v) => { setWave(v); setPage(1); }} options={[{ value: 'all', label: 'All waves' }, ...options([...new Set(records.map((r) => r.wave).filter(Boolean))])]} /><FilterSelect label="Sort challenges" value={sort} onChange={setSort} options={options(['id', 'title', 'difficulty', 'wave', 'initial points', 'public tests', 'hidden tests', 'status'])} /></div>
-      <DataTable columns={columns} rows={rows.slice((current - 1) * 8, current * 8)} emptyMessage="Create a challenge or import a JSON file to begin." /><Pagination page={current} pageCount={pageCount} total={rows.length} from={(current - 1) * 8 + 1} to={Math.min(current * 8, rows.length)} onChange={setPage} />
-    </div>
-    {confirm && <ConfirmDialog title={`${confirm.kind === 'delete' ? 'Delete' : 'Archive'} challenge?`} description={`${confirm.challenge.id} will be ${confirm.kind === 'delete' ? 'removed from this mock session' : 'archived in this mock session'}.`} confirmLabel={confirm.kind === 'delete' ? 'Delete challenge' : 'Archive challenge'} onClose={() => setConfirm(null)} onConfirm={() => { if (confirm.kind === 'delete') adapter.remove(confirm.challenge.id); else adapter.save({ ...confirm.challenge, status: 'archived' }, confirm.challenge.id); refresh(); setConfirm(null); }} />}
+    <div className="ch-heading"><div><p>ADMINISTRATION // CONTENT</p><h1>Challenges Management</h1><span>Challenges, scoring and waves · session-only mock preview</span></div><div className="ch-inline"><Button primary onClick={() => setEditor(emptyChallenge())}><FilePlus2 size={15} /> New challenge</Button><Button onClick={() => setImporting(true)}><Upload size={15} /> Import JSON</Button><Button onClick={() => setWaveInput({ name: '' })}>New Wave</Button></div></div>
+    <Toast message={notice} tone={noticeTone} onDismiss={() => setNotice('')} />
+    <div className="ch-filters"><SearchField label="Search challenges" value={query} onChange={setQuery} placeholder="Search ID, title or wave" /></div>
+    {sections.filter(({ wave, count }) => wave || count).map(({ wave, items, count, knockout }, index) => {
+      const key = wave?.id || (knockout ? 'knockout' : 'unassigned');
+      const expanded = !collapsed[key];
+      return <section className="ch-wave" key={key} aria-label={wave?.name || (knockout ? 'Knockout' : 'Unassigned')}>
+        <div className="ch-wave-header">
+          <button type="button" className="ch-wave-toggle" aria-expanded={expanded} aria-controls={`wave-content-${key}`} onClick={() => setCollapsed((old) => ({ ...old, [key]: !old[key] }))}>
+            <span className="ch-wave-chevron"><ChevronDown size={17} /></span>
+            <span className="ch-wave-heading"><strong>{wave?.name || (knockout ? 'Knockout' : 'Unassigned')}</strong><small>{count} {count === 1 ? 'challenge' : 'challenges'}</small></span>
+          </button>
+          {wave && <><span className={`ch-wave-status ${wave.unlocked ? 'is-unlocked' : 'is-locked'}`}>{wave.unlocked ? <UnlockKeyhole size={13} /> : <LockKeyhole size={13} />}{wave.unlocked ? 'Unlocked' : 'Locked'}</span>
+            <div className="ch-wave-actions"><Button onClick={() => setWaveInput({ id: wave.id, name: wave.name })}>Edit</Button>{!wave.unlocked && <Button onClick={() => setConfirm({ title: 'Unlock wave?', description: 'Unlocking is simulated and does not start point decay. It is available during Phase One.', label: 'Unlock wave', run: () => competitionAdapter.unlockWave(wave.id) })}>Unlock</Button>}
+              <details className="ch-menu ch-wave-menu"><summary aria-label={`More actions for wave ${wave.name}`}><MoreHorizontal size={17} /></summary><div><button type="button" disabled={index === 0} onClick={() => runAction(() => competitionAdapter.moveWave(wave.id, -1))}>Move up</button><button type="button" disabled={index === waves.length - 1} onClick={() => runAction(() => competitionAdapter.moveWave(wave.id, 1))}>Move down</button><button type="button" disabled={count > 0} onClick={() => setConfirm({ title: 'Delete empty wave?', description: 'This removes the empty mock wave.', label: 'Delete wave', run: () => competitionAdapter.removeWave(wave.id, adapter.list()) })}>Delete</button></div></details>
+            </div></>}
+        </div>
+        <div className="ch-table" id={`wave-content-${key}`} hidden={!expanded}><table><thead><tr><th>Identifier</th><th>Title</th><th>Difficulty</th><th>Initial points</th><th>Status</th><th>Actions</th></tr></thead><tbody>{items.map((item) => <tr key={item.id}><td className="ch-case-id">{item.id}</td><td className="ch-case-title">{item.title || 'Untitled'}{knockout && <small> · {TOURNAMENT_STAGES[item.tournamentStage]?.name || 'Unassigned stage'}</small>}{!wave && !knockout && item.wave && <small> · original wave: {item.wave}</small>}</td><td><span className="ch-difficulty" data-difficulty={String(item.difficulty || '').toLowerCase()}>{item.difficulty}</span></td><td className="ch-points">{item.scoring?.initialPoints ?? '—'} <small>PTS</small></td><td><span className="ch-publication" data-status={item.status}>{item.status}</span></td><td><div className="ch-inline"><Button onClick={() => action('edit', item)}>Edit</Button><details className="ch-menu"><summary aria-label={`More actions for ${item.id}`}><MoreHorizontal size={17} /></summary><div>{['duplicate', 'archive', 'delete'].map((kind) => <button type="button" key={kind} onClick={() => action(kind, item)}>{kind}</button>)}</div></details></div></td></tr>)}</tbody></table>{!items.length && <p className="ch-empty">{query ? 'No matching challenges.' : 'No challenges in this group.'}</p>}</div>
+      </section>;
+    })}
+    {waveInput && <WaveEditor wave={waveInput} onClose={closeWaveDialog} onSave={(name) => { if (waveInput.id) competitionAdapter.renameWave(waveInput.id, name, adapter); else competitionAdapter.addWave(name); setWaveInput(null); setNoticeTone('success'); setNotice('Wave saved in this mock session.'); refreshWaves(); }} />}
+    {confirm && <ConfirmDialog title={confirm.title || `${confirm.kind === 'delete' ? 'Delete' : 'Archive'} challenge?`} description={confirm.description || `${confirm.challenge.id} will be ${confirm.kind === 'delete' ? 'removed from this mock session' : 'archived in this mock session'}.`} confirmLabel={confirm.label || (confirm.kind === 'delete' ? 'Delete challenge' : 'Archive challenge')} onClose={() => setConfirm(null)} onConfirm={() => runAction(confirm.run || (() => { if (confirm.kind === 'delete') adapter.remove(confirm.challenge.id); else adapter.save({ ...confirm.challenge, status: 'archived' }, confirm.challenge.id); }))} />}
   </section>;
 }

@@ -30,7 +30,7 @@ function CaseRow({ item }) {
   );
 }
 
-export default function CaseHistory({ cases, progress }) {
+export default function CaseHistory({ cases, progress, sharedMock = false }) {
   const [page, setPage] = useState(0);
   const officialCases = cases.filter((item) => item.mode !== 'practice');
   const pageCount = Math.max(1, Math.ceil(officialCases.length / PAGE_SIZE));
@@ -38,7 +38,7 @@ export default function CaseHistory({ cases, progress }) {
   const shown = officialCases.slice(activePage * PAGE_SIZE, (activePage + 1) * PAGE_SIZE);
 
   return (
-    <DossierPanel icon={FolderLock} kicker="PHASE ONE // OFFICIAL CASEWORK" title="Case history" className="mt-history" aside={<span className="mt-section-tag">{progress.unlocked} UNLOCKED <b>/</b> {progress.locked} LOCKED</span>}>
+    <DossierPanel icon={FolderLock} kicker={sharedMock ? 'PHASE ONE // MOCK CASEWORK' : 'PHASE ONE // OFFICIAL CASEWORK'} title="Case history" className="mt-history" aside={<span className="mt-section-tag">{progress.unlocked} UNLOCKED <b>/</b> {progress.locked} LOCKED</span>}>
       {officialCases.length ? (
         <>
           <div className="mt-case-head" aria-hidden="true"><span>CASE FILE</span><span>STATUS</span><span>POINTS</span><span>ATTEMPTS</span></div>
@@ -55,8 +55,8 @@ export default function CaseHistory({ cases, progress }) {
       ) : (
         <div className="mt-empty">
           <FolderLock size={22} aria-hidden="true" />
-          <strong>Case files remain sealed</strong>
-          <p>Official case history will appear when Phase One begins.</p>
+          <strong>{sharedMock ? 'No published Phase One cases' : 'Case files remain sealed'}</strong>
+          <p>{sharedMock ? 'Case records will appear when challenges are published.' : 'Official case history will appear when Phase One begins.'}</p>
         </div>
       )}
     </DossierPanel>

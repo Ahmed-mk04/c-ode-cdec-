@@ -6,8 +6,8 @@ import { buildDoubleElimination } from "./doubleElimination";
 import { teams, snapshots } from "./previewData";
 import "./BracketPreview.css";
 
-const includesTeam = (match, trace) => trace > 0 &&
-  [match.home, match.away].some(slot => slot.team?.id === trace);
+const includesTeam = (match, trace) => trace != null &&
+  [match.home, match.away].some(slot => slot.team && String(slot.team.id) === String(trace));
 
 function Path({ rounds, lower, trace }) {
   const laneActive = rounds.some(round => round.matches.some(match => includesTeam(match, trace)));
@@ -17,9 +17,9 @@ function Path({ rounds, lower, trace }) {
     </a>
     {rounds.map((round, i) => {
       const transfer = lower && round.matches.some(match => match.away.outcome === "loser");
-      const active = trace > 0 && round.matches.some(match => includesTeam(match, trace));
-      const transferActive = transfer && trace > 0 && round.matches.some(match =>
-        [match.home, match.away].some(slot => slot.team?.id === trace && slot.outcome === "loser"));
+      const active = trace != null && round.matches.some(match => includesTeam(match, trace));
+      const transferActive = transfer && trace != null && round.matches.some(match =>
+        [match.home, match.away].some(slot => slot.team && String(slot.team.id) === String(trace) && slot.outcome === "loser"));
       const last = i === rounds.length - 1;
       return <a key={round.name}
         className={`bp-node${last ? " bp-terminal" : ""}${active ? " bp-node-active" : ""}`}
@@ -50,7 +50,7 @@ function Overview({ draw, trace }) {
   </section>;
 }
 
-function Navigation({ draw, trace, setTrace, navRef }) {
+function Navigation({ draw, trace, setTrace, navRef, roster }) {
   const matches = [...draw.upper, ...draw.lower].flatMap(round =>
     round.matches.filter(match => includesTeam(match, trace))
       .map(match => ({ id: match.id, round: round.name })));
@@ -63,18 +63,18 @@ function Navigation({ draw, trace, setTrace, navRef }) {
     </div>
     <label className="bp-trace">
       <Search size={15} />
-      <select aria-label="Trace a team" value={trace} onChange={e => setTrace(Number(e.target.value))}>
-        <option value={0}>Trace a team</option>
-        {teams.map(team => <option key={team.id} value={team.id}>{team.name}</option>)}
+      <select aria-label="Trace a team" value={trace ?? ""} onChange={e => setTrace(e.target.value || null)}>
+        <option value="">Trace a team</option>
+        {roster.map(team => <option key={team.id} value={team.id}>{team.name}</option>)}
       </select>
     </label>
-    {trace > 0 && <div key={trace} className="bp-itinerary" aria-live="polite">
+    {trace != null && <div key={trace} className="bp-itinerary" aria-live="polite">
       <span className="bp-itinerary-label">Path</span>
       {matches.map((match, i) => <span key={match.id} className="bp-itinerary-step">
         {i > 0 && <ArrowRight size={12} aria-hidden="true" />}
         <a href={`#${match.id}`} title={`${match.round} · ${match.id}`}>{match.id}</a>
       </span>)}
-      <button type="button" onClick={() => setTrace(0)} aria-label="Clear team trace"><X size={16} /></button>
+      <button type="button" onClick={() => setTrace(null)} aria-label="Clear team trace"><X size={16} /></button>
     </div>}
   </nav>;
 }
@@ -98,12 +98,10 @@ function Placements({ draw }) {
   </section>;
 }
 
-export default function BracketPreview() {
-  const [snapshot, setSnapshot] = useState("In progress");
-  const [trace, setTrace] = useState(0);
+export function BracketBoard({ draw, roster, onMatchSelect }) {
+  const [trace, setTrace] = useState(null);
   const [navHeight, setNavHeight] = useState(0);
   const navRef = useRef(null);
-  const draw = useMemo(() => buildDoubleElimination(teams, snapshots[snapshot]), [snapshot]);
 
   useEffect(() => {
     const nav = navRef.current;
@@ -118,7 +116,31 @@ export default function BracketPreview() {
     return () => observer.disconnect();
   }, []);
 
-  return <main className="bracket-preview" style={{ "--bp-nav-h": navHeight > 0 ? `${navHeight}px` : undefined }}>
+  return <div style={{ "--bp-nav-h": navHeight > 0 ? `${navHeight}px` : undefined }}>
+      <Overview draw={draw} trace={trace} />
+      <Navigation draw={draw} trace={trace} setTrace={setTrace} navRef={navRef} roster={roster} />
+      <section className="bp-section" id="winners">
+        <h2><b>W</b> Winners Bracket</h2>
+        <p>Win to advance. A first loss before the final sends a team to the Losers Bracket. The two finalists take first and second.</p>
+        <KnockoutBracket rounds={draw.upper} trace={trace} onMatchSelect={onMatchSelect} />
+      </section>
+      <section className="bp-section" id="losers">
+        <h2><b>L</b> Losers Bracket</h2>
+        <p>Every team here has lost once. <strong>A second loss eliminates the team.</strong> The Losers Final winner takes third.</p>
+        <div className="bp-key">
+          <span><ArrowDownRight size={15} /> From W — entering after a first loss</span>
+          <span>Via L — won the previous Losers match</span>
+        </div>
+        <KnockoutBracket rounds={draw.lower} lower trace={trace} onMatchSelect={onMatchSelect} />
+      </section>
+      <Placements draw={draw} />
+  </div>;
+}
+
+export default function BracketPreview() {
+  const [snapshot, setSnapshot] = useState("In progress");
+  const draw = useMemo(() => buildDoubleElimination(teams, snapshots[snapshot]), [snapshot]);
+  return <main className="bracket-preview">
     <div className="bp-wrap">
       <header className="bp-intro">
         <div className="bp-top">
@@ -132,23 +154,7 @@ export default function BracketPreview() {
         <h1>Tournament <span>bracket</span></h1>
         <p>16 teams <i /> 28 case files <i /> 2 finals</p>
       </header>
-      <Overview draw={draw} trace={trace} />
-      <Navigation draw={draw} trace={trace} setTrace={setTrace} navRef={navRef} />
-      <section className="bp-section" id="winners">
-        <h2><b>W</b> Winners Bracket</h2>
-        <p>Win to advance. A first loss before the final sends a team to the Losers Bracket. The two finalists take first and second.</p>
-        <KnockoutBracket rounds={draw.upper} trace={trace} />
-      </section>
-      <section className="bp-section" id="losers">
-        <h2><b>L</b> Losers Bracket</h2>
-        <p>Every team here has lost once. <strong>A second loss eliminates the team.</strong> The Losers Final winner takes third.</p>
-        <div className="bp-key">
-          <span><ArrowDownRight size={15} /> From W — entering after a first loss</span>
-          <span>Via L — won the previous Losers match</span>
-        </div>
-        <KnockoutBracket rounds={draw.lower} lower trace={trace} />
-      </section>
-      <Placements draw={draw} />
+      <BracketBoard draw={draw} roster={teams} />
     </div>
   </main>;
 }

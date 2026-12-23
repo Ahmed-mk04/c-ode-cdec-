@@ -34,7 +34,7 @@ export default function TournamentRecord({ tournament }) {
               <div className="mt-fixture__top"><span>CURRENT ROUND // {tournament.currentRound}</span><StatusPill tone={tournament.matchTone}>{tournament.matchStatusLabel}</StatusPill></div>
               <div className="mt-fixture__opponent">
                 {tournament.opponent ? <TeamEmblem team={tournament.opponent} decorative size={44} className="mt-fixture__emblem" /> : <span className="mt-fixture__placeholder"><Clock3 size={20} /></span>}
-                <div><small>OPPONENT</small><strong>{tournament.opponent?.name || 'Awaiting opponent'}</strong><span>{tournament.scheduleLabel}</span></div>
+                <div><small>OPPONENT</small><strong>{tournament.opponent?.name || tournament.opponentFallback || 'Awaiting opponent'}</strong><span>{tournament.scheduleLabel}</span></div>
               </div>
               <p>{tournament.matchNote}</p>
               {tournament.nextLabel && <span className="mt-fixture__next"><ArrowRight size={13} aria-hidden="true" />{tournament.nextLabel}</span>}

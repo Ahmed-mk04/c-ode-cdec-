@@ -1,9 +1,11 @@
 import { generateStarter, LANGUAGES, TYPES, validIdentifier } from './languages.js';
+import { TOURNAMENT_STAGES } from '../tournament/tournamentSchedule.js';
+import { resolveWave } from './waveAssignment.js';
 
 const clone = (value) => structuredClone(value);
 const text = (value) => typeof value === 'string' && value.trim().length > 0;
 export const emptyChallenge = () => ({
-  id: '', title: '', difficulty: 'Medium', wave: '', statement: '', constraints: '',
+  id: '', title: '', difficulty: 'Medium', phase: 'phase-one', waveId: null, wave: '', tournamentStage: null, statement: '', constraints: '',
   examples: [{ input: '', output: '', explanation: '' }],
   function: { name: '', parameters: [{ name: '', type: 'integer' }], returnType: 'integer' },
   reference: { language: 'python', solution: '' }, templates: {},
@@ -16,7 +18,22 @@ const checkValue = (value, type) => type === 'integer' ? Number.isSafeInteger(va
   : type === 'string' ? typeof value === 'string'
     : type === 'boolean' ? typeof value === 'boolean' : false;
 
-export function validateChallenge(c, existing = [], excludeId = '') {
+export function normalizeChallengeAssignment(challenge, waves, { allowUnassigned = false } = {}) {
+  if (challenge.phase === 'knockout') {
+    const stage = challenge.tournamentStage;
+    if (stage == null ? !allowUnassigned : !Number.isInteger(stage) || !TOURNAMENT_STAGES[stage]) {
+      throw new Error(stage == null ? 'Tournament stage is required before publication.' : 'Tournament stage is invalid. Select an existing Tournament Stage.');
+    }
+    return { ...challenge, tournamentStage: stage ?? null, waveId: null, wave: '' };
+  }
+  if (!waves) return challenge;
+  const { wave, error } = resolveWave(challenge, waves);
+  if (error) throw new Error(error);
+  if (!wave && !allowUnassigned) throw new Error('Wave is required before publication.');
+  return { ...challenge, waveId: wave?.id ?? null, wave: wave?.name ?? '', tournamentStage: null };
+}
+
+export function validateChallenge(c, existing = [], excludeId = '', { allowUnassigned = false, waves } = {}) {
   const errors = [];
   if (!c || typeof c !== 'object' || Array.isArray(c)) return ['Challenge must be an object.'];
   if (!text(c.id) || !/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(c.id)) errors.push('Case identifier must contain letters, numbers, hyphens or underscores.');
@@ -24,7 +41,9 @@ export function validateChallenge(c, existing = [], excludeId = '') {
   if (!text(c.title)) errors.push('Title is required.');
   if (!text(c.statement)) errors.push('Problem statement is required.');
   if (!text(c.difficulty)) errors.push('Difficulty is required.');
-  if (!text(c.wave)) errors.push('Wave is required.');
+  if (c.phase != null && !['phase-one', 'knockout'].includes(c.phase)) errors.push('Select a valid competition phase.');
+  try { normalizeChallengeAssignment(c, waves, { allowUnassigned }); } catch (error) { errors.push(error.message); }
+  if (!waves && !allowUnassigned && c.phase !== 'knockout' && !text(c.wave) && !text(c.waveId)) errors.push('Wave is required before publication.');
   if (!text(c.constraints)) errors.push('Constraints are required.');
   if (!Array.isArray(c.examples) || !c.examples.length || c.examples.some((e) => !e || !text(e.input) || !text(e.output) || !text(e.explanation))) errors.push('Provide at least one complete example (input, output and explanation).');
   const fn = c.function;
@@ -61,16 +80,91 @@ export function contestantProjection(c, language = 'python') {
   };
 }
 
-export function createChallengeAdapter() {
-  let records = [];
-  const find = (id) => records.find((item) => item.id.toLowerCase() === String(id).toLowerCase());
+// Explicit allowlist: this projection never contains hidden tests or solutions.
+export function publishedChallengeProjection(c) {
   return {
-    list: () => clone(records),
+    id: c.id, title: c.title, difficulty: c.difficulty, status: 'published',
+    phase: c.phase ?? null, waveId: c.waveId ?? null, wave: c.wave ?? '', tournamentStage: c.tournamentStage ?? null,
+    statement: c.statement, constraints: c.constraints,
+    examples: (c.examples || []).map(({ input, output, explanation }) => ({ input, output, explanation })),
+    publicTests: (c.publicTests || []).map(({ args, expected }) => ({ args: clone(args), expected })),
+    function: { name: c.function.name, parameters: c.function.parameters.map(({ name, type }) => ({ name, type })), returnType: c.function.returnType },
+    templates: Object.fromEntries(['python', 'c', 'cpp'].filter((key) => typeof c.templates?.[key] === 'string').map((key) => [key, c.templates[key]])),
+    scoring: {
+      ...Object.fromEntries(['initialPoints', 'decayInterval', 'decayAmount', 'minimumPoints'].map((key) => [key, c.scoring[key]])),
+      // The published penalty is a mock scoring rule, rather than judge data.
+      wrongPenalty: c.scoring.wrongPenalty ?? 0,
+    },
+  };
+}
+
+export function createChallengeAdapter({ publicStorage = null, privateStorage = null, getWaves } = {}) {
+  let records = [];
+  let published = [];
+  const publicKey = 'code-challenge-public-preview-v1';
+  const privateKey = 'code-challenge-admin-session-v1';
+  let stored = null;
+  const listeners = new Set();
+  const readPublic = () => {
+    if (!publicStorage) return;
+    const raw = publicStorage.getItem(publicKey);
+    if (raw === stored) return;
+    const data = raw === null ? [] : JSON.parse(raw);
+    if (!Array.isArray(data)) throw new Error('Invalid published challenge preview.');
+    published = data.filter((item) => item.status === 'published').map(publishedChallengeProjection);
+    stored = raw;
+  };
+  if (privateStorage) {
+    const raw = privateStorage.getItem(privateKey);
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (!Array.isArray(data)) throw new Error('Invalid administrator challenge session.');
+      records = data;
+    }
+  }
+  readPublic();
+  const find = (id) => records.find((item) => item.id.toLowerCase() === String(id).toLowerCase());
+  const adapter = {
+    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+    refresh() { readPublic(); listeners.forEach((listener) => listener()); },
+    publicList: () => clone(published),
+    list: () => clone([...records, ...published.filter((item) => !find(item.id)).map((item) => ({ ...item, _publicOnly: true }))]),
+    renameWave(previous, next, waveId, waves) {
+      const legacyMatch = (item) => item.phase !== 'knockout' && !item.waveId &&
+        (waves ? resolveWave(item, waves).wave?.id === waveId : item.wave === previous);
+      if (published.some((item) => legacyMatch(item) && !find(item.id))) throw new Error('Rename this wave from the administrator tab that owns its legacy challenges.');
+      records = records.map((item) => legacyMatch(item) ? { ...item, waveId, wave: next } : item);
+    },
+    updateScoringBatch(changes) {
+      if (!Array.isArray(changes) || !changes.length) throw new Error('Select at least one challenge.');
+      const ids = new Set();
+      const updated = changes.map(({ id, scoring, scoringMode, scoringProfileId }) => {
+        if (ids.has(id)) throw new Error('Duplicate challenge in update.');
+        ids.add(id);
+        const current = records.find((item) => item.id === id);
+        if (!current) throw new Error(`Challenge not found: ${id}`);
+        const s = scoring;
+        if (!s || !['initialPoints', 'decayInterval', 'decayAmount', 'minimumPoints', 'wrongPenalty'].every((key) => Number.isSafeInteger(s[key]) && s[key] >= 0) || s.decayInterval === 0 || s.minimumPoints > s.initialPoints) throw new Error(`Invalid scoring for ${id}.`);
+        if (!['override', 'profile', 'global'].includes(scoringMode)) throw new Error('Invalid scoring source.');
+        const next = { ...current, scoring: clone(s), scoringMode, scoringProfileId: scoringMode === 'profile' ? scoringProfileId : null };
+        if (next.status === 'published') {
+          const errors = validateChallenge(next, records, id);
+          if (errors.length) throw new Error(errors.join(' '));
+        }
+        return next;
+      });
+      records = records.map((record) => updated.find((item) => item.id === record.id) || record);
+      return clone(updated);
+    },
     save(challenge, originalId = '') {
       if (!challenge || !text(challenge.id)) throw new Error('Case identifier is required to save a draft.');
       if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(challenge.id)) throw new Error('Invalid case identifier.');
+      if (originalId && !find(originalId) && published.some((item) => item.id === originalId)) throw new Error('This mock challenge can only be edited in the administrator tab that created it.');
       if (records.some((item) => item.id.toLowerCase() === challenge.id.toLowerCase() && item.id !== originalId)) throw new Error('Case identifier already exists.');
-      const next = clone(challenge);
+      if (published.some((item) => item.id.toLowerCase() === challenge.id.toLowerCase() && item.id !== originalId && !find(item.id))) throw new Error('Case identifier already exists.');
+      const next = clone(getWaves && challenge.status !== 'archived'
+        ? normalizeChallengeAssignment(challenge, getWaves(), { allowUnassigned: challenge.status !== 'published' })
+        : challenge);
       if (next.status === 'published') {
         const errors = validateChallenge(next, records, originalId);
         if (errors.length) throw new Error(errors.join(' '));
@@ -78,12 +172,45 @@ export function createChallengeAdapter() {
       records = [...records.filter((item) => item.id !== originalId), next];
       return clone(next);
     },
-    remove(id) { records = records.filter((item) => item.id !== id); },
+    importDrafts(challenges) {
+      return challenges.map((challenge) => saveRecord({ ...challenge, status: 'draft' }));
+    },
+    remove(id) { if (!find(id) && published.some((item) => item.id === id)) throw new Error('This mock challenge can only be removed in the administrator tab that created it.'); records = records.filter((item) => item.id !== id); },
     get: (id) => find(id) ? clone(find(id)) : null,
   };
+  const saveRecord = adapter.save;
+  for (const [name, method] of Object.entries(adapter)) {
+    if (['subscribe', 'refresh', 'list', 'publicList', 'get'].includes(name)) continue;
+    adapter[name] = (...args) => {
+      if (publicStorage && publicStorage.getItem(publicKey) !== stored) throw new Error('Challenges changed in another tab. Refresh and try again.');
+      const before = clone(records);
+      const oldPublished = published;
+      let result;
+      try {
+        result = method(...args);
+        const previous = new Map(before.map((item) => [item.id, JSON.stringify(item)]));
+        const changed = records.filter((item) => previous.get(item.id) !== JSON.stringify(item) ||
+          (name === 'save' && item.id === result?.id && item.status === 'published' &&
+            published.find((entry) => entry.id === item.id)?.scoring.wrongPenalty !== item.scoring.wrongPenalty));
+        const currentIds = new Set(records.map((item) => item.id));
+        const affected = new Set([...before.filter((item) => !currentIds.has(item.id)), ...changed].map((item) => item.id));
+        const next = [...published.filter((item) => !affected.has(item.id)), ...changed.filter((item) => item.status === 'published').map(publishedChallengeProjection)];
+        if (privateStorage) privateStorage.setItem(privateKey, JSON.stringify(records));
+        if (publicStorage) { const raw = JSON.stringify(next); publicStorage.setItem(publicKey, raw); stored = raw; }
+        published = next;
+      } catch (error) {
+        records = before; published = oldPublished;
+        if (privateStorage) { try { privateStorage.setItem(privateKey, JSON.stringify(before)); } catch { /* Report original failure. */ } }
+        throw error;
+      }
+      listeners.forEach((listener) => listener());
+      return result;
+    };
+  }
+  return adapter;
 }
 
-export function parseImport(raw, existing = []) {
+export function parseImport(raw, existing = [], waves = []) {
   let data;
   try { data = JSON.parse(raw); } catch { throw new Error('Invalid JSON file.'); }
   if (!data || data.version !== 1) throw new Error('Expected version 1 import schema.');
@@ -91,10 +218,16 @@ export function parseImport(raw, existing = []) {
   if (!Array.isArray(challenges) || !challenges.length) throw new Error('Expected a challenge or non-empty challenges array.');
   const ids = challenges.map((c) => typeof c?.id === 'string' ? c.id.toLowerCase() : '');
   return challenges.map((challenge, index) => {
-    const errors = validateChallenge(challenge, existing);
+    const errors = validateChallenge(challenge, existing, '', { allowUnassigned: true, waves });
+    if (challenge?.phase === 'knockout' && (challenge.waveId || String(challenge.wave ?? '').trim())) {
+      errors.push('Knockout challenges accept a Tournament Stage, not a Wave assignment.');
+    }
+    if (challenge?.phase !== 'knockout' && challenge?.tournamentStage != null) {
+      errors.push('Phase One challenges accept a Wave assignment, not a Tournament Stage.');
+    }
     const conflict = !!ids[index] && (ids.filter((id) => id === ids[index]).length > 1 || existing.some((c) => c.id.toLowerCase() === ids[index]));
     if (ids[index] && ids.filter((id) => id === ids[index]).length > 1) errors.push('Duplicate identifier in import.');
-    return { challenge, errors, conflict };
+    return { challenge: errors.length ? challenge : normalizeChallengeAssignment(challenge, waves, { allowUnassigned: true }), errors, conflict };
   });
 }
 

@@ -23,6 +23,31 @@ describe('Challenge management mock model', () => {
     const adapter = createChallengeAdapter(); adapter.save(sample());
     assert.throws(() => adapter.save({ ...sample(), id: 'case-001' }), /already exists/);
   });
+  it('validates phase-specific assignments and preserves scoring when reassigned', () => {
+    const adapter = createChallengeAdapter();
+    const challenge = { ...sample(), status: 'published', phase: 'knockout', tournamentStage: 2 };
+    assert.deepEqual(validateChallenge(challenge), []);
+    assert.match(validateChallenge({ ...challenge, tournamentStage: null }).join(' '), /Tournament stage/);
+    assert.match(validateChallenge({ ...challenge, phase: 'phase-one', wave: '' }).join(' '), /Wave/);
+    let notifications = 0;
+    adapter.subscribe(() => { notifications++; });
+    adapter.save(challenge);
+    adapter.save({ ...adapter.get(challenge.id), tournamentStage: 3 }, challenge.id);
+    assert.equal(adapter.get(challenge.id).tournamentStage, 3);
+    assert.deepEqual(adapter.get(challenge.id).scoring, challenge.scoring);
+    assert.equal(notifications, 2);
+  });
+  it('updates scoring on shared challenge records atomically', () => {
+    const adapter = createChallengeAdapter();
+    adapter.save(sample());
+    adapter.save({ ...sample(), id: 'CASE-002' });
+    const scoring = { initialPoints: 240, decayInterval: 60, decayAmount: 10, minimumPoints: 20, wrongPenalty: 5 };
+    adapter.updateScoringBatch([{ id: 'CASE-001', scoring, scoringMode: 'profile', scoringProfileId: 'P1' }]);
+    assert.equal(adapter.get('CASE-001').scoring.initialPoints, 240);
+    assert.equal(adapter.get('CASE-001').scoringProfileId, 'P1');
+    assert.throws(() => adapter.updateScoringBatch([{ id: 'CASE-001', scoring: { ...scoring, initialPoints: 300 }, scoringMode: 'override' }, { id: 'missing', scoring, scoringMode: 'override' }]), /not found/);
+    assert.equal(adapter.get('CASE-001').scoring.initialPoints, 240);
+  });
   it('validates both test groups, types, comparison and scoring', () => {
     const challenge = sample();
     challenge.publicTests[0].args = ['wrong'];
@@ -51,21 +76,41 @@ describe('Challenge management mock model', () => {
 
 describe('JSON import', () => {
   it('accepts versioned single and multi-challenge input', () => {
-    assert.equal(parseImport(JSON.stringify(importTemplate))[0].errors.length, 0);
-    assert.equal(parseImport(JSON.stringify({ version: 1, challenge: sample() }))[0].errors.length, 0);
+    const waves = [{ id: 'WAVE-1', name: 'Wave 1' }];
+    assert.equal(parseImport(JSON.stringify(importTemplate), [], waves)[0].errors.length, 0);
+    assert.equal(parseImport(JSON.stringify({ version: 1, challenge: sample() }), [], waves)[0].errors.length, 0);
     const second = { ...sample(), id: 'CASE-002' };
-    assert.ok(parseImport(JSON.stringify({ version: 1, challenges: [sample(), second] })).every((entry) => !entry.conflict && !entry.errors.length));
+    assert.ok(parseImport(JSON.stringify({ version: 1, challenges: [sample(), second] }), [], waves).every((entry) => !entry.conflict && !entry.errors.length));
+    const unassigned = { ...sample(), wave: '' };
+    assert.equal(parseImport(JSON.stringify({ version: 1, challenge: unassigned }))[0].errors.length, 0);
+    assert.match(validateChallenge(unassigned).join(' '), /Wave is required/);
   });
   it('rejects malformed JSON, invalid schema and invalid tests', () => {
     assert.throws(() => parseImport('{'), /Invalid JSON/);
     assert.throws(() => parseImport('{"version":2}'), /version 1/);
     const challenge = sample(); challenge.hiddenTests = [{ args: [], expected: 'wrong' }];
-    assert.ok(parseImport(JSON.stringify({ version: 1, challenge }))[0].errors.length);
+    assert.match(parseImport(JSON.stringify({ version: 1, challenge }))[0].errors.join(' '), /hiddenTests/);
   });
   it('marks all duplicate and existing identifiers as conflicts', () => {
     const a = sample(); const b = { ...sample(), id: a.id.toLowerCase() };
     assert.ok(parseImport(JSON.stringify({ version: 1, challenges: [a, b] })).every((item) => item.conflict));
     assert.equal(parseImport(JSON.stringify(importTemplate), [a])[0].conflict, true);
+  });
+  it('resolves legacy numeric assignments by unique name and explicit IDs independently of labels', () => {
+    const waves = [{ id: 'WAVE-9', name: 'Wave 2' }, { id: 'WAVE-5', name: 'Wave 1' }];
+    const parse = (assignment, available = waves) => parseImport(JSON.stringify({
+      version: 1, challenge: { ...sample(), ...assignment },
+    }), [], available)[0];
+    for (const wave of ['1', 1, ' wave 01 ', 'Wave 1']) {
+      assert.equal(parse({ wave }).challenge.waveId, 'WAVE-5');
+    }
+    assert.match(parse({ wave: '9' }).errors.join(' '), /does not match/);
+    assert.match(parse({ wave: '1' }, [...waves, { id: 'WAVE-8', name: '1' }]).errors.join(' '), /multiple Waves/);
+    assert.equal(parse({ wave: 'Wave 1' }, [...waves, { id: 'WAVE-8', name: '1' }]).challenge.waveId, 'WAVE-5');
+    assert.match(parse({ wave: 'Wave 1', waveId: 'missing' }).errors.join(' '), /unknown Wave ID/);
+    assert.equal(parse({ wave: 'Old label', waveId: 'WAVE-5' }).challenge.wave, 'Wave 1');
+    assert.match(parse({ phase: 'knockout', wave: '', tournamentStage: '0' }).errors.join(' '), /Tournament stage is invalid/);
+    assert.equal(parse({ phase: 'knockout', wave: '', tournamentStage: 0 }).challenge.tournamentStage, 0);
   });
 });
 

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, LoaderCircle, Search, X } from 'lucide-react';
 
 export function StatusBadge({ children, tone = 'neutral' }) {
@@ -27,8 +28,8 @@ export function FilterSelect({ label, value, onChange, options }) {
   return <label className="adm-filter"><span className="adm-sr">{label}</span><select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>{options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>;
 }
 
-export function DataTable({ columns, rows, rowKey = 'id', emptyMessage = 'No records found.' }) {
-  return rows.length ? <div className="adm-table-wrap"><table className="adm-table"><thead><tr>{columns.map((column) => <th scope="col" key={column.key} aria-sort={column.sortDirection}>{column.label}</th>)}</tr></thead><tbody>{rows.map((row) => <tr key={row[rowKey]}>{columns.map((column) => <td key={column.key}>{column.render ? column.render(row) : row[column.key]}</td>)}</tr>)}</tbody></table></div> : <EmptyState title="No matching records" description={emptyMessage} />;
+export function DataTable({ columns, rows, rowKey = 'id', emptyTitle = 'No matching records', emptyMessage = 'No records found.' }) {
+  return rows.length ? <div className="adm-table-wrap"><table className="adm-table"><thead><tr>{columns.map((column) => <th scope="col" key={column.key} aria-sort={column.sortDirection}>{column.label}</th>)}</tr></thead><tbody>{rows.map((row) => <tr key={row[rowKey]}>{columns.map((column) => <td key={column.key}>{column.render ? column.render(row) : row[column.key]}</td>)}</tr>)}</tbody></table></div> : <EmptyState title={emptyTitle} description={emptyMessage} />;
 }
 
 export function Pagination({ page, pageCount, onChange, from, to, total }) {
@@ -67,14 +68,15 @@ export function Modal({ title, children, onClose, variant = 'modal' }) {
     document.addEventListener('keydown', onKeyDown);
     return () => { document.removeEventListener('keydown', onKeyDown); previous?.focus?.(); };
   }, [onClose]);
-  return <div className={`adm-modal-backdrop${variant === 'drawer' ? ' adm-modal-backdrop--drawer' : ''}`} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}><section className={`adm-modal${variant === 'drawer' ? ' adm-modal--drawer' : ''}`} ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId}><header><h2 id={titleId}>{title}</h2><button type="button" aria-label="Close dialog" onClick={onClose}><X size={18} /></button></header>{children}</section></div>;
+  // Portal outside fixed Admin containers so backdrop and panel stack above the bottom navbar.
+  return createPortal(<div className={`adm-modal-backdrop${variant === 'drawer' ? ' adm-modal-backdrop--drawer' : ''}`} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}><section className={`adm-modal${variant === 'drawer' ? ' adm-modal--drawer' : ''}`} ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId}><header><h2 id={titleId}>{title}</h2><button type="button" aria-label="Close dialog" onClick={onClose}><X size={18} /></button></header>{children}</section></div>, document.body);
 }
 
-export function ConfirmDialog({ title, description, confirmLabel, onClose, onConfirm }) {
-  return <Modal title={title} onClose={onClose}><div className="adm-modal__body"><span className="adm-modal__warning"><AlertCircle size={19} /> MOCK ACTION // NO LIVE EFFECT</span><p>{description}</p><p className="adm-modal__note">This preview does not send commands or change competition state.</p></div><footer><button className="adm-button" type="button" onClick={onClose}>Cancel</button><button className="adm-button adm-button--primary" type="button" onClick={onConfirm}>{confirmLabel}</button></footer></Modal>;
+export function ConfirmDialog({ title, description, confirmLabel, onClose, onConfirm, note = 'This preview does not send commands or change competition state.' }) {
+  return <Modal title={title} onClose={onClose}><div className="adm-modal__body"><span className="adm-modal__warning"><AlertCircle size={19} /> MOCK ACTION // NO LIVE EFFECT</span><p>{description}</p><p className="adm-modal__note">{note}</p></div><footer><button className="adm-button" type="button" onClick={onClose}>Cancel</button><button className="adm-button adm-button--primary" type="button" onClick={onConfirm}>{confirmLabel}</button></footer></Modal>;
 }
 
 export function Toast({ message, onDismiss, tone = 'success' }) {
   const Icon = tone === 'error' ? AlertCircle : CheckCircle2;
-  return message ? <div className={`adm-toast${tone === 'error' ? ' adm-toast--error' : ''}`} role={tone === 'error' ? 'alert' : 'status'}><Icon size={17} /><span>{message}</span><button type="button" aria-label="Dismiss notification" onClick={onDismiss}><X size={15} /></button></div> : null;
+  return message ? createPortal(<div className={`adm-toast${tone === 'error' ? ' adm-toast--error' : ''}`} role={tone === 'error' ? 'alert' : 'status'}><Icon size={17} /><span>{message}</span><button type="button" aria-label="Dismiss notification" onClick={onDismiss}><X size={15} /></button></div>, document.body) : null;
 }

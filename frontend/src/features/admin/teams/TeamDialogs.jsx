@@ -18,19 +18,19 @@ function PasswordField({ value, onChange, error, id = 'tr-password' }) {
   return <div className="tr-field"><label htmlFor={id}>DEDICATED PASSWORD <b>*</b></label><div className="tr-password"><input id={id} type={visible ? 'text' : 'password'} autoComplete="new-password" value={value} onChange={(event) => onChange(event.target.value)} required aria-invalid={!!error || undefined} aria-describedby={error ? `${id}-error` : undefined} /><button type="button" aria-label={visible ? 'Hide password' : 'Show password'} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={16} /> : <Eye size={16} />}</button></div>{error && <small id={`${id}-error`} role="alert">{error}</small>}{generationError && <small role="alert">{generationError}</small>}<button type="button" className="tr-link-button" onClick={() => { try { onChange(generateMockPassword()); setGenerationError(''); } catch (err) { setGenerationError(err.message); } }}><RefreshCw size={14} /> Generate fictional password</button></div>;
 }
 
-export function TeamForm({ team, nextId, teams, onClose, onSave }) {
+export function TeamForm({ team, nextId, teams, onClose, onSave, onAction }) {
   const editing = Boolean(team);
-  const [fields, setFields] = useState(() => ({ name: team?.name || '', members: team ? [...team.members] : ['', ''], workstation: team?.workstation || '', emblem: team?.emblem || '', account: team?.account || 'Enabled', password: '' }));
+  const [fields, setFields] = useState(() => ({ name: team?.name || '', members: team ? [...team.members] : ['', ''], workstation: team?.workstation || '', emblem: team?.emblem || '', account: team?.account || 'Enabled', musicMuted: Boolean(team?.musicMuted), password: '' }));
   const [errors, setErrors] = useState({});
   const [fileError, setFileError] = useState('');
   const set = (field, value) => setFields((current) => ({ ...current, [field]: value }));
   const setMember = (index, value) => setFields((current) => ({ ...current, members: current.members.map((item, i) => i === index ? value : item) }));
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     const nextErrors = validateTeam(fields, teams, team?.id, { passwordRequired: !editing });
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
-    try { onSave(fields); } catch (error) { setErrors(error.fields || { form: error.message }); }
+    try { await onSave(fields); } catch (error) { setErrors(error.fields || { form: error.message }); }
   };
   const upload = (event) => {
     const file = event.target.files?.[0];
@@ -52,12 +52,12 @@ export function TeamForm({ team, nextId, teams, onClose, onSave }) {
           <TextField id="tr-name" label="TEAM NAME" value={fields.name} onChange={(value) => set('name', value)} error={errors.name} placeholder="Enter team name" />
           <TextField id="tr-member-1" label="OPERATIVE 01 · FULL NAME" value={fields.members[0]} onChange={(value) => setMember(0, value)} error={errors.member1} placeholder="First member" />
           <TextField id="tr-member-2" label="OPERATIVE 02 · FULL NAME" value={fields.members[1]} onChange={(value) => setMember(1, value)} error={errors.member2} placeholder="Second member" />
-          <TextField id="tr-workstation" label="ASSIGNED WORKSTATION" value={fields.workstation} onChange={(value) => set('workstation', value)} error={errors.workstation} placeholder="e.g. PC-08" readOnly={editing} />
+          <TextField id="tr-workstation" label="ASSIGNED COMPUTER" value={fields.workstation} onChange={(value) => set('workstation', value)} error={errors.workstation} placeholder="e.g. PC-08" />
           {editing ? <div className="tr-field"><span>ACCOUNT STATUS</span><div className="tr-readonly">{fields.account} · manage via actions</div></div> : <label className="tr-field" htmlFor="tr-account"><span>ACCOUNT STATUS</span><select id="tr-account" value={fields.account} onChange={(event) => set('account', event.target.value)}><option>Enabled</option><option>Disabled</option></select></label>}
         </div>
         {errors.members && <p className="tr-error" role="alert">{errors.members}</p>}
         {errors.account && <p className="tr-error" role="alert">{errors.account}</p>}
-        {editing ? <p className="tr-form-note">Use the actions menu to reassign the workstation or change account status. Official statistics are read-only.</p> : <><PasswordField value={fields.password} onChange={(value) => set('password', value)} error={errors.password} /><p className="tr-form-note">Fictional credential only. The password is shown once after issuance and is not stored by this preview.</p></>}
+        {editing ? <><div className="tr-session-controls"><strong>Session &amp; audio · simulated</strong><p>One active session per team is required; enforcement needs a backend. Music control is a mock setting and does not affect devices.</p><label><input type="checkbox" checked={fields.musicMuted} onChange={(event) => set('musicMuted', event.target.checked)} /> Mute team music (mock)</label><div><button type="button" className="adm-button" onClick={() => onAction('reset', team)}>Reset password</button><button type="button" className="adm-button" onClick={() => onAction('terminate', team)}>Disconnect session</button></div><small>Reset or disconnect opens a separate confirmation. Unsaved form edits will not be applied.</small></div></> : <><PasswordField value={fields.password} onChange={(value) => set('password', value)} error={errors.password} /><p className="tr-form-note">Fictional credential only. The password is shown once after issuance and is not stored by this preview.</p></>}
         {errors.form && <p className="tr-error" role="alert">{errors.form}</p>}
       </div>
       <footer><button className="adm-button" type="button" onClick={onClose}>Cancel</button><button className="adm-button adm-button--primary" type="submit">{editing ? 'Save changes' : 'Create team'}</button></footer>
@@ -82,21 +82,15 @@ export function ActionsDialog({ team, onClose, onAction }) {
   const actions = [
     ['details', 'View team details'], ['edit', 'Edit team information'], ['reset', 'Reset team password'],
     [team.account === 'Enabled' ? 'disable' : 'enable', team.account === 'Enabled' ? 'Disable account' : 'Enable account'],
-    ['reassign', 'Reassign workstation'], ['terminate', 'Terminate active session'], ['distribution', 'Credential distribution'], ['delete', 'Delete team'],
+    ['terminate', 'Disconnect simulated session'], ['distribution', 'Credential distribution'], ['delete', 'Delete team'],
   ];
-  return <Modal title={`Manage ${team.name}`} onClose={onClose}><div className="adm-modal__body"><p className="tr-form-note">Select an action. Changes affect this in-memory preview only.</p><div className="tr-action-list">{actions.map(([action, label]) => <button type="button" key={action} onClick={() => onAction(action, team)}>{label}<span>›</span></button>)}</div></div><footer><button className="adm-button" type="button" onClick={onClose}>Close</button></footer></Modal>;
+  return <Modal title={`Manage ${team.name}`} onClose={onClose}><div className="adm-modal__body"><p className="tr-form-note">Select an action. Changes affect the browser-local mock registry only; workstation assignment stays in Edit team information.</p><div className="tr-action-list">{actions.map(([action, label]) => <button type="button" key={action} onClick={() => onAction(action, team)}>{label}<span>›</span></button>)}</div></div><footer><button className="adm-button" type="button" onClick={onClose}>Close</button></footer></Modal>;
 }
 
 export function ResetForm({ team, onClose, onNext }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   return <Modal title="Reset team password" onClose={onClose}><form onSubmit={(event) => { event.preventDefault(); if (!password.trim()) { setError('Enter or generate a password.'); return; } onNext(password); }} noValidate><div className="adm-modal__body tr-form"><p className="tr-form-note">Issue a new fictional credential for <strong>{team.name}</strong>. Existing passwords cannot be retrieved.</p><PasswordField id="tr-reset-password" value={password} onChange={setPassword} error={error} /></div><footer><button className="adm-button" type="button" onClick={onClose}>Cancel</button><button className="adm-button adm-button--primary" type="submit">Review reset</button></footer></form></Modal>;
-}
-
-export function ReassignForm({ team, teams, onClose, onNext }) {
-  const [value, setValue] = useState(team.workstation);
-  const [errors, setErrors] = useState({});
-  return <Modal title="Reassign workstation" onClose={onClose}><form onSubmit={(event) => { event.preventDefault(); const next = validateTeam({ ...team, workstation: value }, teams, team.id); setErrors(next); if (!Object.keys(next).length) onNext(value.trim()); }} noValidate><div className="adm-modal__body tr-form"><p className="tr-form-note">Current assignment: <strong>{team.workstation}</strong>. Session enforcement requires a backend.</p><TextField id="tr-reassign" label="NEW WORKSTATION" value={value} onChange={setValue} error={errors.workstation} /></div><footer><button className="adm-button" type="button" onClick={onClose}>Cancel</button><button className="adm-button adm-button--primary" type="submit">Review reassignment</button></footer></form></Modal>;
 }
 
 export function CredentialDialog({ team, password, onClose, onDistributed, notify }) {

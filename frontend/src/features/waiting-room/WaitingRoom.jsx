@@ -69,10 +69,10 @@ export default function WaitingRoom({ data, actions = {} }) {
   const footerNote = completed ? 'COMPETITION RECORD // READ ONLY' : state === 'COMPETITION_PAUSED' ? 'RESUMPTION // AWAITING COMMAND' : `${timeLabel} // ${startTime || 'NOT ANNOUNCED'}`;
   const connectionLabel = connected ? 'SECURE CHANNEL // ACTIVE DISPLAY' : connection === 'connecting' ? 'DISPLAY // CONNECTING TO CONTROL' : connection === 'reconnecting' ? 'DISPLAY // RECONNECTING TO CONTROL' : 'DISPLAY // CONNECTION INTERRUPTED';
 
-  return <main className={`wr ${state === 'ELIMINATED' ? 'wr--terminated' : ''}`} data-state={state}>
+  return <main className={`wr${state === 'ELIMINATED' ? ' wr--terminated' : ''}${data.mock ? ' wr--shared' : ''}`} data-state={state}>
     <div className="wr__wrap">
       <header className="wr-header">
-        <div className="wr-header__brand"><img src={logo} alt="C-ODE" /><span className="wr-header__divider" /><div><strong>OPERATION CONTROL</strong><small>CLASSIFIED // TEAM TERMINAL</small></div></div>
+        <div className="wr-header__brand"><img src={logo} alt="C-ODE" /><span className="wr-header__divider" /><div><strong>OPERATION CONTROL</strong><small>{data.mock ? 'DEVELOPMENT MOCK // TEAM TERMINAL' : 'CLASSIFIED // TEAM TERMINAL'}</small></div></div>
         <div className={`wr-connection wr-connection--${connection}`} role="status">
           {connection === 'disconnected' ? <WifiOff size={14} /> : <span className="wr-connection__dot" />}
           <span>{CONNECTION_STATES[connection]}</span>
@@ -86,9 +86,9 @@ export default function WaitingRoom({ data, actions = {} }) {
             <div className="wr-visual"><span className="wr-visual__label">SURVEILLANCE ACTIVE <b> / / </b> {completed ? 'CLOSED' : state === 'COMPETITION_PAUSED' ? 'PAUSED' : 'STANDBY'}</span><Radar icon={Icon} /><span className="wr-visual__foot">SIGNAL MONITOR <b>•</b> OPERATION CONTROL</span></div>
             <div className="wr-copy">
               <div className="wr-copy__eyebrow"><span /> CLASSIFIED // {config.label}</div>
-              <h1 id="wr-heading">{config.heading}</h1>
-              <p>{config.message}</p>
-              <div className="wr-waiting"><span className="wr-waiting__dots"><i /><i /><i /></span><span>{progressLabel}</span></div>
+              <h1 id="wr-heading">{context.heading || config.heading}</h1>
+              <p>{context.message || config.message}</p>
+              <div className="wr-waiting"><span className="wr-waiting__dots"><i /><i /><i /></span><span>{context.progressLabel || progressLabel}</span></div>
               <div className="wr-copy__line"><ShieldCheck size={15} /> {context.detail || 'Your current operation remains available.'}</div>
             </div>
           </div>

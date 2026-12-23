@@ -122,7 +122,7 @@ export default function ProblemFile({ data, caseState, now, onCollapse }) {
         </div>
         {data.story && <p className="ae-story">{data.story}</p>}
         <h2><FileText />Problem Statement</h2>
-        <p>{data.statement}</p>
+        <p className="ae-problem-text">{data.statement}</p>
         {(data.evidence?.length > 0 || data.images?.length > 0) && <>
           <h2><ScanLine />Evidence</h2>
           {data.evidence?.map((text) => <p key={text}>{text}</p>)}
@@ -133,7 +133,7 @@ export default function ProblemFile({ data, caseState, now, onCollapse }) {
         <Samples title="Examples" items={data.examples} />
         {data.constraints?.length > 0 && <>
           <h2><ListChecks />Constraints</h2>
-          <ul>{data.constraints.map((text) => <li key={text}>{text}</li>)}</ul>
+          <ul>{data.constraints.map((text) => <li className="ae-problem-text" key={text}>{text}</li>)}</ul>
         </>}
       </div>
     </article>

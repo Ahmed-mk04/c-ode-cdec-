@@ -1,0 +1,262 @@
+You are given a task to integrate an existing React component in the codebase
+
+The codebase should support:
+- shadcn project structure  
+- Tailwind CSS
+- Typescript
+
+If it doesn't, provide instructions on how to setup project via shadcn CLI, install Tailwind or Typescript.
+
+Determine the default path for components and styles. 
+If default path for components is not /components/ui, provide instructions on why it's important to create this folder
+Copy-paste this component to /components/ui folder:
+```tsx
+upstash-leaderboard.tsx
+"use client";
+
+import { cn } from "@/lib/utils";
+
+interface LeaderboardEntry {
+  id: string;
+  name: string;
+  score: number;
+  avatar?: string;
+  highlight?: boolean;
+}
+
+interface UpstashLeaderboardProps {
+  entries: LeaderboardEntry[];
+  title?: string;
+  showRank?: boolean;
+  maxEntries?: number;
+  scoreLabel?: string;
+  scoreFormat?: (score: number) => string;
+  className?: string;
+}
+
+function TrophyIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+      <path d="M4 22h16" />
+      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+    </svg>
+  );
+}
+
+function CrownIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" />
+      <path d="M5 21h14" />
+    </svg>
+  );
+}
+
+const RANK_COLORS: Record<number, string> = {
+  1: "text-yellow-500",
+  2: "text-gray-400",
+  3: "text-amber-600",
+};
+
+const RANK_BG: Record<number, string> = {
+  1: "bg-yellow-500/10",
+  2: "bg-gray-400/10",
+  3: "bg-amber-600/10",
+};
+
+function defaultScoreFormat(score: number): string {
+  return score.toLocaleString();
+}
+
+export function UpstashLeaderboard({
+  entries,
+  title = "Leaderboard",
+  showRank = true,
+  maxEntries = 10,
+  scoreLabel = "Score",
+  scoreFormat = defaultScoreFormat,
+  className,
+}: UpstashLeaderboardProps) {
+  const displayEntries = entries.slice(0, maxEntries);
+
+  return (
+    <div
+      data-slot="upstash-leaderboard"
+      className={cn(
+        "rounded-lg border border-border bg-card overflow-hidden",
+        className,
+      )}
+    >
+      <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/30">
+        <div className="flex items-center gap-2">
+          <TrophyIcon className="w-5 h-5 text-yellow-500" />
+          <h3 className="font-semibold">{title}</h3>
+        </div>
+        <span className="text-xs text-muted-foreground">{scoreLabel}</span>
+      </div>
+
+      <div className="divide-y divide-border">
+        {displayEntries.map((entry, index) => {
+          const rank = index + 1;
+          const isTopThree = rank <= 3;
+
+          return (
+            <div
+              key={entry.id}
+              className={cn(
+                "flex items-center gap-3 px-4 py-3 transition-colors",
+                entry.highlight && "bg-primary/5",
+                !entry.highlight && "hover:bg-muted/30",
+              )}
+            >
+              {showRank && (
+                <div
+                  className={cn(
+                    "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold",
+                    isTopThree ? RANK_BG[rank] : "bg-muted",
+                    isTopThree ? RANK_COLORS[rank] : "text-muted-foreground",
+                  )}
+                >
+                  {rank === 1 ? <CrownIcon className="w-4 h-4" /> : rank}
+                </div>
+              )}
+
+              {entry.avatar ? (
+                <img
+                  src={entry.avatar}
+                  alt={entry.name}
+                  className="w-8 h-8 rounded-full object-cover"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-sm font-medium text-muted-foreground">
+                  {entry.name.charAt(0).toUpperCase()}
+                </div>
+              )}
+
+              <span
+                className={cn(
+                  "flex-1 font-medium truncate",
+                  entry.highlight && "text-primary",
+                )}
+              >
+                {entry.name}
+              </span>
+
+              <span
+                className={cn(
+                  "font-mono text-sm tabular-nums",
+                  isTopThree ? RANK_COLORS[rank] : "text-muted-foreground",
+                )}
+              >
+                {scoreFormat(entry.score)}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      {entries.length > maxEntries && (
+        <div className="px-4 py-2 text-center text-xs text-muted-foreground border-t border-border">
+          +{entries.length - maxEntries} more entries
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default UpstashLeaderboard;
+
+
+demo.tsx
+import { UpstashLeaderboard } from "@/components/ui/upstash-leaderboard";
+
+const entries = [
+  {
+    id: "1",
+    name: "Sarah Chen",
+    score: 15420,
+    avatar: "https://cdn.21st.dev/assets/mirror/23/23faad2cb3788de8dae9e7797c90a11e9cac697bcfc9ae118086800842579aea.jpg",
+  },
+  {
+    id: "2",
+    name: "Marcus Lee",
+    score: 14830,
+    avatar: "https://cdn.21st.dev/assets/mirror/22/223a928c2398a28ed696d9ed7c4b9fb2e9f19955f04b982b13cd85aae1a1f253.jpg",
+  },
+  {
+    id: "3",
+    name: "Priya Sharma",
+    score: 13990,
+    avatar: "https://cdn.21st.dev/assets/mirror/50/50fb308e9a8ddec88673fbf286a7174ce7e139dd1041fcb39792ae27cc15f23e.jpg",
+  },
+  { id: "4", name: "You", score: 12750, highlight: true },
+  {
+    id: "5",
+    name: "Diego Alvarez",
+    score: 11200,
+    avatar: "https://cdn.21st.dev/assets/mirror/b3/b36ca9959c3ac97d0eb9be717a26d714fb6133f1c9fa07b1cef6118ecc97e40e.jpg",
+  },
+  {
+    id: "6",
+    name: "Emma Wilson",
+    score: 9840,
+    avatar: "https://cdn.21st.dev/assets/mirror/5b/5bccf09544cbce4397a885db3234b99b3dc220a70dbb1b921058706aa056a371.jpg",
+  },
+  {
+    id: "7",
+    name: "Liam Novak",
+    score: 8710,
+    avatar: "https://cdn.21st.dev/assets/mirror/8c/8c2c5f479e1fa0790617b0ce38797ecd39effea8740401ae4ad6d4a225f50879.jpg",
+  },
+];
+
+export default function UpstashLeaderboardDemo() {
+  return (
+    <div className="w-full max-w-md mx-auto p-4">
+      <UpstashLeaderboard
+        entries={entries}
+        title="Top Players"
+        scoreLabel="Points"
+      />
+    </div>
+  );
+}
+
+```
+
+Implementation Guidelines
+ 1. Analyze the component structure and identify all required dependencies
+ 2. Review the component's argumens and state
+ 3. Identify any required context providers or hooks and install them
+ 4. Questions to Ask
+ - What data/props will be passed to this component?
+ - Are there any specific state management requirements?
+ - Are there any required assets (images, icons, etc.)?
+ - What is the expected responsive behavior?
+ - What is the best place to use this component in the app?
+
+Steps to integrate
+ 0. Copy paste all the code above in the correct directories
+ 1. Install external dependencies
+ 2. Fill image assets with Unsplash stock images you know exist
+ 3. Use lucide-react icons for svgs or logos if component requires them

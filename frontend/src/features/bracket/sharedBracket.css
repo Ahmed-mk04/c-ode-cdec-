@@ -1,0 +1,7 @@
+.sb-actions,.sb-stages { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:12px 0; color:#b9cdd6; font:12px Inter,sans-serif; }
+.sb-stages button { border:1px solid #a3c3ce55; border-radius:4px; padding:6px 8px; color:#e4d870; background:#102b33; font:600 10px "JetBrains Mono",monospace; cursor:pointer; }
+.sb-stages button:disabled { opacity:.5; cursor:not-allowed; }
+.sb-stages div { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.sb-stages small { color:#a2b6b6; }
+.sb-empty,.sb-feedback { padding:16px; color:#b9cdd6; font:13px Inter,sans-serif; }
+.sb-feedback { color:#ffaaa0; }

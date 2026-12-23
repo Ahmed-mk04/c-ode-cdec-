@@ -4,10 +4,13 @@ Phases are plans, not claims of backend implementation. Current working-tree
 and approval details are in `PROGRESS.md`; unresolved requirements are in
 `PROJECT_SPEC.md`.
 
-## Phase 00 — Project Documentation
+## Phase 00 — Architecture specification
 
-Establish the authoritative specification and stabilize existing mock UI.
-Checkpoint status and remaining issues are recorded in `PROGRESS.md`.
+The unified-role architecture, operation ownership, team-specific state and
+targeted stage events are approved target requirements in `PROJECT_SPEC.md`.
+This documentation step changes no application code. The existing previews are
+not yet the target architecture. Route names, concrete migration design and
+implementation sequencing remain proposals requiring approval.
 
 ## Phase 01 — Challenges Management, Bulk Import and Starter Code Generator
 
@@ -23,15 +26,18 @@ requirements remain; see `PROGRESS.md`.
 
 ## Phase 03 — Competition and Scoring Administration
 
-Plan competition controls, challenge waves, first-accepted-started global
-decay, penalties, submission protections, score auditing and rules publication
-without settling unresolved configuration values.
+The development mock follows the approved shared-page ownership for
+competition, teams, submissions, leaderboard, bracket, rules and Arena
+challenge/wave operations. Audit records remain internal infrastructure rather
+than a standalone Activity Logs page. See `PROGRESS.md` for verified coverage
+and limitations.
 
 ## Phase 04 — Projector and Audio Integration
 
-Connect approved presentation and ceremony audio to authorized controls; plan
-independent contestant music and administrator-enforced mute. Preserve the
-separate projector role and existing assets; verify any supplied music license.
+Keep the existing three Projector presentation pages independently operated on
+the projector computer. Connect approved presentation data and audio without
+granting projector control over official timers, results or participation.
+Contestant music remains independent; verify supplied asset authorization.
 
 ## Phase 05 — Backend and Database
 
@@ -45,8 +51,17 @@ privacy. The present Arena simulator is not an execution engine.
 
 ## Phase 07 — Real-Time Integration
 
-Synchronize authorized state and projector events, including reconnect and
-authoritative-state restoration.
+Synchronize authorized global, stage, match and per-team state, including
+recipient-targeted events, reconnect and authoritative-state restoration.
+Projector data synchronization must not become remote presentation control.
+
+### Unified page ownership
+
+Settings owns Competition Control, Teams Management and Submissions. Shared
+Rules, Leaderboard, Bracket and Arena own their administrative operations.
+Projector remains independent and read-only. Legacy standalone Admin routes
+and the Admin Shell/Dashboard were removed in Phase 06.5; this does not claim
+backend authorization.
 
 ## Phase 08 — Testing and Deployment
 

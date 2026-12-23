@@ -14,7 +14,7 @@ export function formatClock(ms) {
 }
 
 export function isChallengeUnlocked(challenge, now) {
-  return now >= challenge.unlockAt;
+  return now >= challenge.unlockAt && (challenge.availableUntil == null || now < challenge.availableUntil);
 }
 
 export function competitionRemainingMs(competition, now) {

@@ -1,9 +1,18 @@
 # The C-ODE Protocol
 
-The standalone `/preview/rules` route is available only in the Vite development
-server. It uses fictional publication metadata and is **not an official
-publication**. Its publication selector and pending-configuration labels are
-development-only.
+The shared `/rules` route renders the approved Protocol page. In the Vite
+development server it uses fictional publication metadata and is **not an
+official publication**. `/rules?role=admin` enables mock editing and `/rules`
+or `/rules?role=team` shows the participant view. The query parameter is not
+authentication or authorization. `/preview/rules` remains a development
+compatibility route; `/preview/admin/rules` redirects to the shared Admin view.
+
+Use the same browser origin for both roles: `http://localhost:3000/rules` and
+`http://localhost:3000/rules?role=admin` when running on port 3000. In development,
+Rules visits to `127.0.0.1` redirect to `localhost` only when the former has no
+saved Rules data. Existing `127.0.0.1` data is never moved or overwritten: the
+page remains on that host and warns that both roles must use it. Different ports,
+devices and browsers remain isolated until a backend is available.
 
 `ProtocolPage` is a read-only view accepting a structured document:
 
@@ -27,10 +36,13 @@ development-only.
   tournament format, submission limits, and tie-breaker configuration have
   reference slots in the preview; all remain unresolved.
 
-`rulesData.js` selects published information; `mockRulesData.js` is a
-development-only mock. A future authorized backend must deliver only published
-content. Client-side filtering is not a security boundary. No editor, backend,
-rules enforcement, scoring calculation, or live synchronization is implemented.
+`rulesData.js` selects published information. The shared development Rules page
+saves Admin drafts and explicitly publishes a mock document using
+`mockRulesStore.js`; Team views display only the published snapshot. This
+browser-local storage is not shared
+across devices and is not an authorization boundary. Production `/rules`
+fails closed until a backend supplies an authorized published document.
+There is no backend, rules enforcement or scoring integration.
 
 Pending values are shown only in the development preview and are never
 presented as confirmed rules. The scoring illustration is deliberately

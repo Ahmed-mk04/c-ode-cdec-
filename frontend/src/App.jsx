@@ -5,6 +5,7 @@ import GlassReveal21st from './components/GlassLogoReveal';
 import GlassRevealCOde from './components/GlassLogoRevealCOde';
 import IntroAnimation from './components/IntroAnimation';
 import HomeSections from './components/HomeSections';
+import RulesOriginGate from './features/protocol/RulesOriginGate';
 
 const BottomNavBar = lazy(() => import('./components/ui/bottom-nav-bar'));
 const COdeNavBar = lazy(() => import('./components/COdeNavBar'));
@@ -24,18 +25,29 @@ const BattleVictoryPreview = lazy(() => import('./features/battle-victory/Battle
 const PhaseLeaderPreview = lazy(() => import('./features/phase-leader/PhaseLeaderPreview'));
 const ChampionPreview = lazy(() => import('./features/champion-reveal/ChampionPreview'));
 const LoginPreview = lazy(() => import('./features/login/LoginPreview'));
+const ProjectorApp = lazy(() => import('./features/projector/ProjectorApp'));
 const MyTeamPreview = import.meta.env.DEV
   ? lazy(() => import('./features/my-team/MyTeamPreview'))
+  : null;
+const SharedMyTeam = import.meta.env.DEV
+  ? lazy(() => import('./features/my-team/SharedMyTeam'))
   : null;
 const WaitingRoomPreview = import.meta.env.DEV
   ? lazy(() => import('./features/waiting-room/WaitingRoomPreview'))
   : null;
-const ProtocolPreview = import.meta.env.DEV
-  ? lazy(() => import('./features/protocol/ProtocolPreview'))
+const SharedWaitingRoom = import.meta.env.DEV
+  ? lazy(() => import('./features/waiting-room/SharedWaitingRoom'))
   : null;
-const AdminPreview = import.meta.env.DEV
-  ? lazy(() => import('./features/admin/AdminPreview'))
+const SharedPractice = import.meta.env.DEV
+  ? lazy(() => import('./features/arena-editor/SharedPractice'))
   : null;
+const UnifiedAdminSettings = import.meta.env.DEV
+  ? lazy(() => import('./features/admin/UnifiedAdminSettings'))
+  : null;
+const PublicRules = lazy(() => import('./features/protocol/PublicRules'));
+const SharedLeaderboard = lazy(() => import('./features/leaderboard-c-ode/SharedLeaderboard'));
+const SharedBracket = lazy(() => import('./features/bracket/SharedBracket'));
+const SharedArena = lazy(() => import('./features/arena-editor/SharedArena'));
 
 const currentPath = () => window.location.pathname.replace(/\/+$/, '') || '/';
 
@@ -55,9 +67,9 @@ export default function App() {
   function navigate(event, nextPath) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (path === nextPath) return;
+    if (path === new URL(nextPath, window.location.origin).pathname) return;
     window.history.pushState(null, '', nextPath);
-    setPath(nextPath);
+    setPath(currentPath());
     window.scrollTo(0, 0);
   }
 
@@ -109,6 +121,10 @@ export default function App() {
     return <Suspense fallback={null}><LoginPreview /></Suspense>;
   }
 
+  if (['/projector/login', '/projector/live-ranking', '/projector/phase-one-leader', '/projector/championship'].includes(path)) {
+    return <Suspense fallback={null}><ProjectorApp path={path} navigate={navigate} /></Suspense>;
+  }
+
   if (import.meta.env.DEV && path === '/preview/my-team') {
     return <Suspense fallback={null}><MyTeamPreview /></Suspense>;
   }
@@ -117,13 +133,28 @@ export default function App() {
     return <Suspense fallback={null}><WaitingRoomPreview /></Suspense>;
   }
 
-  if (import.meta.env.DEV && path === '/preview/rules') {
-    return <Suspense fallback={null}><ProtocolPreview /></Suspense>;
+  if (path === '/arena') return <><Suspense fallback={null}><SharedArena /></Suspense><Suspense fallback={null}><COdeNavBar path="/arena" onNavigate={navigate} stickyBottom /></Suspense></>;
+  if (path === '/waiting-room' || path === '/practice') {
+    return <>
+      {path === '/waiting-room' && import.meta.env.DEV ? <Suspense fallback={null}><SharedWaitingRoom /></Suspense>
+        : path === '/practice' && import.meta.env.DEV ? <Suspense fallback={null}><SharedPractice /></Suspense>
+        : <main>{path === '/waiting-room' ? 'Waiting Room' : 'Practice'} unavailable.</main>}
+      <Suspense fallback={null}><COdeNavBar path={path} onNavigate={navigate} stickyBottom /></Suspense>
+    </>;
   }
+  if (path === '/brackets') return <><Suspense fallback={null}><SharedBracket /></Suspense><Suspense fallback={null}><COdeNavBar path="/brackets" onNavigate={navigate} stickyBottom /></Suspense></>;
+  if (path === '/leaderboard') return <><Suspense fallback={null}><SharedLeaderboard /></Suspense><Suspense fallback={null}><COdeNavBar path="/leaderboard" onNavigate={navigate} stickyBottom /></Suspense></>;
+  if (path === '/settings') return <>
+    {import.meta.env.DEV ? <Suspense fallback={null}><UnifiedAdminSettings /></Suspense> : <main>Administrative settings unavailable.</main>}
+    <Suspense fallback={null}><COdeNavBar path="/settings" onNavigate={navigate} stickyBottom /></Suspense>
+  </>;
+  if (path === '/team') return <>
+    {import.meta.env.DEV ? <Suspense fallback={null}><SharedMyTeam /></Suspense> : <main>My Team unavailable until an authorized service is connected.</main>}
+    <Suspense fallback={null}><COdeNavBar path="/team" onNavigate={navigate} stickyBottom /></Suspense>
+  </>;
 
-  if (import.meta.env.DEV && ['/preview/admin', '/preview/admin/teams', '/preview/admin/challenges'].includes(path)) {
-    const view = path.split('/').pop();
-    return <Suspense fallback={null}><AdminPreview initialView={view === 'admin' ? 'dashboard' : view} /></Suspense>;
+  if (path === '/rules' || (import.meta.env.DEV && path === '/preview/rules')) {
+    return <RulesOriginGate><Suspense fallback={null}><PublicRules /></Suspense><Suspense fallback={null}><COdeNavBar path="/rules" onNavigate={navigate} stickyBottom /></Suspense></RulesOriginGate>;
   }
 
   if (path === '/preview/mobius' || path === '/preview/mobius-c-ode') {

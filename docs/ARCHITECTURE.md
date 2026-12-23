@@ -1,5 +1,42 @@
 # Architecture and integration boundaries
 
+## Approved unified architecture
+
+C-ODE is one platform with ADMIN, TEAM and PROJECTOR roles. ADMIN and TEAM
+share approved pages, components and data wherever practical; authorized Admin
+editing controls appear in the relevant shared context. Dedicated Admin
+contexts remain for genuinely administrative operations. The projector has
+three independent local presentation pages and must not modify competition
+timers, results or participation.
+
+Keep global competition, tournament stage, individual match and individual
+team participation state distinct. Teams may be active, waiting, awaiting the
+final, eliminated or finished independently. Teams retain access to authorized
+informational pages; eligibility and the active context determine official Run
+and Submit permissions. Practice is separate.
+
+All matches assigned to a stage start together, but the stage operation and
+its VS, countdown, challenge access, victory, defeat and elimination events
+target only the relevant teams. Unrelated teams remain unaffected. The backend
+must authoritatively enforce these boundaries and restore state on reconnect.
+Existing display props, mock bracket participants and local subscriptions are
+not targeted event delivery or authorization.
+
+The single logical owners are Competition Control for lifecycle operations;
+the shared challenge directory/editor for challenges, waves and per-challenge
+scoring; shared Leaderboard for adjustments and history; shared Bracket for
+tournament configuration and match confirmation; shared Rules for editing and
+publication; Teams administration for accounts and sessions; and Submissions
+for oversight. Audit records remain internal to these operation owners; there
+is no standalone Activity Logs interface. Do not introduce standalone scoring,
+wave, settings, activity-log or projector-control pages.
+
+The implemented development Settings surface has exactly three sections:
+Competition Control, Teams Management and Submissions. Challenge and Wave
+Management lives in the shared Arena/Case Directory, Tournament Management in
+the shared Bracket, manual score adjustments and Adjustment History in the
+shared Leaderboard, and Rules Management in the shared Rules page.
+
 ## Stack and repository
 
 - `frontend/`: React 19, Vite 6, JavaScript, scoped CSS, Lucide and Framer
@@ -29,7 +66,7 @@ the Express app, health route and middleware; `tests/` holds Node test files.
 Existing feature READMEs document component contracts.
 
 The project also contains a Monaco Arena preview,
-Arena layout, leaderboard variants, Admin Shell/Dashboard, and Teams
+Arena layout, leaderboard variants and Teams
 Management. The Arena persists mock drafts/state in browser storage and
 simulates results; it does **not** execute submitted code. Its preview scoring
 helpers and configuration are not an official scoring service. Admin Teams
@@ -41,10 +78,9 @@ scaffolds with a unified editor and a protected first signature line, but does n
 scalar-only registry or execute code. Its in-progress decay preview starts from a
 browser-local first acceptance, not a synchronized global server event.
 
-Reusable admin elements include `AdminShell.jsx`,
-`AdminUI.jsx` (tables, filters, forms, dialogs and feedback) and
-`AdminDashboard.jsx`. Teams Management
-reuses the shell and those components. Do not introduce a second admin layout.
+Reusable admin elements include `AdminUI.jsx` (tables, filters, forms, dialogs
+and feedback), shared Settings styling and operation-specific components. Do
+not introduce a second admin layout.
 
 ## Preview routes
 
@@ -57,7 +93,8 @@ Preview URLs are standalone and do not imply production integration.
 | Cinematics / event displays | `/preview/battle-intro`, `/preview/battle-victory`, `/preview/phase-leader`, `/preview/champion`, `/preview/leaderboard-cinematic`, `/preview/live-display`, `/preview/bracket` | Committed previews |
 | Arena | `/preview/arena-layout`, `/preview/arena-editor` | Mock previews |
 | Leaderboard variants | `/preview/leaderboard`, `/preview/leaderboard-c-ode` | Previews |
-| Admin | `/preview/admin`, `/preview/admin/teams`, `/preview/admin/challenges` | Development-only mock previews |
+| Admin | `/settings?role=admin` | Development-only unified Settings surface with Competition Control, Teams Management and Submissions |
+| Projector | `/projector/login`, `/projector/live-ranking`, `/projector/phase-one-leader`, `/projector/championship` | Local mock session and presentations; no cross-device synchronization |
 
 Other preview routes in `App.jsx` are `/preview`, `/preview/c-ode`,
 `/preview/navbar`, `/preview/navbar/c-ode`, `/preview/hero`,
@@ -67,6 +104,14 @@ The ordinary `/` homepage and `/arena`, `/brackets`, `/leaderboard`, `/rules`, a
 workflows. Verify actual route code before making integration assumptions.
 
 ## Future boundaries
+
+The development-only sandbox uses module-level mock competition,
+teams, challenges and tournament adapters. Settings and the shared operation
+pages read these adapters within one browser document. The Arena and Team
+previews still use separate fixtures and storage. Rules use browser-local mock
+storage; Projector uses the in-document adapters and cannot synchronize with
+another device. Reloading generally resets the in-memory adapters. These are
+partial mock integrations, not shared authoritative application state.
 
 Backend services must own team credentials and session enforcement; role-based
 authorization; challenge/test privacy and secure execution; competition

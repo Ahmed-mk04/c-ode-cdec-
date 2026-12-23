@@ -10,9 +10,9 @@ import './MyTeamPreview.css';
  * Read-only contestant view. The caller supplies an authorized profile;
  * development controls and mock data are deliberately not imported here.
  */
-export default function MyTeamPage({ profile, previewBadge, previewControls, previewNotice, historyKey }) {
+export default function MyTeamPage({ profile, previewBadge, previewControls, previewNotice, historyKey, sharedMock = false }) {
   return (
-    <main className="myteam" data-testid="my-team-page">
+    <main className={`myteam${sharedMock ? ' myteam--shared' : ''}`} data-testid="my-team-page">
       <div className="myteam__wrap">
         <header className="myteam__header">
           <div className="myteam__top">
@@ -23,19 +23,19 @@ export default function MyTeamPage({ profile, previewBadge, previewControls, pre
             <div>
               <p className="myteam__eyebrow"><Fingerprint size={17} aria-hidden="true" /> TEAM OPERATIONS <span>/</span> CLASSIFIED DOSSIER</p>
               <h1>MY <span>TEAM</span></h1>
-              <p className="myteam__intro">Your team identity, official casework, and tournament record.</p>
+              <p className="myteam__intro">{sharedMock ? 'Your mock team identity, casework, and tournament record.' : 'Your team identity, official casework, and tournament record.'}</p>
             </div>
-            <div className="myteam__clearance"><ShieldCheck size={19} aria-hidden="true" /><span>TEAM CLEARANCE<strong>AUTHORIZED ACCESS</strong></span></div>
+            <div className="myteam__clearance"><ShieldCheck size={19} aria-hidden="true" /><span>TEAM CLEARANCE<strong>{sharedMock ? 'DEVELOPMENT PREVIEW' : 'AUTHORIZED ACCESS'}</strong></span></div>
           </div>
         </header>
 
         {import.meta.env.DEV && previewControls}
         <div className="myteam__overview">
-          <TeamIdentityCard team={profile.team} competition={profile.competition} seedLabel={profile.tournament.seedLabel} />
-          <CompetitionStats statistics={profile.statistics} competition={profile.competition} />
+          <TeamIdentityCard team={profile.team} competition={profile.competition} seedLabel={profile.tournament.seedLabel} sharedMock={sharedMock} />
+          <CompetitionStats statistics={profile.statistics} competition={profile.competition} sharedMock={sharedMock} />
         </div>
         <div className="myteam__details">
-          <CaseHistory key={historyKey ?? `${profile.team.id}-${profile.competition.state}`} cases={profile.cases} progress={profile.statistics.progress} />
+          <CaseHistory key={historyKey ?? `${profile.team.id}-${profile.competition.state}`} cases={profile.cases} progress={profile.statistics.progress} sharedMock={sharedMock} />
           <TournamentRecord tournament={profile.tournament} />
         </div>
 

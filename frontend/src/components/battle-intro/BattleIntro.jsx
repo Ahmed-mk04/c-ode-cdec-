@@ -436,6 +436,7 @@ export default function BattleIntro({
   round = 'QUARTER FINAL',
   competition = 'C-ODE',
   duration = 10000,
+  sharedStart,
   soundEnabled = true,
   defaultMuted = false,
   onComplete,
@@ -472,7 +473,8 @@ export default function BattleIntro({
     let currentCountdown = null;
 
     const tick = () => {
-      const ratio = Math.min(1, (performance.now() - startedAt) / durationMs);
+      const elapsed = sharedStart == null ? performance.now() - startedAt : Date.now() - sharedStart;
+      const ratio = Math.max(0, Math.min(1, elapsed / durationMs));
       const nextPhase = phaseForRatio(ratio);
       const nextCountdown = countdownForRatio(ratio);
 
@@ -498,7 +500,7 @@ export default function BattleIntro({
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [durationMs]);
+  }, [durationMs, sharedStart]);
 
   // Optional procedural sound design.
   useEffect(() => {

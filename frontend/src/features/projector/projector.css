@@ -1,0 +1,19 @@
+.projector-shell { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); background: #020b10; color: #f4f2df; font-family: Inter, sans-serif; }
+.projector-nav { z-index: 50; display: flex; align-items: center; gap: 12px; padding: 9px 18px; background: #071d26; border-bottom: 1px solid #f4e54255; }
+.projector-nav img { width: 90px; margin-right: auto; }
+.projector-nav a { color: #b6ced0; padding: 8px 12px; text-decoration: none; font-size: 13px; font-weight: 700; }
+.projector-nav a[aria-current="page"] { color: #f4e542; border-bottom: 2px solid #f4e542; }
+.projector-stage { position: relative; min-height: 0; overflow: hidden; }
+.projector-stage .led-display { position: absolute; }
+.projector-stage .led-stage { height: min(94%, 61em); }
+.projector-stage .led-full { display: none; }
+.projector-stage .plr-reveal { animation: projector-leader-reveal var(--plr-duration) linear both; }
+.projector-stage .plr-title--closing, .projector-stage .plr-blackout { display: none; }
+@keyframes projector-leader-reveal { 0%, 27% { opacity: 0; visibility: hidden; } 30%, 100% { opacity: 1; visibility: visible; } }
+.projector-hint { position: absolute; z-index: 40; bottom: 10px; left: 50%; transform: translateX(-50%); color: #c5d5d5; font: 600 11px "JetBrains Mono", monospace; white-space: nowrap; }
+.projector-wait { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(ellipse at center, #173d47, #020b10 70%); }
+.projector-wait img { width: 180px; }.projector-wait p { color: #f4e542; letter-spacing: .15em; }.projector-wait h1 { font-size: clamp(24px, 4vw, 52px); }.projector-wait span { color: #a5c0c3; }
+.projector-login { position: fixed; inset: 0; display: grid; place-items: center; color: white; font-family: Inter, sans-serif; background: radial-gradient(ellipse at center, #17404a, #020b10 75%); }
+.projector-login form { display: grid; gap: 16px; width: min(420px, 85vw); padding: 35px; border: 1px solid #d7c74c88; border-radius: 12px; background: #071c25; }
+.projector-login img { width: 180px; justify-self: center; }.projector-login p { color: #f4e542; font-size: 12px; }.projector-login h1 { margin: 0; }.projector-login label { display: grid; gap: 6px; }.projector-login input { padding: 12px; background: #020d12; color: white; border: 1px solid #59777d; }.projector-login button { padding: 12px; border: 0; background: #f4e542; font-weight: 700; cursor: pointer; }.projector-login small { color: #9cb6ba; }
+@media (max-width: 700px) { .projector-nav { gap: 2px; padding: 6px; }.projector-nav img { width: 55px; }.projector-nav a { padding: 7px 4px; font-size: 10px; } }

@@ -4,8 +4,21 @@
   checkpoint; inspect only files and documentation relevant to the task.
 - Preserve existing user changes and approved designs, animations, audio, and
   unrelated features. Never reset, discard, or overwrite work you did not make.
-- Keep ADMIN, PROJECTOR, and TEAM experiences separate. Mock UI and client-side
-  checks are not authentication, authorization, scoring, or synchronization.
+- Maintain one platform with ADMIN, TEAM and PROJECTOR roles. ADMIN and TEAM
+  share approved pages, components and data wherever practical, with authorized
+  administrative controls in the relevant shared context. Preserve dedicated
+  contexts for genuinely administrative operations. PROJECTOR retains its
+  independent local presentation interface.
+- Give each administrative operation exactly one logical owner as specified in
+  `docs/PROJECT_SPEC.md`. Do not introduce standalone scoring, wave, settings or
+  projector-control pages. Existing previews are not authorization to delete
+  or migrate anything without approval.
+- Keep global competition, tournament stage, match and individual team
+  participation state distinct. Stage events affect assigned teams only;
+  competition eligibility controls official participation, not access to
+  otherwise authorized informational pages. Practice remains separate.
+  Mock UI and client-side checks are not authentication, authorization, scoring,
+  or synchronization.
 - Follow the authoritative requirements in `docs/PROJECT_SPEC.md`; do not
   invent unresolved settings, reveal hidden tests, add hints, or treat mock
   values as official. Preserve existing scoring code unless explicitly asked to

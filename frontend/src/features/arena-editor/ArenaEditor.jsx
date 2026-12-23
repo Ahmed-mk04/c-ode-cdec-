@@ -16,9 +16,11 @@ import { ResultsPanel } from "./Results";
 import CodeEditor from "./CodeEditor";
 import CaseDirectory from "./CaseDirectory";
 import { runPublicTests, solutionCommand, submitSolution } from "./simulation";
+import { competitionClock } from "../admin/competition/competitionClock";
 import "../arena-layout/arena.css";
 import "./editor.css";
 import "./directory.css";
+import "./sharedArena.css";
 
 const languages = { python: "Python 3", c: "C", cpp: "C++" };
 const fontSizes = [12, 13, 14, 15, 16, 18, 20, 22, 24];
@@ -57,21 +59,26 @@ function submitEntries(result) {
   ];
 }
 
-function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSize, workspace, now, submissionGate, submitting, cooldownUntil, onSubmissionState }) {
+function SolutionWorkspace({ data, teamKey, caseState, onCaseChange, fontSize, setFontSize, workspace, now, submissionGate, submitting, cooldownUntil, onSubmissionState, onSimulatedVerdict }) {
   const { layout, change, reveal } = workspace;
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
-    Object.entries(data.starterCode).map(([id, text]) => [id, loadDraft(data.id, id, text)])
+    Object.entries(data.starterCode).map(([id, text]) => [id, loadDraft(data.id, id, text, teamKey)])
   ));
   const [views] = useState(() => new Map());
   const [status, setStatus] = useState("idle");
   const [phase, setPhase] = useState(null);
+  const [submitError, setSubmitError] = useState("");
   const token = useRef(0);
+  const revision = useRef(0);
   const changeRef = useRef(onCaseChange);
   changeRef.current = onCaseChange;
   const activeRef = useRef(false);
 
   const languageIds = Object.keys(data.starterCode);
   const language = caseState.language && data.starterCode[caseState.language] ? caseState.language : languageIds[0];
+  const starter = data.starterCode[language];
+  const publicTestsKey = JSON.stringify(data.publicTests);
+  const currentResults = !teamKey || caseState.publicTestsKey === publicTestsKey;
   const view = caseState.view === "judgment" ? "judgment" : "terminal";
   const judgment = caseState.judgment ?? null;
   const draft = drafts[language];
@@ -79,7 +86,11 @@ function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSiz
   const busy = running || phase !== null;
   activeRef.current = running || phase !== null;
 
-  const setLanguage = (value) => onCaseChange({ language: value });
+  const clearRun = { publicResults: null, publicTestsKey: null, runError: "" };
+  const setLanguage = (value) => {
+    revision.current += 1;
+    onCaseChange({ language: value, ...clearRun });
+  };
   const setView = (value) => onCaseChange({ view: value });
 
   useEffect(() => () => {
@@ -102,9 +113,11 @@ function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSiz
   }
 
   function edit(text) {
+    revision.current += 1;
     const next = { ...draft, code: text };
     next.unsaved = !saveDraft(next);
     setDrafts((previous) => ({ ...previous, [language]: next }));
+    if (caseState.publicResults || caseState.runError) onCaseChange(clearRun);
   }
 
   function stop() {
@@ -116,16 +129,17 @@ function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSiz
   }
 
   async function run() {
-    if (busy) return;
+    if (busy || !isChallengeUnlocked(data, Date.now())) return;
     const code = draft.code;
     const command = solutionCommand(language);
     setView("terminal");
     reveal();
     const runId = ++token.current;
+    const runRevision = revision.current;
     append([{
       kind: "command",
       text: `run ${command} --public-tests`,
-    }]);
+    }], clearRun);
     setStatus("running");
 
     setPhase("Compiling solution…");
@@ -137,24 +151,26 @@ function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSiz
     const result = runPublicTests({ problem: data, language, code });
     setPhase(null);
     setStatus("idle");
-    append(runEntries(result), { publicResults: result.tests, runError: result.stderr });
+    if (revision.current === runRevision && isChallengeUnlocked(data, Date.now())) {
+      append(runEntries(result), { publicResults: result.tests, publicTestsKey, runError: result.stderr });
+    }
   }
 
-  function recordSubmission(result) {
-    const submittedAt = Date.now();
+  function recordSubmission(result, scoring) {
+    const submittedAt = scoring?.at ?? Date.now();
     const entries = submitEntries(result).map((entry) => ({ ...entry, id: nextEntryId() }));
     const submission = {
       id: nextEntryId(), at: submittedAt, language,
       verdict: result.verdict, passed: result.passed, total: result.total,
     };
-    const awarded = pointsAt(data, submittedAt);
+    const awarded = scoring?.earned ?? pointsAt(data, submittedAt);
     const accepted = result.verdict === "accepted";
     onCaseChange((old) => {
       const alreadySolved = old.status === "solved";
       const frozenEarned = old.earnedPoints
         ?? (old.acceptedAt != null ? pointsAt(data, old.acceptedAt) : null);
       return {
-        judgment: result,
+        judgment: scoring ? { ...result, scoreDelta: scoring.delta } : result,
         entries: [...(old.entries ?? []), ...entries].slice(-400),
         status: alreadySolved ? "solved" : accepted ? "solved" : "attempted",
         firstAcceptedAt: old.firstAcceptedAt ?? (accepted ? submittedAt : null),
@@ -166,12 +182,13 @@ function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSiz
   }
 
   async function submit() {
-    if (busy || submissionGate.current.pending || Date.now() < submissionGate.current.until) return;
+    if (busy || submissionGate.current.pending || Date.now() < submissionGate.current.until || !isChallengeUnlocked(data, Date.now())) return;
     submissionGate.current.pending = true;
     submissionGate.current.until = Date.now() + 3000;
     onSubmissionState(true, submissionGate.current.until);
     const code = draft.code;
     const submitId = ++token.current;
+    setSubmitError("");
     setView("judgment");
     reveal();
     append([{ kind: "command", text: `submit ${solutionCommand(language)} --case ${data.number}` }]);
@@ -180,7 +197,10 @@ function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSiz
       await wait(650);
       if (token.current !== submitId) return;
       const result = submitSolution({ problem: data, language, code });
-      recordSubmission(result);
+      const scoring = await onSimulatedVerdict?.(data, result, language, () => token.current === submitId, code);
+      recordSubmission(result, scoring);
+    } catch (error) {
+      if (token.current === submitId) setSubmitError(error.message);
     } finally {
       submissionGate.current.pending = false;
       onSubmissionState(false, submissionGate.current.until);
@@ -200,7 +220,7 @@ function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSiz
           label={layout.focus ? "Exit Focus Mode" : "Enter Focus Mode"}
           onClick={() => change({ focus: !layout.focus })} />
       </header>
-      <CodeEditor {...{ language, draft, views, fontSize }} signature={data.starterCode[language].signature} onEdit={edit} />
+      <CodeEditor {...{ language, draft, views, fontSize }} signature={starter.signature} declaration={starter.declaration} onEdit={edit} />
       {draft.legacyCode !== null && <details className="ae-helper"><summary>Previous program draft preserved — expand to copy</summary><pre>{draft.legacyCode}</pre></details>}
       <footer className="arena-actions">
         <span className="ae-sync" data-modified={draft.unsaved} role="status">
@@ -222,18 +242,24 @@ function SolutionWorkspace({ data, caseState, onCaseChange, fontSize, setFontSiz
       file={<ProblemFile data={data} caseState={caseState} now={now}
         onCollapse={() => change({ fileClosed: true })} />}
       results={<ResultsPanel view={view} onView={setView}
-        publicTests={data.publicTests} publicResults={caseState.publicResults}
-        runError={caseState.runError} phase={phase} status={status} judgment={judgment}
+        publicTests={data.publicTests} publicResults={currentResults ? caseState.publicResults : null}
+        runError={currentResults ? caseState.runError : ""} submitError={submitError} phase={phase} status={status} judgment={judgment}
         onCollapse={() => change({ consoleClosed: true })} />} />
   );
 }
 
-export default function ArenaEditor() {
+export default function ArenaEditor({ sharedWaves = null, sharedCompetition, teamKey = null, admin = null, onSimulatedVerdict, practice = false }) {
   const workspace = useWorkspaceLayout();
   const [fontSize, setFontSize] = useState(14);
-  const [states, setStates] = useState(() => loadChallengeStates(challenges));
+  const currentWaves = sharedWaves ?? waves;
+  const currentChallenges = sharedWaves ? sharedWaves.flatMap((wave) => wave.cases) : challenges;
+  const progressKey = teamKey ? `code-arena:mock-team:${teamKey}:v1` : undefined;
+  const [states, setStates] = useState(() => progressKey
+    ? loadChallengeStates([], progressKey, true)
+    : loadChallengeStates(currentChallenges));
+  const sharedStates = useRef(states);
   const [selectedId, setSelectedId] = useState(() =>
-    (challenges.find((item) => isChallengeUnlocked(item)) ?? challenges[0]).id);
+    (currentChallenges.find((item) => isChallengeUnlocked(item, Date.now())) ?? currentChallenges[0])?.id ?? null);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const submissionGate = useRef({ pending: false, until: 0 });
@@ -242,8 +268,19 @@ export default function ArenaEditor() {
   const triggerRef = useRef(null);
 
   useEffect(() => {
-    saveChallengeStates(states);
-  }, [states]);
+    if (!progressKey) saveChallengeStates(states);
+  }, [states, progressKey]);
+
+  useEffect(() => {
+    if (!progressKey) return undefined;
+    const sync = (event) => {
+      if (event.key !== progressKey && event.key !== null) return;
+      sharedStates.current = loadChallengeStates([], progressKey, true);
+      setStates(sharedStates.current);
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, [progressKey]);
 
   // One shared clock drives the competition timer, wave unlock countdowns,
   // Case File reward countdowns, directory cards and the points indicator.
@@ -258,29 +295,41 @@ export default function ArenaEditor() {
   }, []);
 
   const updateCase = useCallback((caseId, patch) => {
-    setStates((previous) => {
-      const old = previous[caseId] ?? createChallengeState();
+    const update = (previous) => {
+      const old = Object.hasOwn(previous, caseId) ? previous[caseId] : createChallengeState();
       const next = typeof patch === "function" ? patch(old) : patch;
       return { ...previous, [caseId]: { ...old, ...next } };
-    });
-  }, []);
+    };
+    if (!progressKey) {
+      setStates(update);
+      return;
+    }
+    // Applying a local change to the latest saved state avoids rewriting another
+    // tab's progress with this tab's older snapshot.
+    sharedStates.current = update({ ...sharedStates.current, ...loadChallengeStates([], progressKey, true) });
+    saveChallengeStates(sharedStates.current, progressKey);
+    setStates(sharedStates.current);
+  }, [progressKey]);
 
-  const scoredWaves = waves.map((wave) => ({
+  const scoredWaves = currentWaves.map((wave) => ({
     ...wave,
-    cases: wave.cases.map((item) => ({ ...item, firstAcceptedAt: states[item.id]?.firstAcceptedAt ?? null })),
+    cases: wave.cases.map((item) => ({
+      ...item, firstAcceptedAt: onSimulatedVerdict ? item.firstAcceptedAt : states[item.id]?.firstAcceptedAt ?? null,
+    })),
   }));
   const scoredChallenges = scoredWaves.flatMap((wave) => wave.cases);
   const unlocked = scoredChallenges.filter((item) => isChallengeUnlocked(item, now));
-  const selected = scoredChallenges.find((item) => item.id === selectedId) ?? unlocked[0] ?? scoredChallenges[0];
-  const currentIndex = unlocked.findIndex((item) => item.id === selected.id);
+  const selected = sharedWaves ? (unlocked.find((item) => item.id === selectedId) ?? unlocked[0]) : (scoredChallenges.find((item) => item.id === selectedId) ?? unlocked[0] ?? scoredChallenges[0]);
+  const currentIndex = unlocked.findIndex((item) => item.id === selected?.id);
   const previous = currentIndex > 0 ? unlocked[currentIndex - 1] : null;
   const next = currentIndex >= 0 && currentIndex < unlocked.length - 1 ? unlocked[currentIndex + 1] : null;
-  const selectedState = states[selected.id] ?? createChallengeState();
+  const selectedState = Object.hasOwn(states, selected?.id) ? states[selected.id] : createChallengeState();
   const solved = selectedState.status === "solved";
-  const currentValue = rewardAt(selected, now).points;
-  const displayPoints = solved ? earnedPointsAt(selected, selectedState, now) : currentValue;
-  const problem = { ...selected, points: displayPoints, earnedPoints: solved ? displayPoints : null };
-  const competitionTimer = formatClock(competitionRemainingMs(competition, now));
+  const currentValue = selected ? rewardAt(selected, now).points : 0;
+  const displayPoints = selected && solved ? earnedPointsAt(selected, selectedState, now) : currentValue;
+  const problem = selected ? { ...selected, points: displayPoints, earnedPoints: solved ? displayPoints : null } : null;
+  const clock = sharedWaves ? competitionClock(sharedCompetition, now) : { remainingMs: competitionRemainingMs(competition, now) };
+  const competitionTimer = clock ? formatClock(clock.remainingMs) : "--:--:--";
 
   const selectChallenge = useCallback((challenge) => {
     if (!challenge || !isChallengeUnlocked(challenge, Date.now())) return;
@@ -295,18 +344,19 @@ export default function ArenaEditor() {
   }, []);
 
   return (
-    <main className="arena ae">
+    <main className={`arena ae${sharedWaves || practice ? ' ae-shared' : ''}`}>
       <header className="arena-bar flex items-center justify-between">
         <div className="flex items-center ae-bar-left">
           <img src={logo} alt="C-ODE" />
+          {practice && <span>MOCK PRACTICE</span>}
           <div className="ae-case-anchor">
             <button ref={triggerRef} type="button" className="ae-case-trigger" aria-haspopup="dialog"
               aria-expanded={directoryOpen} aria-controls="case-directory" title="Open Case Directory"
               onClick={() => setDirectoryOpen((value) => !value)}>
-              <span>Case {problem.number}</span><ChevronDown aria-hidden="true" />
+              <span>{problem ? `Case ${problem.number}` : 'Case Directory'}</span><ChevronDown aria-hidden="true" />
             </button>
             <CaseDirectory open={directoryOpen} onClose={closeDirectory} triggerRef={triggerRef}
-              waves={scoredWaves} states={states} selectedId={problem.id} onSelect={selectChallenge} now={now} />
+              waves={scoredWaves} states={states} selectedId={problem?.id} onSelect={selectChallenge} now={now} admin={admin} />
           </div>
           <div className="ae-case-nav" role="group" aria-label="Case navigation">
             <button type="button" aria-label="Previous case" title="Previous unlocked case"
@@ -319,14 +369,16 @@ export default function ArenaEditor() {
             </button>
           </div>
         </div>
-        <span className="arena-time flex items-center gap-2"><Clock3 />{competitionTimer}</span>
-        <span className="flex items-center gap-2"><Gem />{problem.points} PTS</span>
+        <span className="arena-time flex items-center gap-2" role="timer"
+          aria-label={!clock ? "Competition countdown inactive" : clock.paused ? "Competition countdown paused" : "Competition countdown"}><Clock3 />{competitionTimer}</span>
+        <span className="flex items-center gap-2"><Gem />{problem?.points ?? 0} PTS</span>
       </header>
-      <SolutionWorkspace key={problem.id} data={problem} caseState={selectedState}
+      {problem && <SolutionWorkspace key={JSON.stringify([problem.id, Object.values(problem.starterCode).map(({ declaration }) => declaration)])} data={problem} teamKey={teamKey} caseState={selectedState}
         onCaseChange={(patch) => updateCase(problem.id, patch)} fontSize={fontSize}
         setFontSize={setFontSize} workspace={workspace} now={now}
         submissionGate={submissionGate} submitting={submissionState.pending}
-        cooldownUntil={submissionState.until} onSubmissionState={onSubmissionState} />
+        cooldownUntil={submissionState.until} onSubmissionState={onSubmissionState} onSimulatedVerdict={onSimulatedVerdict} />}
+      {!problem && <div className="ae-empty-shared">No cases are open in this development preview. Open Case Directory to view waves.</div>}
     </main>
   );
 }

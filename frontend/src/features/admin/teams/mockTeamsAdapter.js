@@ -1,5 +1,6 @@
-// Preview-only, in-memory adapter. It stores no password, hash or browser
-// storage. These interfaces are placeholders for authorized server operations.
+// Browser-local development mock. It stores roster changes in localStorage
+// under a shared preview key, never stores passwords, hashes or real sessions,
+// and is not an authentication or authorization boundary.
 const INITIAL_TEAMS = [
   { id: 'TM-0001', name: 'Cipher Works', members: ['Maya Chen', 'Arjun Patel'], workstation: 'PC-01', emblem: '/images/phase-leader/cipher-works.svg', account: 'Enabled', connection: 'Connected', competition: 'Active', rank: 1, points: 6840, solved: 9, submissions: 14, seed: 1, matchStatus: 'Awaiting knockout', lastActivity: '14:32', hasOfficialRecords: true, distributed: true },
   { id: 'TM-0002', name: 'Shadow', members: ['Nora Ellis', 'Victor Hale'], workstation: 'PC-02', emblem: '/images/battle-intro/shadow-crest.svg', account: 'Enabled', connection: 'Connected', competition: 'Active', rank: 2, points: 6420, solved: 9, submissions: 13, seed: 2, matchStatus: 'Awaiting knockout', lastActivity: '14:30', hasOfficialRecords: true, distributed: true },
@@ -17,6 +18,7 @@ const copy = (team) => ({ ...team, members: [...team.members], session: { ...tea
 function normalizeTeam(team) {
   return {
     ...team,
+    musicMuted: Boolean(team.musicMuted),
     session: { state: team.connection === 'Connected' ? 'active' : team.connection === 'Reconnecting' ? 'reconnecting' : 'offline', connectedAt: null, disconnectedAt: null },
     activity: [{ id: 'initial', text: 'Fictional team record loaded.', time: 'Preview' }],
   };
@@ -47,9 +49,22 @@ export function generateMockPassword() {
   return `DEMO-${Array.from(bytes, (value) => alphabet[value % alphabet.length]).join('')}`;
 }
 
-export function createMockTeamsAdapter() {
+export function createMockTeamsAdapter({ storage = null, storageKey = 'code-teams-preview-v1' } = {}) {
   let teams = INITIAL_TEAMS.map(normalizeTeam);
   let next = teams.length + 1;
+  let stored = null;
+  const listeners = new Set();
+  const load = () => {
+    if (!storage) return;
+    const raw = storage.getItem(storageKey);
+    if (!raw || raw === stored) return;
+    const saved = JSON.parse(raw);
+    if (!Array.isArray(saved.teams) || !Number.isSafeInteger(saved.next)) throw new Error('Invalid local team data.');
+    teams = saved.teams;
+    next = saved.next;
+    stored = raw;
+  };
+  load();
   const get = (id) => {
     const team = teams.find((item) => item.id === id);
     if (!team) throw new Error('Team not found in this preview.');
@@ -60,7 +75,9 @@ export function createMockTeamsAdapter() {
     const errors = validateTeam(fields, teams, excludeId, options);
     if (Object.keys(errors).length) { const error = new Error('Please correct the highlighted fields.'); error.fields = errors; throw error; }
   };
-  return {
+  const adapter = {
+    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+    refresh() { load(); listeners.forEach((listener) => listener()); },
     list: () => teams.map(copy),
     nextId: () => `TM-${String(next).padStart(4, '0')}`,
     create(fields) {
@@ -72,8 +89,11 @@ export function createMockTeamsAdapter() {
     },
     update(id, fields) {
       const team = get(id);
-      ensureValid({ ...fields, workstation: team.workstation }, id);
+      const workstation = fields.workstation ?? team.workstation;
+      ensureValid({ ...fields, workstation }, id);
       team.name = clean(fields.name); team.members = [clean(fields.members[0]), clean(fields.members[1])]; team.emblem = fields.emblem || '';
+      team.workstation = clean(workstation);
+      if (typeof fields.musicMuted === 'boolean') team.musicMuted = fields.musicMuted;
       record(team, 'Team identity updated in preview.');
       return copy(team);
     },
@@ -104,12 +124,31 @@ export function createMockTeamsAdapter() {
       return copy(team);
     },
     markDistributed(id) { const team = get(id); team.distributed = true; record(team, 'Credential distribution marked in preview.'); return copy(team); },
-    remove(id) {
+    remove(id, { hasOfficialRecords = false } = {}) {
       const team = get(id);
-      if (team.hasOfficialRecords) throw new Error('This preview blocks deletion of teams with official competition records.');
+      if (team.hasOfficialRecords || hasOfficialRecords) throw new Error('This preview blocks deletion of teams with official competition records.');
       teams = teams.filter((item) => item.id !== id);
     },
   };
+  for (const [name, method] of Object.entries(adapter)) {
+    if (['list', 'nextId', 'subscribe', 'refresh'].includes(name)) continue;
+    adapter[name] = (...args) => {
+      if (storage && storage.getItem(storageKey) !== stored) throw new Error('Local teams changed in another tab. Refresh and try again.');
+      const before = structuredClone(teams);
+      const previousNext = next;
+      try {
+        const result = method(...args);
+        if (storage) {
+          const raw = JSON.stringify({ teams, next });
+          storage.setItem(storageKey, raw);
+          stored = raw;
+        }
+        listeners.forEach((listener) => listener());
+        return result;
+      } catch (error) { teams = before; next = previousNext; throw error; }
+    };
+  }
+  return adapter;
 }
 
 // Export allowlist prevents credentials, sessions, internal notes or record

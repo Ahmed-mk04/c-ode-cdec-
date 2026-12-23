@@ -12,7 +12,7 @@ function initialsFor(name = '') {
  * Official classified team profile. Strictly read-only: no inputs, edit
  * actions or account controls are rendered for contestants.
  */
-export default function TeamIdentityCard({ team, competition, seedLabel }) {
+export default function TeamIdentityCard({ team, competition, seedLabel, sharedMock = false }) {
   const seedAvailable = Boolean(seedLabel && seedLabel !== 'Pending');
   const members = Array.isArray(team.members) ? team.members.slice(0, 2) : [];
 
@@ -41,7 +41,7 @@ export default function TeamIdentityCard({ team, competition, seedLabel }) {
               {seedAvailable ? `SEED ${seedLabel.replace('#', '')}` : 'SEED PENDING'}
             </span>
           </div>
-          <p className="mt-id__kicker">AUTHORIZED TEAM IDENTITY</p>
+          <p className="mt-id__kicker">{sharedMock ? 'MOCK TEAM IDENTITY' : 'AUTHORIZED TEAM IDENTITY'}</p>
           <h2 className="mt-id__name" id="mt-team-name">{team.name}</h2>
           <p className="mt-id__team-id">
             <IdCard size={13} aria-hidden="true" />

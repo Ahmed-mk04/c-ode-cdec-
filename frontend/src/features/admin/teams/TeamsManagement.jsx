@@ -1,12 +1,13 @@
-import { useCallback, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Download, Ellipsis, Monitor, Plus, ShieldCheck, ShieldOff, Users, Wifi, WifiOff } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowDown, ArrowUp, Download, Ellipsis, Monitor, Plus, ShieldCheck, Users, Wifi, WifiOff } from 'lucide-react';
 import { ConfirmDialog, DataTable, FilterSelect, Modal, Pagination, SearchField, StatCard, StatusBadge, Toast } from '../AdminUI';
-import { ActionsDialog, CredentialDialog, DistributionDialog, ReassignForm, ResetForm, TeamDetails, TeamEmblem, TeamForm } from './TeamDialogs';
+import { ActionsDialog, CredentialDialog, DistributionDialog, ResetForm, TeamDetails, TeamEmblem, TeamForm } from './TeamDialogs';
 import { rosterCsv } from './mockTeamsAdapter';
+import { officialTeamData, teamAuditSummary } from './teamManagementData';
 import './TeamsManagement.css';
 
 const connectionTone = (status) => status === 'Connected' ? 'success' : status === 'Reconnecting' ? 'warning' : 'neutral';
-const competitionTone = (status) => status === 'Active' ? 'success' : status === 'Eliminated' ? 'danger' : 'neutral';
 const options = (values) => values.map(([value, label]) => ({ value, label }));
 const CONNECTIONS = options([['all', 'All connections'], ['Connected', 'Connected'], ['Reconnecting', 'Reconnecting'], ['Offline', 'Offline']]);
 const ACCOUNTS = options([['all', 'All accounts'], ['Enabled', 'Enabled'], ['Disabled', 'Disabled']]);
@@ -18,12 +19,11 @@ const activityOrder = (value) => {
   return match ? Number(match[1]) * 60 + Number(match[2]) : -1;
 };
 const actionText = {
-  disable: ['Disable account?', 'Disable account', 'This prevents future sign-in when enforced by a backend. Existing session termination must be handled separately. This preview only changes the mock account status.'],
-  enable: ['Enable account?', 'Enable account', 'This allows sign-in only after future backend authorization. This preview changes the mock account status only.'],
-  terminate: ['Terminate active session?', 'Terminate mock session', 'A real termination would revoke the current session and require the team to reconnect. This preview only marks the simulated session offline.'],
-  delete: ['Delete team?', 'Delete mock team', 'This removes the team from the in-memory preview. Future deletion must be prevented or governed by backend rules when official records exist.'],
-  resetConfirm: ['Reset team password?', 'Confirm mock reset', 'A real reset would invalidate the previous credential. This preview issues a new fictional password and does not change authentication.'],
-  reassignConfirm: ['Reassign workstation?', 'Confirm mock reassignment', 'A real reassignment requires backend authorization and may affect the active session. This preview changes only the mock assignment.'],
+  disable: ['Disable account?', 'Disable account', 'This changes the simulated account status only. Existing session termination is a separate mock action; no real sign-in is blocked.'],
+  enable: ['Enable account?', 'Enable account', 'This changes the simulated account status only. Real sign-in remains subject to future backend authorization.'],
+  terminate: ['Disconnect simulated session?', 'Disconnect mock session', 'A real disconnection would revoke the current session and require the team to reconnect. This preview only marks the simulated session offline.'],
+  delete: ['Delete team?', 'Delete mock team', 'This removes the unused mock team from this browser’s shared registry. Future deletion must be governed by backend retention rules.'],
+  resetConfirm: ['Reset team password?', 'Confirm mock reset', 'A real reset would invalidate the previous credential. This preview issues a new one-time fictional password and does not change authentication.'],
 };
 
 function downloadRoster(teams) {
@@ -39,8 +39,56 @@ function SortLabel({ label, active, direction, onClick }) {
   return <button type="button" className="tr-sort" onClick={onClick}>{label}{active ? direction === 'ascending' ? <ArrowUp size={12} /> : <ArrowDown size={12} /> : <span>↕</span>}</button>;
 }
 
-export default function TeamsManagement({ adapter }) {
+function RowMenu({ team, onAction }) {
+  const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState({ top: 0, left: 0, visibility: 'hidden' });
+  const trigger = useRef(null);
+  const menu = useRef(null);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const anchor = trigger.current.getBoundingClientRect();
+    const panel = menu.current.getBoundingClientRect();
+    const margin = 8; const gap = 4;
+    const below = anchor.bottom + gap;
+    const above = anchor.top - panel.height - gap;
+    const navigation = document.querySelector('.bottom-nav-bar')?.getBoundingClientRect();
+    const bottomLimit = navigation && navigation.height > 0 && anchor.right > navigation.left && anchor.left < navigation.right
+      ? navigation.top - margin
+      : window.innerHeight - margin;
+    const top = below + panel.height <= bottomLimit
+      ? below
+      : above >= margin ? above : Math.max(margin, bottomLimit - panel.height);
+    setPosition({
+      left: Math.max(margin, Math.min(anchor.right - panel.width, window.innerWidth - panel.width - margin)),
+      top,
+      visibility: 'visible',
+    });
+  }, [open]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const outside = (event) => { if (!trigger.current?.contains(event.target) && !menu.current?.contains(event.target)) setOpen(false); };
+    const keydown = (event) => { if (event.key === 'Escape') { setOpen(false); trigger.current?.focus(); } };
+    const close = () => setOpen(false);
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', keydown);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', keydown); window.removeEventListener('scroll', close, true); window.removeEventListener('resize', close); };
+  }, [open]);
+  const actions = [['details', 'Team details'], ['distribution', 'Credential distribution'], [team.account === 'Enabled' ? 'disable' : 'enable', team.account === 'Enabled' ? 'Disable account' : 'Enable account'], ['delete', 'Delete team']];
+  return <><button ref={trigger} type="button" className="tr-more" aria-label={`Actions for ${team.name}`} aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((value) => !value)}><Ellipsis size={19} /></button>{open && createPortal(<div ref={menu} className="tr-row-popover" style={position}>{actions.map(([type, label]) => <button type="button" key={type} onClick={() => { setOpen(false); onAction(type, team); }}>{label}</button>)}</div>, document.body)}</>;
+}
+
+export default function TeamsManagement({ adapter, competitionAdapter, tournamentAdapter }) {
   const [teams, setTeams] = useState(() => adapter.list());
+  const [, setRevision] = useState(0);
+  useEffect(() => {
+    const update = () => setRevision((value) => value + 1);
+    const unsubscribeTeams = adapter.subscribe(() => setTeams(adapter.list()));
+    const unsubscribeCompetition = competitionAdapter.subscribe(update);
+    const unsubscribeTournament = tournamentAdapter?.subscribe(update);
+    return () => { unsubscribeTeams(); unsubscribeCompetition(); unsubscribeTournament?.(); };
+  }, [adapter, competitionAdapter, tournamentAdapter]);
   const [query, setQuery] = useState('');
   const [connection, setConnection] = useState('all');
   const [account, setAccount] = useState('all');
@@ -50,21 +98,33 @@ export default function TeamsManagement({ adapter }) {
   const [dialog, setDialog] = useState(null);
   const [notice, setNotice] = useState(null);
   const close = useCallback(() => setDialog(null), []);
-  const refresh = () => setTeams(adapter.list());
+  const refresh = () => { const current = adapter.list(); competitionAdapter.syncTeams(current); setTeams(current); };
   const notify = (message, error = false) => setNotice({ message, tone: error ? 'error' : 'success' });
-  const run = (operation) => { try { operation(); refresh(); } catch (error) { notify(error.message || 'The mock operation could not be completed.', true); } };
-  const filterChange = (setter) => (value) => { setter(value); setPage(1); };
-  const count = (predicate) => teams.filter(predicate).length;
+  const auditTeam = async (action, teamId, previous, updated) => {
+    try { await competitionAdapter.recordTeamAudit(action, teamId, previous, updated); return true; }
+    catch (error) { notify(`Team saved, but its audit entry failed: ${error.message}`, true); return false; }
+  };
+  const run = async (operation) => {
+    try { await operation(); }
+    catch (error) { notify(error.message || 'The mock operation could not be completed.', true); }
+    finally { refresh(); }
+  };
+  const setFilter = (setter) => (value) => { setter(value); setPage(1); };
+  const changeSort = (field) => { setSort((current) => ({ key: field, direction: current.key === field && current.direction === 'ascending' ? 'descending' : 'ascending' })); setPage(1); };
+
+  const competitionData = competitionAdapter.snapshot();
+  const tournament = tournamentAdapter?.snapshot?.() ?? competitionData.tournament;
+  const now = Date.now();
+  const displayTeams = teams.map((team) => officialTeamData({ team, roster: teams, competition: competitionData, tournament, now }));
+  const count = (predicate) => displayTeams.filter(predicate).length;
   const stats = [
-    { label: 'REGISTERED TEAMS', value: teams.length, detail: 'Team accounts', icon: Users },
-    { label: 'CONNECTED TEAMS', value: count((team) => team.connection === 'Connected'), detail: 'Connected terminals', icon: Wifi },
-    { label: 'OFFLINE TEAMS', value: count((team) => team.connection === 'Offline'), detail: 'Not connected', icon: WifiOff },
-    { label: 'ACTIVE ACCOUNTS', value: count((team) => team.account === 'Enabled'), detail: 'Enabled for sign-in', icon: ShieldCheck },
-    { label: 'DISABLED ACCOUNTS', value: count((team) => team.account === 'Disabled'), detail: 'Account disabled', icon: ShieldOff },
+    { label: 'TOTAL TEAMS', value: displayTeams.length, detail: 'Mock accounts', icon: Users },
+    { label: 'ONLINE', value: count((team) => team.connection === 'Connected'), detail: 'Simulated connections', icon: Wifi },
+    { label: 'OFFLINE', value: count((team) => team.connection !== 'Connected'), detail: 'Including reconnecting', icon: WifiOff },
   ];
   const filtered = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
-    return teams.filter((team) => (!term || [team.id, team.name, ...team.members, team.workstation].some((value) => value.toLocaleLowerCase().includes(term))) && (connection === 'all' || team.connection === connection) && (account === 'all' || team.account === account) && (competition === 'all' || team.competition === competition))
+    return displayTeams.filter((team) => (!term || [team.id, team.name, ...team.members, team.workstation].some((value) => value.toLocaleLowerCase().includes(term))) && (connection === 'all' || team.connection === connection) && (account === 'all' || team.account === account) && (competition === 'all' || team.competition === competition))
       .sort((a, b) => {
         const left = String(valueFor(a, sort.key) ?? '');
         const right = String(valueFor(b, sort.key) ?? '');
@@ -73,60 +133,91 @@ export default function TeamsManagement({ adapter }) {
           : left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' });
         return sort.direction === 'ascending' ? compare : -compare;
       });
-  }, [teams, query, connection, account, competition, sort]);
+  }, [displayTeams, query, connection, account, competition, sort]);
   const pageSize = 6; const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize)); const activePage = Math.min(page, pageCount);
   const rows = filtered.slice((activePage - 1) * pageSize, activePage * pageSize);
-  const setFilter = (setter) => (value) => { setter(value); setPage(1); };
-  const changeSort = (field) => { setSort((current) => ({ key: field, direction: current.key === field && current.direction === 'ascending' ? 'descending' : 'ascending' })); setPage(1); };
   const column = (key, label, render) => ({ key, label: <SortLabel label={label} active={sort.key === key} direction={sort.direction} onClick={() => changeSort(key)} />, sortDirection: sort.key === key ? sort.direction : undefined, render });
   const columns = [
-    column('id', 'TEAM ID'), column('name', 'TEAM', (team) => <div className="tr-team"><TeamEmblem team={team} /><div><strong>{team.name}</strong><small>{team.distributed ? 'Credentials distributed' : 'Distribution pending'}</small></div></div>),
-    column('member1', 'OPERATIVE 01', (team) => team.members[0]), column('member2', 'OPERATIVE 02', (team) => team.members[1]),
-    column('workstation', 'WORKSTATION', (team) => <span className="tr-workstation"><Monitor size={13} /> {team.workstation}</span>),
-    column('account', 'ACCOUNT', (team) => <StatusBadge tone={team.account === 'Enabled' ? 'success' : 'danger'}>{team.account}</StatusBadge>),
-    column('connection', 'CONNECTION', (team) => <StatusBadge tone={connectionTone(team.connection)}>{team.connection}</StatusBadge>),
-    column('competition', 'COMPETITION', (team) => <StatusBadge tone={competitionTone(team.competition)}>{team.competition}</StatusBadge>),
-    column('lastActivity', 'LAST ACTIVITY'), { key: 'actions', label: 'ACTIONS', render: (team) => <button type="button" className="tr-more" aria-label={`Actions for ${team.name}`} onClick={() => setDialog({ type: 'actions', team })}><Ellipsis size={19} /></button> },
+    column('name', 'TEAM', (team) => <div className="tr-team"><TeamEmblem team={team} /><div><strong>{team.name}</strong><small>{team.id} {team.account === 'Disabled' ? '· Account disabled' : ''}</small></div></div>),
+    column('member1', 'MEMBERS', (team) => <div className="tr-members"><span>{team.members[0]}</span><span>{team.members[1]}</span></div>),
+    column('workstation', 'COMPUTER', (team) => <span className="tr-workstation"><Monitor size={14} /> {team.workstation}</span>),
+    column('connection', 'STATUS', (team) => <StatusBadge tone={connectionTone(team.connection)}>{team.connection === 'Connected' ? 'Online' : team.connection === 'Reconnecting' ? 'Offline · reconnecting' : 'Offline'}</StatusBadge>),
+    { key: 'points', label: 'POINTS', render: (team) => <strong className="tr-points">{team.points.toLocaleString('en-US')}</strong> },
+    { key: 'actions', label: 'ACTIONS', render: (team) => <div className="tr-row-actions"><button type="button" className="adm-button" onClick={() => setDialog({ type: 'edit', team })}>Edit</button><RowMenu team={team} onAction={(type, selected) => setDialog({ type, team: selected })} /></div> },
   ];
 
   const onAction = (type, team) => setDialog({ type, team });
-  const confirm = () => {
-    const { type, team, password, workstation } = dialog;
-    run(() => {
-      if (type === 'disable' || type === 'enable') { adapter.setEnabled(team.id, type === 'enable'); setDialog(null); notify(`Account ${type === 'enable' ? 'enabled' : 'disabled'} in preview.`); }
-      else if (type === 'terminate') { adapter.terminate(team.id); setDialog(null); notify('Mock session marked offline. No real session was terminated.'); }
-      else if (type === 'delete') { adapter.remove(team.id); setDialog(null); notify('Team removed from the mock registry.'); }
-      else if (type === 'reassignConfirm') { adapter.reassign(team.id, workstation); setDialog(null); notify('Workstation reassigned in preview.'); }
-      else if (type === 'resetConfirm') { const updated = adapter.resetCredential(team.id); setDialog({ type: 'credential', team: updated, password }); notify('Fictional credential issued.'); }
+  const liveTeam = dialog?.team ? displayTeams.find((team) => team.id === dialog.team.id) : null;
+  const activeDialog = dialog?.team && liveTeam ? { ...dialog, team: liveTeam } : dialog;
+  const confirm = async () => {
+    const { type, team, password } = activeDialog;
+    await run(async () => {
+      if (type === 'disable' || type === 'enable') {
+        const updated = adapter.setEnabled(team.id, type === 'enable');
+        setDialog(null);
+        if (await auditTeam(type === 'enable' ? 'Enable team account' : 'Disable team account', team.id, team.account, updated.account)) notify(`Account ${type === 'enable' ? 'enabled' : 'disabled'} in simulated preview.`);
+      } else if (type === 'terminate') {
+        const updated = adapter.terminate(team.id);
+        setDialog(null);
+        if (await auditTeam('Disconnect team session', team.id, team.connection, updated.connection)) notify('Mock session marked offline. No real session was disconnected.');
+      } else if (type === 'delete') {
+        if (team.hasOfficialRecords) throw new Error('Teams with official competition records cannot be deleted.');
+        adapter.remove(team.id, { hasOfficialRecords: team.hasOfficialRecords });
+        setDialog(null);
+        if (await auditTeam('Delete team', team.id, teamAuditSummary(team), null)) notify('Team removed from the shared mock registry.');
+      } else if (type === 'resetConfirm') {
+        const updated = adapter.resetCredential(team.id);
+        setDialog({ type: 'credential', team: updated, password });
+        await auditTeam('Reset team password', team.id, null, 'New one-time fictional credential issued.');
+      }
     });
   };
-  const markDistributed = () => run(() => {
-    const updated = adapter.markDistributed(dialog.team.id);
-    setDialog((current) => ({ ...current, team: updated }));
-    notify('Credential distribution confirmed in preview.');
-  });
+  const markDistributed = async () => {
+    const team = activeDialog.team;
+    await run(async () => {
+      const updated = adapter.markDistributed(team.id);
+      setDialog((current) => ({ ...current, team: updated }));
+      if (await auditTeam('Confirm credential distribution', team.id, Boolean(team.distributed), Boolean(updated.distributed))) notify('Credential distribution confirmed in preview.');
+    });
+  };
+  const saveEdit = async (fields) => {
+    const before = activeDialog.team;
+    const updated = adapter.update(before.id, fields);
+    refresh();
+    close();
+    const identityChanged = before.name !== updated.name || before.workstation !== updated.workstation || before.members.some((member, index) => member !== updated.members[index]);
+    const musicChanged = Boolean(before.musicMuted) !== Boolean(updated.musicMuted);
+    let audited = true;
+    if (musicChanged) audited = (await auditTeam('Update participant music', before.id, Boolean(before.musicMuted), Boolean(updated.musicMuted))) && audited;
+    if (identityChanged) audited = (await auditTeam('Edit team identity', before.id, teamAuditSummary(before), teamAuditSummary(updated))) && audited;
+    if (audited) notify(identityChanged || musicChanged ? 'Team details saved in the shared mock registry.' : 'No team settings changed in the mock registry.');
+  };
+  const createTeam = async (fields) => {
+    const created = adapter.create(fields);
+    refresh();
+    setDialog({ type: 'credential', team: created, password: fields.password });
+    if (await auditTeam('Create team', created.id, null, teamAuditSummary(created))) notify('Fictional team created. Issue its one-time credential.');
+  };
 
   return <div className="tr-page">
-    <div className="adm-page-head tr-page-head"><div><p>MANAGEMENT <span>/</span> TEAM REGISTRY</p><h1>Teams Management</h1><span>Manage team identities, credentials and workstation assignments.</span></div><div className="tr-head-actions"><button type="button" className="adm-button" onClick={() => { try { downloadRoster(teams); notify('Fictional roster exported without passwords.'); } catch { notify('The roster could not be exported in this browser.', true); } }}><Download size={15} /> Export roster</button><button type="button" className="adm-button adm-button--primary" onClick={() => setDialog({ type: 'create' })}><Plus size={16} /> Add team</button></div></div>
+    <div className="adm-page-head tr-page-head"><div><p>MANAGEMENT <span>/</span> TEAM REGISTRY</p><h1>Teams Management</h1><span>Manage teams, computers and simulated sessions.</span></div><div className="tr-head-actions"><button type="button" className="adm-button adm-button--primary" onClick={() => setDialog({ type: 'create' })}><Plus size={16} /> New Team</button></div></div>
     <div className="tr-metrics">{stats.map((stat) => <StatCard key={stat.label} {...stat} />)}</div>
     <section className="adm-panel tr-registry">
       <header className="adm-panel__head"><div className="adm-panel__title"><span><Users size={17} /></span><div><h2>Team registry</h2><small>ADMINISTRATOR-MANAGED ACCOUNTS</small></div></div><span className="adm-panel__tag">FICTIONAL DATA</span></header>
-      <div className="tr-toolbar"><SearchField label="Search team registry" value={query} onChange={setFilter(setQuery)} placeholder="Search team, member, ID or PC..." /><FilterSelect label="Connection status" value={connection} onChange={setFilter(setConnection)} options={CONNECTIONS} /><FilterSelect label="Account status" value={account} onChange={setFilter(setAccount)} options={ACCOUNTS} /><FilterSelect label="Competition status" value={competition} onChange={setFilter(setCompetition)} options={COMPETITIONS} /></div>
-      <div className="tr-table-note">SCROLL TABLE HORIZONTALLY FOR ADDITIONAL FIELDS <span>·</span> ACTIONS STAY VISIBLE</div>
+      <div className="tr-toolbar"><SearchField label="Search team registry" value={query} onChange={setFilter(setQuery)} placeholder="Search team, member or computer..." /><details className="tr-filter-more"><summary>Filters &amp; export</summary><div><FilterSelect label="Connection status" value={connection} onChange={setFilter(setConnection)} options={CONNECTIONS} /><FilterSelect label="Account status" value={account} onChange={setFilter(setAccount)} options={ACCOUNTS} /><FilterSelect label="Competition status" value={competition} onChange={setFilter(setCompetition)} options={COMPETITIONS} /><button type="button" className="adm-button" onClick={() => { try { downloadRoster(displayTeams); notify('Fictional roster exported without passwords.'); } catch { notify('The roster could not be exported in this browser.', true); } }}><Download size={14} /> Export roster</button></div></details></div>
       <DataTable columns={columns} rows={rows} emptyMessage="Try a different search or filter." />
       <Pagination page={activePage} pageCount={pageCount} onChange={setPage} from={(activePage - 1) * pageSize + 1} to={Math.min(activePage * pageSize, filtered.length)} total={filtered.length} />
     </section>
-    <p className="tr-footnote"><ShieldCheck size={14} /> MOCK REGISTRY · CHANGES ARE TEMPORARY · OFFICIAL STATISTICS ARE READ ONLY</p>
-    {dialog?.type === 'create' && <TeamForm key="create" nextId={adapter.nextId()} teams={teams} onClose={close} onSave={(fields) => { const created = adapter.create(fields); refresh(); setDialog({ type: 'credential', team: created, password: fields.password }); notify('Fictional team created. Issue its one-time credential.'); }} />}
-    {dialog?.type === 'edit' && <TeamForm key={`edit-${dialog.team.id}`} team={dialog.team} teams={teams} onClose={close} onSave={(fields) => { adapter.update(dialog.team.id, fields); refresh(); close(); notify('Team identity updated in preview.'); }} />}
-    {dialog?.type === 'details' && <TeamDetails team={dialog.team} onClose={close} onAction={onAction} />}
-    {dialog?.type === 'actions' && <ActionsDialog team={dialog.team} onClose={close} onAction={onAction} />}
-    {dialog?.type === 'reset' && <ResetForm team={dialog.team} onClose={close} onNext={(password) => setDialog({ ...dialog, type: 'resetConfirm', password })} />}
-    {dialog?.type === 'reassign' && <ReassignForm team={dialog.team} teams={teams} onClose={close} onNext={(workstation) => setDialog({ ...dialog, type: 'reassignConfirm', workstation })} />}
-    {dialog?.type === 'credential' && <CredentialDialog team={dialog.team} password={dialog.password} onClose={close} onDistributed={markDistributed} notify={notify} />}
-    {dialog?.type === 'distribution' && <DistributionDialog team={dialog.team} onClose={close} onDistributed={markDistributed} onReset={() => setDialog({ type: 'reset', team: dialog.team })} />}
-    {dialog?.type === 'delete' && dialog.team.hasOfficialRecords && <Modal title="Deletion unavailable" onClose={close}><div className="adm-modal__body"><p>This team has official competition records. Deletion is blocked in this preview; a future backend must enforce the applicable retention policy.</p></div><footer><button className="adm-button" type="button" onClick={close}>Close</button></footer></Modal>}
-    {dialog && actionText[dialog.type] && !(dialog.type === 'delete' && dialog.team.hasOfficialRecords) && <ConfirmDialog title={actionText[dialog.type][0]} confirmLabel={actionText[dialog.type][1]} description={`${dialog.team.name}: ${actionText[dialog.type][2]}${dialog.type === 'reassignConfirm' ? ` New workstation: ${dialog.workstation}.` : ''}`} onClose={close} onConfirm={confirm} />}
+    <p className="tr-footnote"><ShieldCheck size={14} /> MOCK REGISTRY · SIMULATED SESSIONS AND ACCOUNTS · OFFICIAL POINTS ARE READ ONLY</p>
+    {dialog?.type === 'create' && <TeamForm key="create" nextId={adapter.nextId()} teams={displayTeams} onClose={close} onSave={createTeam} />}
+    {dialog?.type === 'edit' && activeDialog?.team && <TeamForm key={`edit-${activeDialog.team.id}`} team={activeDialog.team} teams={displayTeams} onClose={close} onAction={onAction} onSave={saveEdit} />}
+    {dialog?.type === 'details' && activeDialog?.team && <TeamDetails team={activeDialog.team} onClose={close} onAction={onAction} />}
+    {dialog?.type === 'actions' && activeDialog?.team && <ActionsDialog team={activeDialog.team} onClose={close} onAction={onAction} />}
+    {dialog?.type === 'reset' && activeDialog?.team && <ResetForm team={activeDialog.team} onClose={close} onNext={(password) => setDialog({ ...dialog, type: 'resetConfirm', password })} />}
+    {dialog?.type === 'credential' && activeDialog?.team && <CredentialDialog team={activeDialog.team} password={dialog.password} onClose={close} onDistributed={markDistributed} notify={notify} />}
+    {dialog?.type === 'distribution' && activeDialog?.team && <DistributionDialog team={activeDialog.team} onClose={close} onDistributed={markDistributed} onReset={() => setDialog({ type: 'reset', team: activeDialog.team })} />}
+    {dialog?.type === 'delete' && activeDialog?.team?.hasOfficialRecords && <Modal title="Deletion unavailable" onClose={close}><div className="adm-modal__body"><p>This team has official competition records. Deletion is blocked in this preview; a future backend must enforce the applicable retention policy.</p></div><footer><button className="adm-button" type="button" onClick={close}>Close</button></footer></Modal>}
+    {activeDialog && actionText[activeDialog.type] && !(activeDialog.type === 'delete' && activeDialog.team?.hasOfficialRecords) && <ConfirmDialog title={actionText[activeDialog.type][0]} confirmLabel={actionText[activeDialog.type][1]} description={`${activeDialog.team.name}: ${actionText[activeDialog.type][2]}`} note="Browser-local mock action only. No backend, real account, credential or device session is changed." onClose={close} onConfirm={confirm} />}
     <Toast message={notice?.message} tone={notice?.tone} onDismiss={() => setNotice(null)} />
   </div>;
 }

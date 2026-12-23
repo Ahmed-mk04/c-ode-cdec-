@@ -7,6 +7,8 @@
 .wr--terminated { --wr-accent: #e29589; --wr-soft: #cb8c82; }
 .wr *, .wr *::before, .wr *::after { box-sizing: border-box; }
 .wr__wrap { position: relative; z-index: 1; display: flex; flex-direction: column; width: min(1500px, 92%); min-height: 100dvh; margin: auto; padding: 22px 0 20px; }
+.wr.wr--shared { position: fixed; inset: 0 0 76px; min-height: 0; overflow-y: auto; }
+.wr--shared .wr__wrap { min-height: 100%; }
 .wr-header, .wr-header__brand { display: flex; align-items: center; }
 .wr-header { justify-content: space-between; gap: 15px; padding-bottom: 17px; border-bottom: 1px solid #a5c3ca24; }
 .wr-header__brand { gap: 20px; min-width: 0; }

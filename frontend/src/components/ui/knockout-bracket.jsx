@@ -21,7 +21,7 @@ function TeamRow({ match, side, lower, trace }) {
   const eliminated = lower && match.winner && !won;
   const arrival = outcome === "loser";
   const name = team?.name ?? (source ? `${arrival ? "Loser" : "Winner"} of ${source}` : "To be decided");
-  return <div className={cn("kb-team", won && "kb-won", eliminated && "kb-out", team?.id === trace && "kb-traced")}>
+  return <div className={cn("kb-team", won && "kb-won", eliminated && "kb-out", team && trace != null && String(team.id) === String(trace) && "kb-traced")}>
     <div className="kb-team-name">
       <span>{name}</span>
       {won && <Crown size={14} aria-label="Winner" />}
@@ -56,7 +56,7 @@ export function MatchCard({ match, lower, trace }) {
 
 // Equal-height slots center each card on its feeders. A two-to-one round
 // uses the original bracket pocket; one-to-one crossovers use a single thread.
-export function KnockoutBracket({ rounds, lower = false, trace }) {
+export function KnockoutBracket({ rounds, lower = false, trace, onMatchSelect }) {
   const reduce = useReducedMotion();
   return (
     <>
@@ -72,10 +72,12 @@ export function KnockoutBracket({ rounds, lower = false, trace }) {
             <h3>{round.name}<small>{round.matches.length}</small></h3>
             <div className="kb-slots">
               {round.matches.map(match => {
-                const traced = trace > 0 && [match.home, match.away].some(slot => slot.team?.id === trace);
+                const traced = trace != null && [match.home, match.away].some(slot => slot.team && String(slot.team.id) === String(trace));
                 return <div key={match.id} className={cn("kb-slot", traced && "kb-path")}>
                   {previous && <span className={cn("kb-thread", paired && "kb-pair")} aria-hidden="true" />}
-                  <motion.article id={match.id} tabIndex={-1} aria-label={`Match ${match.id}, ${round.name}`}
+                  <motion.article id={match.id} tabIndex={onMatchSelect ? 0 : -1} role={onMatchSelect ? "button" : undefined} aria-label={`Match ${match.id}, ${round.name}`}
+                    onClick={onMatchSelect ? (event) => { if (!event.target.closest("a")) onMatchSelect(match); } : undefined}
+                    onKeyDown={onMatchSelect ? (event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); onMatchSelect(match); } } : undefined}
                     className={cn("kb-card", !match.advanceTo && "kb-final")}
                     initial={reduce ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}

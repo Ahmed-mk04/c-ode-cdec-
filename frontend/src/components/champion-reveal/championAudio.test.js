@@ -4,11 +4,12 @@ import { CHAMPION_AUDIO_ASSETS, createChampionAudio } from './championAudio.js';
 
 const saved = { window: globalThis.window, Audio: globalThis.Audio, BroadcastChannel: globalThis.BroadcastChannel };
 let clips;
+let ramps;
 class Param {
   constructor(value = 1) { this.value = value; }
   cancelScheduledValues() {}
   setValueAtTime(value) { this.value = value; }
-  linearRampToValueAtTime(value) { this.value = value; }
+  linearRampToValueAtTime(value, time) { ramps.push({ value, time }); this.value = value; }
 }
 class Node {
   constructor() { this.gain = new Param(); }
@@ -36,6 +37,7 @@ class Media {
 
 beforeEach(() => {
   clips = [];
+  ramps = [];
   globalThis.window = { AudioContext: Context, setTimeout, clearTimeout };
   globalThis.Audio = Media;
   globalThis.BroadcastChannel = undefined;
@@ -103,6 +105,28 @@ test('champion music continues into podium and reset stops it', async () => {
   assert.equal(music.paused, false);
   c.setStage('standby');
   assert.equal(music.paused, true);
+  c.dispose();
+});
+
+test('closing fades podium music without announcing and can return to podium', async () => {
+  const c = createChampionAudio();
+  await c.unlock();
+  c.setStage('champion');
+  const music = clips.find((clip) => clip.src === CHAMPION_AUDIO_ASSETS.music.champion);
+  c.setStage('podium');
+  assert.equal(music.paused, false);
+  assert.equal(music.plays, 1);
+  ramps = [];
+  c.setStage('closing');
+  assert.equal(music.paused, false, 'music continues during the fade');
+  assert.ok(ramps.some(({ value, time }) => value === 0 && time === 1.5), 'music fades over 1.5 seconds');
+  assert.equal(clips.filter((clip) => Object.values(CHAMPION_AUDIO_ASSETS.announcer).includes(clip.src)).length, 0);
+  await new Promise((resolve) => setTimeout(resolve, 1600));
+  assert.equal(music.paused, true);
+  c.setStage('podium');
+  const restored = clips.find((clip) => clip.src === CHAMPION_AUDIO_ASSETS.music.champion);
+  assert.ok(restored);
+  assert.equal(restored.paused, false);
   c.dispose();
 });
 

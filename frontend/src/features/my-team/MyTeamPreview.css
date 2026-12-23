@@ -49,6 +49,7 @@
 .myteam button, .myteam select { font: inherit; }
 .myteam :focus-visible { outline: 2px solid var(--mt-yellow); outline-offset: 3px; }
 .myteam__wrap { position: relative; width: min(1350px, 92%); margin: auto; padding-bottom: 34px; }
+.myteam--shared .myteam__wrap { padding-bottom: 96px; }
 .myteam__header { padding: 25px 0 21px; animation: mt-enter .4s ease-out both; }
 .myteam__top, .myteam__heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .myteam__logo { display: block; width: 106px; height: auto; }

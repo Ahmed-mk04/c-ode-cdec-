@@ -1,0 +1,3 @@
+.clb-admin-edit { border: 1px solid #a3c3ce55; border-radius: 4px; padding: 4px 7px; color: #e4d870; background: #102b33; font: 600 10px "JetBrains Mono", monospace; cursor: pointer; }
+.clb-admin-edit:focus-visible { outline: 2px solid #f4e542; outline-offset: 2px; }
+.clb-storage-error { position: fixed; z-index: 200; top: 0; left: 0; right: 0; margin: 0; padding: 12px; color: #fff; background: #7b2424; text-align: center; }

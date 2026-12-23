@@ -1,0 +1,5 @@
+.adm-shell.adm-settings { position: fixed; inset: 0 0 76px; display: block; min-height: 0; overflow-y: auto; }
+.adm-settings__header { max-width: 1600px; margin: auto; padding: 20px 28px 0; }
+.adm-settings__header nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.adm-settings__header nav a { text-decoration: none; }
+.adm-settings__header nav a[aria-current="page"] { color: #f4e542; border-color: #f4e542; }

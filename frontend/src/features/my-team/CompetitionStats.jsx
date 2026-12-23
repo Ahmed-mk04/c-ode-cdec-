@@ -4,14 +4,14 @@ import StatTile from './StatTile';
 
 const number = (value) => Number.isFinite(value) ? value.toLocaleString('en-US') : '—';
 
-export default function CompetitionStats({ statistics, competition }) {
+export default function CompetitionStats({ statistics, competition, sharedMock = false }) {
   const { rank, rankTotal, points, solved, submissions, progress } = statistics;
   const pending = competition.state === 'before-competition';
 
   return (
     <DossierPanel
       icon={Activity}
-      kicker="OFFICIAL COMPETITION RECORD"
+      kicker={sharedMock ? 'SHARED MOCK COMPETITION RECORD' : 'OFFICIAL COMPETITION RECORD'}
       title="Investigation statistics"
       aside={<span className="mt-section-tag">{competition.phaseLabel}</span>}
       className="mt-stats"
@@ -19,9 +19,9 @@ export default function CompetitionStats({ statistics, competition }) {
       <div className="mt-stats__body">
         <div className="mt-stats__grid">
           <StatTile icon={Trophy} label="GLOBAL RANK" value={rank == null ? '—' : `#${String(rank).padStart(2, '0')}`} note={rank == null ? 'Awaiting standings' : `of ${rankTotal} teams`} tone="gold" />
-          <StatTile icon={Crosshair} label="TOTAL POINTS" value={number(points)} unit="PTS" note={pending ? 'Competition not started' : 'Official points earned'} />
-          <StatTile icon={FileCheck2} label="CASES SOLVED" value={number(solved)} note="Official challenges" />
-          <StatTile icon={Send} label="SUBMISSIONS" value={number(submissions)} note="Official attempts" />
+          <StatTile icon={Crosshair} label="TOTAL POINTS" value={number(points)} unit="PTS" note={sharedMock ? 'Shared mock standings' : pending ? 'Competition not started' : 'Official points earned'} />
+          <StatTile icon={FileCheck2} label="CASES SOLVED" value={number(solved)} note={sharedMock ? 'Mock competition challenges' : 'Official challenges'} />
+          <StatTile icon={Send} label="SUBMISSIONS" value={number(submissions)} note={sharedMock ? 'Mock competition attempts' : 'Official attempts'} />
         </div>
         <div className="mt-progress">
           <div className="mt-progress__heading">

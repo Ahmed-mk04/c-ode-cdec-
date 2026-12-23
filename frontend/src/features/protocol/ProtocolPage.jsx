@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Activity, ArrowRight, BookOpen, Clock3, Crosshair, FileText, Fingerprint, Gavel, LockKeyhole, Scale, ShieldCheck, Swords, Users } from 'lucide-react';
+import { Fragment, useState } from 'react';
+import { Activity, ArrowRight, BookOpen, Clock3, Crosshair, FileText, Fingerprint, Gavel, LockKeyhole, Pencil, Scale, ShieldCheck, Swords, Users } from 'lucide-react';
 import logo from '../../assets/logos/c-ode-full-logo.svg';
 import ProtocolVisual from './ProtocolVisual';
 import { getPublishedDocument } from './rulesData';
@@ -7,8 +7,8 @@ import './ProtocolPage.css';
 
 const ICONS = { team: Users, format: Swords, scoring: Activity, time: Clock3, submission: FileText, tie: Scale, fair: ShieldCheck };
 
-/** Read-only view: accepts a published document; no authoring or navigation. */
-export default function ProtocolPage({ document, settings, preview = false }) {
+/** Displays published content; optional controls are supplied by an authorized host. */
+export default function ProtocolPage({ document, settings, preview = false, onEdit, hasChanges = false, onPublish, publishError = '' }) {
   const allowPreview = import.meta.env.DEV && preview;
   const published = getPublishedDocument(document, settings);
   const [selected, setSelected] = useState(null);
@@ -38,14 +38,17 @@ export default function ProtocolPage({ document, settings, preview = false }) {
       </header>
 
       {!published || !section ? <section className="pr-unavailable"><LockKeyhole size={25} /><h2>RULEBOOK UNAVAILABLE</h2><p>No published regulations are available.</p></section> : <>
-        <div className="pr-directory-head"><div><span>01 — {total}</span><h2>PROTOCOL <b>DIRECTORY</b></h2></div><p>SELECT A CLASSIFIED FILE TO REVIEW ITS REGULATIONS</p><span className="pr-directory-head__right"><span /> READ-ONLY ACCESS</span></div>
+        <div className="pr-directory-head"><div><span>01 — {total}</span><h2>PROTOCOL <b>DIRECTORY</b></h2></div><p>SELECT A CLASSIFIED FILE TO REVIEW ITS REGULATIONS</p><span className="pr-directory-head__right"><span /> {onEdit ? 'ADMIN // MOCK' : 'READ-ONLY ACCESS'}</span></div>
+        {onEdit && hasChanges && <div className="pr-admin-publish"><span role="status">UNPUBLISHED CHANGES · LOCAL MOCK</span><button type="button" onClick={onPublish}>Publish Changes</button></div>}
+        {onEdit && publishError && <p className="pr-admin-error" role="alert">{publishError}</p>}
         <div className="pr-layout">
           <nav className="pr-directory" aria-label="Protocol file directory">
             {published.sections.map((item) => {
               const Icon = ICONS[item.icon] || BookOpen;
-              return <button key={item.id} type="button" className={`pr-file${section.id === item.id ? ' is-active' : ''}`} aria-current={section.id === item.id ? 'true' : undefined} aria-controls="protocol-article" onClick={() => openSection(item.id)}>
+              const directoryButton = <button type="button" className={`pr-file${section.id === item.id ? ' is-active' : ''}`} aria-current={section.id === item.id ? 'true' : undefined} aria-controls="protocol-article" onClick={() => openSection(item.id)}>
                 <span className="pr-file__number">{item.number}</span><span className="pr-file__icon"><Icon size={18} /></span><span className="pr-file__copy"><small>{item.file}</small><strong>{item.title}</strong></span><ArrowRight className="pr-file__arrow" size={15} />
               </button>;
+              return onEdit ? <div className="pr-admin-file" key={item.id}>{directoryButton}<button className="pr-admin-edit" type="button" onClick={() => onEdit(item)} aria-label={`Edit ${item.title}`}><Pencil size={12} /> Edit</button></div> : <Fragment key={item.id}>{directoryButton}</Fragment>;
             })}
           </nav>
 

@@ -20,6 +20,8 @@
   overscroll-behavior: none;
 }
 
+.bip-shell.wr-presentation { bottom: 76px; }
+
 .bip-shell *,
 .bip-shell *::before,
 .bip-shell *::after {
