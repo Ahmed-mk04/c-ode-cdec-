@@ -1,0 +1,2759 @@
+{
+  "capturedAt": "2026-12-24T18:57:24.319Z",
+  "commit": "b4f4b24df5fdfc615d9fbd449fb1efad8126b196",
+  "branch": "master",
+  "browser": "159.0.8154.112",
+  "baseUrl": "http://localhost:3014",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "locale": "en-US",
+  "timezoneId": "UTC",
+  "colorScheme": "dark",
+  "reducedMotion": "no-preference",
+  "externalRequests": "blocked",
+  "audio": "browser muted; not listening verification",
+  "fixtures": "isolated contexts; built-in fictional data plus one synthetic public visual case",
+  "protectedFiles": [
+    {
+      "path": "frontend/.gitignore",
+      "bytes": 42,
+      "sha256": "28c5cefa5ad87f7116a693595c9cdae71e79d5f150f5dc23647b0ffce670fd88",
+      "lfSha256": "28c5cefa5ad87f7116a693595c9cdae71e79d5f150f5dc23647b0ffce670fd88"
+    },
+    {
+      "path": "frontend/.prettierrc",
+      "bytes": 106,
+      "sha256": "b1ad33ba1ec4e174d44228a7cd42c08f6cb5274b54d31896805a2d0a8d24d735"
+    },
+    {
+      "path": "frontend/eslint.config.js",
+      "bytes": 727,
+      "sha256": "5e81608f5012ee6814184685c0113a63061718dba0bfb669ea61fbf44bd39f1a",
+      "lfSha256": "5e81608f5012ee6814184685c0113a63061718dba0bfb669ea61fbf44bd39f1a"
+    },
+    {
+      "path": "frontend/index.html",
+      "bytes": 304,
+      "sha256": "ae293a24b0e0487008edeeac84320a22fea9ef3c2430296fdcf4a6803244d978",
+      "lfSha256": "871b4afeda821817fbfd75ebb78324185ffb304800aa70ba71d2611e073bbdd7"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "bytes": 200728,
+      "sha256": "4fccba8fc29ca2a2288f0af73e4547bd529109210da036f30a7fabbc495eb4c5",
+      "lfSha256": "4fccba8fc29ca2a2288f0af73e4547bd529109210da036f30a7fabbc495eb4c5"
+    },
+    {
+      "path": "frontend/package.json",
+      "bytes": 787,
+      "sha256": "55075751d73979e090d2386db0f8803bc02a2f8a6a2940b4bdff59ccdc797a06",
+      "lfSha256": "55075751d73979e090d2386db0f8803bc02a2f8a6a2940b4bdff59ccdc797a06"
+    },
+    {
+      "path": "frontend/postcss.config.js",
+      "bytes": 81,
+      "sha256": "e32657baf631d7c5f4dc67b4b2ee0ec8e7d5b3c41860e09cddce7c0377cd80bc",
+      "lfSha256": "e32657baf631d7c5f4dc67b4b2ee0ec8e7d5b3c41860e09cddce7c0377cd80bc"
+    },
+    {
+      "path": "frontend/public/audio/championship/announcer/ceremony-intro.mp3",
+      "bytes": 77541,
+      "sha256": "c44edf0e472ead280f7d0640dabeca1663d1206a022730b83cd9c3e05d639f13"
+    },
+    {
+      "path": "frontend/public/audio/championship/announcer/champion-announcement.mp3",
+      "bytes": 80466,
+      "sha256": "bda0b2d370f283e781bdb4ebb090e809b86a064c4488a04b8126125879f64e49"
+    },
+    {
+      "path": "frontend/public/audio/championship/announcer/champion-build-up.mp3",
+      "bytes": 53334,
+      "sha256": "ec8d930c4a8ff4d1401ed548dbba35fbb30dae0f731d3e5b7abc7ae4426e2467"
+    },
+    {
+      "path": "frontend/public/audio/championship/announcer/champion-celebration.mp3",
+      "bytes": 39541,
+      "sha256": "ef7a9aa33016d03a808a08f21c5ace7b8626404e424b631e082ec6f83d9f6708"
+    },
+    {
+      "path": "frontend/public/audio/championship/announcer/champion-impact.mp3",
+      "bytes": 28256,
+      "sha256": "3d4027a66d59919140f12cd693e42b302bfdbe3eb6429255ef4eac5819f17a11"
+    },
+    {
+      "path": "frontend/public/audio/championship/announcer/second-celebration.mp3",
+      "bytes": 50826,
+      "sha256": "41913211ae5e9204fd11168fba50262c312820a2655018358c7d8f6ce9083990"
+    },
+    {
+      "path": "frontend/public/audio/championship/announcer/second-place.mp3",
+      "bytes": 54588,
+      "sha256": "75390102e378b0b343ab65e5fd78cdf9761957b8273d91a23c59b015dadca519"
+    },
+    {
+      "path": "frontend/public/audio/championship/announcer/third-celebration.mp3",
+      "bytes": 35779,
+      "sha256": "d5628d46ecbd8d8282a988fcb1ded630afcec2b5d1b401d0ab74e214945919b4"
+    },
+    {
+      "path": "frontend/public/audio/championship/announcer/third-place.mp3",
+      "bytes": 45392,
+      "sha256": "dd891e069573b81e70ddfaf2af9cf177e40edf493b76f8a8b090bcc1081da519"
+    },
+    {
+      "path": "frontend/public/audio/championship/music/bronze.mp3",
+      "bytes": 749236,
+      "sha256": "c1d20c98de0713017be453e5f1624f1e8a3d8a20d1be455a5ed0629294c2e843"
+    },
+    {
+      "path": "frontend/public/audio/championship/music/champion.mp3",
+      "bytes": 1801147,
+      "sha256": "4c5396e5cfdbf62265875f868c08626fffe9500b26ea4c544925cfebebe2e7cc"
+    },
+    {
+      "path": "frontend/public/audio/championship/music/silver.mp3",
+      "bytes": 763724,
+      "sha256": "c7d013511d216e7102c8f2f61a4dda601d12b01633c750ff0daca2e6cf6f3e17"
+    },
+    {
+      "path": "frontend/public/audio/conan-theme.mp3",
+      "bytes": 3743555,
+      "sha256": "ad495d4cbc0996928aaa178db7cf6f32da7977fa8c2d6dd5c220ad505a37d48c"
+    },
+    {
+      "path": "frontend/public/fonts/barlow-condensed-LICENSE.txt",
+      "bytes": 6167,
+      "sha256": "046ee27d8bddc6b6ee08eee53c96dbf3ec1f6df561644e018507dd8ffcb11d31",
+      "lfSha256": "046ee27d8bddc6b6ee08eee53c96dbf3ec1f6df561644e018507dd8ffcb11d31"
+    },
+    {
+      "path": "frontend/public/fonts/barlow-condensed-latin-700.woff2",
+      "bytes": 22444,
+      "sha256": "3787a5a419171630e6890cfa47c4da067474d005cd0ff8dc11ec090fdc3ee2b8"
+    },
+    {
+      "path": "frontend/public/fonts/inter-LICENSE.txt",
+      "bytes": 4477,
+      "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+      "lfSha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+    },
+    {
+      "path": "frontend/public/fonts/inter-latin-wght.woff2",
+      "bytes": 48368,
+      "sha256": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90"
+    },
+    {
+      "path": "frontend/public/fonts/jetbrains-mono-OFL.txt",
+      "bytes": 4399,
+      "sha256": "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697",
+      "lfSha256": "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697"
+    },
+    {
+      "path": "frontend/public/fonts/jetbrains-mono-latin-wght.woff2",
+      "bytes": 31432,
+      "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be"
+    },
+    {
+      "path": "frontend/public/images/battle-intro/phantom-crest.svg",
+      "bytes": 2547,
+      "sha256": "9e0bf79ca2714370e8b7bc092b4e73cf175db85e5086c78c11afe5a57d394a51",
+      "lfSha256": "9e0bf79ca2714370e8b7bc092b4e73cf175db85e5086c78c11afe5a57d394a51"
+    },
+    {
+      "path": "frontend/public/images/battle-intro/shadow-crest.svg",
+      "bytes": 1929,
+      "sha256": "e3d22760b0da939237da288bb6123cac8a85bc93b15544382f1777b0b10a32a2",
+      "lfSha256": "e3d22760b0da939237da288bb6123cac8a85bc93b15544382f1777b0b10a32a2"
+    },
+    {
+      "path": "frontend/public/images/deck/ace-victory.webp",
+      "bytes": 292560,
+      "sha256": "d29c30b3fd75b74c3bfb29bc1131db2ab0c068a848434b088206dc075fcbf8a0"
+    },
+    {
+      "path": "frontend/public/images/deck/deck-back.webp",
+      "bytes": 231968,
+      "sha256": "81cdb631915fe88e8aa2c7f9cc9843b4f2dcd6c56efe3084a346ab95d640f870"
+    },
+    {
+      "path": "frontend/public/images/deck/jack-challenges.webp",
+      "bytes": 299706,
+      "sha256": "a95f223640e36be68679e5cf43d7d595547f664387a87c135088fb64dd551394"
+    },
+    {
+      "path": "frontend/public/images/deck/king-teams.webp",
+      "bytes": 302064,
+      "sha256": "c3bf3e29704fbf84f879f747ae0704c80b02e4452c60712f7ebc561278eef85a"
+    },
+    {
+      "path": "frontend/public/images/deck/nine-tournament.webp",
+      "bytes": 155564,
+      "sha256": "f41eac391f99b7ef8fa134459e15c4614a223e6f4a3ceee84fa2fc779988da55"
+    },
+    {
+      "path": "frontend/public/images/deck/queen-rules.webp",
+      "bytes": 307602,
+      "sha256": "4631f2aa0657f0b0cc69bff07c5cda068674ba1ddae66c3cbb37f7a604f07311"
+    },
+    {
+      "path": "frontend/public/images/deck/ten-scoring.webp",
+      "bytes": 275148,
+      "sha256": "7a17477540b19cbe52d7fab52d1b2dda52acee46f9da2d9b536258117f83a47d"
+    },
+    {
+      "path": "frontend/public/images/hero/case-files.webp",
+      "bytes": 74136,
+      "sha256": "4e1123f50f19cb55c7d1a8734e96384f107a7f14c64967be81aad4a2dc8767a6"
+    },
+    {
+      "path": "frontend/public/images/hero/crime-scene.webp",
+      "bytes": 68050,
+      "sha256": "0b44cf93cc49ce1d09687f867595efc797a059d37ef38cf0218f12c536d2f6a1"
+    },
+    {
+      "path": "frontend/public/images/hero/encrypted-code.webp",
+      "bytes": 61508,
+      "sha256": "07968fddb46cfef1aa2d8ef282644fdd237babe3bd0d3823211bacec3694848c"
+    },
+    {
+      "path": "frontend/public/images/hero/evidence-board.webp",
+      "bytes": 106380,
+      "sha256": "512fbc2673879f1c7abe686e7db8d3dcade290cd59327d941bd13db8654088eb"
+    },
+    {
+      "path": "frontend/public/images/hero/fingerprint.webp",
+      "bytes": 79180,
+      "sha256": "a657c81448676b31dca463ce511721e3e31bdbfa49a0920f89ddf1716141d405"
+    },
+    {
+      "path": "frontend/public/images/hero/mystery-alley.webp",
+      "bytes": 81270,
+      "sha256": "9d81f550fd44ad67ac82b8b80fcfe8a304d711b695789c4bccd2c70c78e29ae2"
+    },
+    {
+      "path": "frontend/public/images/login/crime-scene.jpg",
+      "bytes": 221376,
+      "sha256": "73138a0fcd0b5a1b5387321d22ea46eea54ba5cdebe4f80c06eb550d8245d5a5"
+    },
+    {
+      "path": "frontend/public/images/login/investigation-board.jpg",
+      "bytes": 243793,
+      "sha256": "dd9026e0f8c85ca7130237174fc996ab5b1d1d221b4821e34580021241b5504f"
+    },
+    {
+      "path": "frontend/public/images/login/investigation-room.jpg",
+      "bytes": 100745,
+      "sha256": "a1c28fc760a728f62aa988f9badc0423d70f4b97b1be7903bddbd63dfad44586"
+    },
+    {
+      "path": "frontend/public/images/mobius/1.webp",
+      "bytes": 52792,
+      "sha256": "013b83e0fcb1eb0f83921f1a911f7a169d7fc703e120e14057e1d1013a0e206e"
+    },
+    {
+      "path": "frontend/public/images/mobius/10.webp",
+      "bytes": 42928,
+      "sha256": "9b86e0ce62a0eb2a4485f70e515c6f7ddfca4fb17a8e1b022c336214a030cc46"
+    },
+    {
+      "path": "frontend/public/images/mobius/2.webp",
+      "bytes": 16052,
+      "sha256": "92adf84f5871b74ae94b16b311ad6a165f0d08270f1762dca7e40c718a9d126e"
+    },
+    {
+      "path": "frontend/public/images/mobius/3.webp",
+      "bytes": 26846,
+      "sha256": "4ac17e6f92dd3bded1767847e5e21cd6ff2a7ca55858cd1d58120aff75e07c5c"
+    },
+    {
+      "path": "frontend/public/images/mobius/4.webp",
+      "bytes": 30304,
+      "sha256": "711c2010da00a9d0279c5c7a902dc8d47637a8ac95ff906b46b378ba45695272"
+    },
+    {
+      "path": "frontend/public/images/mobius/5.webp",
+      "bytes": 47436,
+      "sha256": "0bb86273fcf274b9e17e4ca17ccf292247d0a8aa2b7ee9559ca492986b101698"
+    },
+    {
+      "path": "frontend/public/images/mobius/6.webp",
+      "bytes": 15058,
+      "sha256": "48313669841b0be71ca58f815b9c9ce3d9c6ce8908ae863f66b521899cd7546c"
+    },
+    {
+      "path": "frontend/public/images/mobius/7.webp",
+      "bytes": 65312,
+      "sha256": "4911815a192f0bc4a475efeecf7ea61ddebc3fc82a2098bfbabd7ddbb933c694"
+    },
+    {
+      "path": "frontend/public/images/mobius/8.webp",
+      "bytes": 214130,
+      "sha256": "fa18732c87cef7739a273a702582710bcb465392da6719a38121d412159d5cd6"
+    },
+    {
+      "path": "frontend/public/images/mobius/9.webp",
+      "bytes": 167164,
+      "sha256": "385cd5ee73f7d7cd7eb86803f3c8c6e4c4350c24ececdda202e93faa2bb64091"
+    },
+    {
+      "path": "frontend/public/images/phase-leader/cipher-works.svg",
+      "bytes": 577,
+      "sha256": "d29344bd614d54c9d4cb02cb68d8a44239063b884194179d2a41b27b6ed4781a",
+      "lfSha256": "d29344bd614d54c9d4cb02cb68d8a44239063b884194179d2a41b27b6ed4781a"
+    },
+    {
+      "path": "frontend/src/App.jsx",
+      "bytes": 13783,
+      "sha256": "7e6091a886a5682bb16a26535cce725003ef22519022fa48d0ca876c76c0a8cc",
+      "lfSha256": "7e6091a886a5682bb16a26535cce725003ef22519022fa48d0ca876c76c0a8cc"
+    },
+    {
+      "path": "frontend/src/assets/c-ode-icon.svg",
+      "bytes": 681,
+      "sha256": "7a8726d8103d1df421c0380683042a5d66edde4122c81accc0c2471e8d40a3d7",
+      "lfSha256": "7a8726d8103d1df421c0380683042a5d66edde4122c81accc0c2471e8d40a3d7"
+    },
+    {
+      "path": "frontend/src/assets/logos/c-ode-full-logo.svg",
+      "bytes": 965,
+      "sha256": "367805c2d1b9a8785933cd94e082b66a1ee04893725132b6aac34d73bd8c31de",
+      "lfSha256": "367805c2d1b9a8785933cd94e082b66a1ee04893725132b6aac34d73bd8c31de"
+    },
+    {
+      "path": "frontend/src/assets/logos/cdec-logo-white.svg.svg",
+      "bytes": 2499,
+      "sha256": "b8b85418523a1864f35c3fa7bbb9bd8aece75773cc4a057ae0a2eaa71e4f07c6",
+      "lfSha256": "b8b85418523a1864f35c3fa7bbb9bd8aece75773cc4a057ae0a2eaa71e4f07c6"
+    },
+    {
+      "path": "frontend/src/assets/logos/cdec-logo.svg",
+      "bytes": 2779,
+      "sha256": "14d3aba633fd2c51c5fed0de66f11e25925c8b46d794f478342d6e8b97b94a30",
+      "lfSha256": "14d3aba633fd2c51c5fed0de66f11e25925c8b46d794f478342d6e8b97b94a30"
+    },
+    {
+      "path": "frontend/src/components/COdeHero.css",
+      "bytes": 1819,
+      "sha256": "cb22f9b7a0680ec76963a319ab9b2110a51149c002ebc2f2e4c5072fe39114d1",
+      "lfSha256": "cb22f9b7a0680ec76963a319ab9b2110a51149c002ebc2f2e4c5072fe39114d1"
+    },
+    {
+      "path": "frontend/src/components/COdeHero.jsx",
+      "bytes": 1445,
+      "sha256": "350afbc67b8e872280fb31d2042498f1752ee87f8b8d1654ce878dc0d62dbefa",
+      "lfSha256": "350afbc67b8e872280fb31d2042498f1752ee87f8b8d1654ce878dc0d62dbefa"
+    },
+    {
+      "path": "frontend/src/components/COdeNavBar.css",
+      "bytes": 1971,
+      "sha256": "d2524e7b45f2254ba636d7ceb29d8170b8d56d2de9a0425a952e5429e731de95",
+      "lfSha256": "d2524e7b45f2254ba636d7ceb29d8170b8d56d2de9a0425a952e5429e731de95"
+    },
+    {
+      "path": "frontend/src/components/COdeNavBar.jsx",
+      "bytes": 1176,
+      "sha256": "c37e73f82c4f0b49226b4fd3afbf5e496df7f358ee3c10b410c45ebc16b010e9",
+      "lfSha256": "c37e73f82c4f0b49226b4fd3afbf5e496df7f358ee3c10b410c45ebc16b010e9"
+    },
+    {
+      "path": "frontend/src/components/GlassLogoReveal.jsx",
+      "bytes": 41739,
+      "sha256": "b72158d5b26af3812d5ed37603cf8a244a4d099e3aa7b3c531c5c3a601a04728",
+      "lfSha256": "b72158d5b26af3812d5ed37603cf8a244a4d099e3aa7b3c531c5c3a601a04728"
+    },
+    {
+      "path": "frontend/src/components/GlassLogoRevealCOde.jsx",
+      "bytes": 1031,
+      "sha256": "0de534b78caac78a18f71e0577b457dcf4dc0c5b8717e884f4bbe1006ab6b3b4",
+      "lfSha256": "0de534b78caac78a18f71e0577b457dcf4dc0c5b8717e884f4bbe1006ab6b3b4"
+    },
+    {
+      "path": "frontend/src/components/HeroPreview.jsx",
+      "bytes": 2473,
+      "sha256": "9c0eed1980e88f235fb1d2bce33e674c62fc2bfe76cd5a29b3759d1e898959fd",
+      "lfSha256": "9c0eed1980e88f235fb1d2bce33e674c62fc2bfe76cd5a29b3759d1e898959fd"
+    },
+    {
+      "path": "frontend/src/components/HomeSections.css",
+      "bytes": 1214,
+      "sha256": "2e1229e0478f1d50112df2248f75e65bcea6a063123bd8e88ca1dada26bee665",
+      "lfSha256": "2e1229e0478f1d50112df2248f75e65bcea6a063123bd8e88ca1dada26bee665"
+    },
+    {
+      "path": "frontend/src/components/HomeSections.jsx",
+      "bytes": 14289,
+      "sha256": "d1f96fd05fa42d1dcaedfe4d03f8be293f2df87045551b1e14bfabc3c6f586e3",
+      "lfSha256": "d1f96fd05fa42d1dcaedfe4d03f8be293f2df87045551b1e14bfabc3c6f586e3"
+    },
+    {
+      "path": "frontend/src/components/IntroAnimation.jsx",
+      "bytes": 15855,
+      "sha256": "afc34f2f9685751809dd03d1fd599f154edefedb3433fec292b9a42bcdba6260",
+      "lfSha256": "afc34f2f9685751809dd03d1fd599f154edefedb3433fec292b9a42bcdba6260"
+    },
+    {
+      "path": "frontend/src/components/InvestigationDeck.css",
+      "bytes": 7450,
+      "sha256": "5fb4db4eb88eaf3a6cb4bfe6da8d765ece552b56422026b2f20ff115b141eb59",
+      "lfSha256": "5fb4db4eb88eaf3a6cb4bfe6da8d765ece552b56422026b2f20ff115b141eb59"
+    },
+    {
+      "path": "frontend/src/components/InvestigationDeck.jsx",
+      "bytes": 786,
+      "sha256": "6865bec1cd8197d2361c99869263f32c392b05c380a7829e9bcf9834dd040e4d",
+      "lfSha256": "6865bec1cd8197d2361c99869263f32c392b05c380a7829e9bcf9834dd040e4d"
+    },
+    {
+      "path": "frontend/src/components/MobiusPreview.jsx",
+      "bytes": 3488,
+      "sha256": "7b9de8ff76154c2a859af7f809b2975df55a45e39f8e4095cc9e96aab6d83a6a",
+      "lfSha256": "7b9de8ff76154c2a859af7f809b2975df55a45e39f8e4095cc9e96aab6d83a6a"
+    },
+    {
+      "path": "frontend/src/components/battle-intro/BattleIntro.css",
+      "bytes": 74529,
+      "sha256": "bb83b1942a5ecd01dc4af615aa35422e4a1ba93ce779bae334248693f908b328",
+      "lfSha256": "bb83b1942a5ecd01dc4af615aa35422e4a1ba93ce779bae334248693f908b328"
+    },
+    {
+      "path": "frontend/src/components/battle-intro/BattleIntro.jsx",
+      "bytes": 23601,
+      "sha256": "b3fdcf5fb2c08844fc48e7a6ba42a3e8a0040a224c675fc82e3331d518f98100",
+      "lfSha256": "b3fdcf5fb2c08844fc48e7a6ba42a3e8a0040a224c675fc82e3331d518f98100"
+    },
+    {
+      "path": "frontend/src/components/battle-intro/BattleIntroFight.css",
+      "bytes": 3577,
+      "sha256": "7477b69675ee2c7acfae84675860e8e6ab80039fbc88f32a73ca72d0061cf779",
+      "lfSha256": "7477b69675ee2c7acfae84675860e8e6ab80039fbc88f32a73ca72d0061cf779"
+    },
+    {
+      "path": "frontend/src/components/battle-intro/BattleIntroGraphics.jsx",
+      "bytes": 8998,
+      "sha256": "5b3ea159250b2dafd53bc9584d7e128063438d24496712e7dcd53f4f4a69ef86",
+      "lfSha256": "5b3ea159250b2dafd53bc9584d7e128063438d24496712e7dcd53f4f4a69ef86"
+    },
+    {
+      "path": "frontend/src/components/battle-intro/battleIntroAudio.js",
+      "bytes": 15535,
+      "sha256": "f6ba206a8d9c40dfcc219b4467cddfa585e2ecdf4a0458e4ead0213fb7ab0fdd",
+      "lfSha256": "f6ba206a8d9c40dfcc219b4467cddfa585e2ecdf4a0458e4ead0213fb7ab0fdd"
+    },
+    {
+      "path": "frontend/src/components/battle-victory/BattleVictory.css",
+      "bytes": 30080,
+      "sha256": "4d323eca54ded5b0b79652e9b235b7faa8d96b036aa0be447527e6a98d00fe8d",
+      "lfSha256": "4d323eca54ded5b0b79652e9b235b7faa8d96b036aa0be447527e6a98d00fe8d"
+    },
+    {
+      "path": "frontend/src/components/battle-victory/BattleVictory.jsx",
+      "bytes": 15626,
+      "sha256": "c83f31cf4fcbbdd962a75285269324dbd4476440b5e9f67195b2cc90002f4180",
+      "lfSha256": "c83f31cf4fcbbdd962a75285269324dbd4476440b5e9f67195b2cc90002f4180"
+    },
+    {
+      "path": "frontend/src/components/champion-reveal/ChampionCeremony.css",
+      "bytes": 5256,
+      "sha256": "200d1d43163fb0603a63205f9db5b1c869f613dc111672e16e3bb913b1932e95",
+      "lfSha256": "200d1d43163fb0603a63205f9db5b1c869f613dc111672e16e3bb913b1932e95"
+    },
+    {
+      "path": "frontend/src/components/champion-reveal/ChampionReveal.css",
+      "bytes": 9090,
+      "sha256": "fc60e96e94a50089ef3bf7c1e98543788ec2fa1940fa2f17de21aa03cbee45c9",
+      "lfSha256": "fc60e96e94a50089ef3bf7c1e98543788ec2fa1940fa2f17de21aa03cbee45c9"
+    },
+    {
+      "path": "frontend/src/components/champion-reveal/ChampionReveal.jsx",
+      "bytes": 9759,
+      "sha256": "cddf39f9e61a8b54d8966c66cfb7655fc741ec396527e76d4f9f18b865904f6c",
+      "lfSha256": "cddf39f9e61a8b54d8966c66cfb7655fc741ec396527e76d4f9f18b865904f6c"
+    },
+    {
+      "path": "frontend/src/components/champion-reveal/ChampionshipCard.css",
+      "bytes": 21296,
+      "sha256": "49ec30456fc8b83132be86e43c89dea4318ab821095933b9c0e6144a989f52ad",
+      "lfSha256": "49ec30456fc8b83132be86e43c89dea4318ab821095933b9c0e6144a989f52ad"
+    },
+    {
+      "path": "frontend/src/components/champion-reveal/ChampionshipCard.jsx",
+      "bytes": 10991,
+      "sha256": "f80c18216e12d326b9a2b11c3435e76b78767d624bba5751b14a3902adabe698",
+      "lfSha256": "f80c18216e12d326b9a2b11c3435e76b78767d624bba5751b14a3902adabe698"
+    },
+    {
+      "path": "frontend/src/components/champion-reveal/ChampionshipPodium.css",
+      "bytes": 12373,
+      "sha256": "86b645cd001258a32fa6beee46d3dc2e32d8947244390fdbac2db7fccf4b354e",
+      "lfSha256": "86b645cd001258a32fa6beee46d3dc2e32d8947244390fdbac2db7fccf4b354e"
+    },
+    {
+      "path": "frontend/src/components/champion-reveal/ChampionshipPodium.jsx",
+      "bytes": 2186,
+      "sha256": "0143eeaabe91f8f629a8a3b3e84d5f9a3f08eb5d103f329e4e7e1251bbc2ed33",
+      "lfSha256": "0143eeaabe91f8f629a8a3b3e84d5f9a3f08eb5d103f329e4e7e1251bbc2ed33"
+    },
+    {
+      "path": "frontend/src/components/champion-reveal/championAudio.js",
+      "bytes": 15449,
+      "sha256": "f3fcf4d592b803fcb31346e141ebfa6b32256d7f4dcef0dce8afe9ce2bbbcb2e",
+      "lfSha256": "f3fcf4d592b803fcb31346e141ebfa6b32256d7f4dcef0dce8afe9ce2bbbcb2e"
+    },
+    {
+      "path": "frontend/src/components/champion-reveal/championAudio.test.js",
+      "bytes": 6198,
+      "sha256": "c226bbaaaa8ac1d358ecc2e2384523ce1941117add6a096756a4b122df754610",
+      "lfSha256": "c226bbaaaa8ac1d358ecc2e2384523ce1941117add6a096756a4b122df754610"
+    },
+    {
+      "path": "frontend/src/components/cinematic/CinematicEffects.css",
+      "bytes": 3923,
+      "sha256": "30b6ad2505782022b195e131f95a3a6d191605b3d13cb26e621eca1a5bb2699d",
+      "lfSha256": "30b6ad2505782022b195e131f95a3a6d191605b3d13cb26e621eca1a5bb2699d"
+    },
+    {
+      "path": "frontend/src/components/cinematic/CinematicEffects.jsx",
+      "bytes": 1727,
+      "sha256": "8ef2a3939727dd366bbcf157d6d17d896ba1a4237ff6bf4ec5ea1b5a5a38dc3d",
+      "lfSha256": "8ef2a3939727dd366bbcf157d6d17d896ba1a4237ff6bf4ec5ea1b5a5a38dc3d"
+    },
+    {
+      "path": "frontend/src/components/investigationCards.js",
+      "bytes": 1995,
+      "sha256": "f7d0a094d1199fcb75c12a25fd1d0853e7513f59bf1a07924588253dd4d37dc4",
+      "lfSha256": "f7d0a094d1199fcb75c12a25fd1d0853e7513f59bf1a07924588253dd4d37dc4"
+    },
+    {
+      "path": "frontend/src/components/phase-leader/PhaseLeaderReveal.css",
+      "bytes": 12872,
+      "sha256": "17ac20178220bfa384196059aab35dee6e20184c038acb639366150ddfc2e699",
+      "lfSha256": "17ac20178220bfa384196059aab35dee6e20184c038acb639366150ddfc2e699"
+    },
+    {
+      "path": "frontend/src/components/phase-leader/PhaseLeaderReveal.jsx",
+      "bytes": 6979,
+      "sha256": "118daea461a152e6ec11cf362d301bbc9a690cf03c8449f1f84eff2ba98b5351",
+      "lfSha256": "118daea461a152e6ec11cf362d301bbc9a690cf03c8449f1f84eff2ba98b5351"
+    },
+    {
+      "path": "frontend/src/components/phase-leader/phaseLeaderAudio.js",
+      "bytes": 2617,
+      "sha256": "6337440bd4e941389252b844d36057faab9b9b40911bd3229493dcdf6f34da75",
+      "lfSha256": "6337440bd4e941389252b844d36057faab9b9b40911bd3229493dcdf6f34da75"
+    },
+    {
+      "path": "frontend/src/components/ui/bottom-nav-bar.css",
+      "bytes": 3847,
+      "sha256": "adef4d41c40b6e3a9860abebc50f5c1d65429563acbb64ac305130ed6f34e017",
+      "lfSha256": "adef4d41c40b6e3a9860abebc50f5c1d65429563acbb64ac305130ed6f34e017"
+    },
+    {
+      "path": "frontend/src/components/ui/bottom-nav-bar.jsx",
+      "bytes": 3357,
+      "sha256": "8d401706e5f53e859bb8302ef73fa40abbae848abbc94d895d641fa4393681eb",
+      "lfSha256": "8d401706e5f53e859bb8302ef73fa40abbae848abbc94d895d641fa4393681eb"
+    },
+    {
+      "path": "frontend/src/components/ui/cinematic-phase-track.css",
+      "bytes": 4960,
+      "sha256": "fd906d7ff028d70a61b49368fbd3d23afaa499077f1fd8b493350aca1f57554f",
+      "lfSha256": "fd906d7ff028d70a61b49368fbd3d23afaa499077f1fd8b493350aca1f57554f"
+    },
+    {
+      "path": "frontend/src/components/ui/cinematic-phase-track.jsx",
+      "bytes": 2583,
+      "sha256": "d7f20c033a8d04a35f7c57827dbc83a2b640bac8d995c5935df81fb2a2be6fc1",
+      "lfSha256": "d7f20c033a8d04a35f7c57827dbc83a2b640bac8d995c5935df81fb2a2be6fc1"
+    },
+    {
+      "path": "frontend/src/components/ui/cinematic-scoreboard.css",
+      "bytes": 10876,
+      "sha256": "4b75578af86422174207e894c29c3e84ca1be23af2e3bb65ae7bfa8947b3318c",
+      "lfSha256": "4b75578af86422174207e894c29c3e84ca1be23af2e3bb65ae7bfa8947b3318c"
+    },
+    {
+      "path": "frontend/src/components/ui/cinematic-scoreboard.jsx",
+      "bytes": 13153,
+      "sha256": "6c399679d5e278a8b9279555528f4a342fe6c65729e86201b1a18b98f6f78176",
+      "lfSha256": "6c399679d5e278a8b9279555528f4a342fe6c65729e86201b1a18b98f6f78176"
+    },
+    {
+      "path": "frontend/src/components/ui/code-leaderboard.css",
+      "bytes": 8817,
+      "sha256": "5467d00323793c0a99dcf8522a79c3d9fa206b7f4bd46ca0367590eeda51bc2e",
+      "lfSha256": "5467d00323793c0a99dcf8522a79c3d9fa206b7f4bd46ca0367590eeda51bc2e"
+    },
+    {
+      "path": "frontend/src/components/ui/code-leaderboard.jsx",
+      "bytes": 10196,
+      "sha256": "1e88c427789661d9d6d86e1843d35ebb0e5ea5d4b1653469d1fe5430c6ad6c62",
+      "lfSha256": "1e88c427789661d9d6d86e1843d35ebb0e5ea5d4b1653469d1fe5430c6ad6c62"
+    },
+    {
+      "path": "frontend/src/components/ui/competition-phases.css",
+      "bytes": 4255,
+      "sha256": "f0d5213bf671c85f43252bbe7d6fc3cd2604832fe1e017d0c2a81e49e20d7ae5",
+      "lfSha256": "f0d5213bf671c85f43252bbe7d6fc3cd2604832fe1e017d0c2a81e49e20d7ae5"
+    },
+    {
+      "path": "frontend/src/components/ui/competition-phases.jsx",
+      "bytes": 2274,
+      "sha256": "73efa5116779a1a607e0d70c193b05913192c52fd77a02ce28983b73a375c5ae",
+      "lfSha256": "73efa5116779a1a607e0d70c193b05913192c52fd77a02ce28983b73a375c5ae"
+    },
+    {
+      "path": "frontend/src/components/ui/edge-blur-marquee-hero.css",
+      "bytes": 2042,
+      "sha256": "3a8d74dc44818bf40605c37bc792ccb8b04ad7fa406b12f293c3b8d20b44206c",
+      "lfSha256": "3a8d74dc44818bf40605c37bc792ccb8b04ad7fa406b12f293c3b8d20b44206c"
+    },
+    {
+      "path": "frontend/src/components/ui/edge-blur-marquee-hero.jsx",
+      "bytes": 33618,
+      "sha256": "68a1cb14789a4d6b6df03447814b1dc6956de29d9c33c9d928366a50408754ce",
+      "lfSha256": "68a1cb14789a4d6b6df03447814b1dc6956de29d9c33c9d928366a50408754ce"
+    },
+    {
+      "path": "frontend/src/components/ui/knockout-bracket.css",
+      "bytes": 6397,
+      "sha256": "0de6672c891ba37eb6514629d3237b06686462f8cd5f2cb647dcc6930a1fc04c",
+      "lfSha256": "0de6672c891ba37eb6514629d3237b06686462f8cd5f2cb647dcc6930a1fc04c"
+    },
+    {
+      "path": "frontend/src/components/ui/knockout-bracket.jsx",
+      "bytes": 5132,
+      "sha256": "cc1879f094b853b86ee84bac2692e419ed2a082e40073ddbf4f6b4f22f42b416",
+      "lfSha256": "cc1879f094b853b86ee84bac2692e419ed2a082e40073ddbf4f6b4f22f42b416"
+    },
+    {
+      "path": "frontend/src/components/ui/liquid-glass-mobius-carousel.jsx",
+      "bytes": 62018,
+      "sha256": "a43902c16150319bd0a5329962885658b25d22cc40e9beb5b29db1c404135de7",
+      "lfSha256": "a43902c16150319bd0a5329962885658b25d22cc40e9beb5b29db1c404135de7"
+    },
+    {
+      "path": "frontend/src/components/ui/upstash-leaderboard.jsx",
+      "bytes": 4471,
+      "sha256": "2e2ebc54384357ce3b7d9b1197dd2e5c07608ca1bb368b950457cf5afb1aa307",
+      "lfSha256": "2e2ebc54384357ce3b7d9b1197dd2e5c07608ca1bb368b950457cf5afb1aa307"
+    },
+    {
+      "path": "frontend/src/features/admin/Admin.css",
+      "bytes": 23512,
+      "sha256": "1a5ad264ee261e7d4155bd5cc88b62bb59d3482d9b6800cfd25276def0237360",
+      "lfSha256": "1a5ad264ee261e7d4155bd5cc88b62bb59d3482d9b6800cfd25276def0237360"
+    },
+    {
+      "path": "frontend/src/features/admin/AdminUI.jsx",
+      "bytes": 6675,
+      "sha256": "d9a9160221459b2f56fea654a2ac226ecedfec8df1dd9a34467830d39a818d50",
+      "lfSha256": "d9a9160221459b2f56fea654a2ac226ecedfec8df1dd9a34467830d39a818d50"
+    },
+    {
+      "path": "frontend/src/features/admin/UnifiedAdminSettings.css",
+      "bytes": 411,
+      "sha256": "4fce45b8b45a300d40e03033bea626af0aa3324b6eeb09cbea24c0c382c70bec",
+      "lfSha256": "4fce45b8b45a300d40e03033bea626af0aa3324b6eeb09cbea24c0c382c70bec"
+    },
+    {
+      "path": "frontend/src/features/admin/UnifiedAdminSettings.jsx",
+      "bytes": 3655,
+      "sha256": "d3beb3ecc3520412aa75a7b3efac1adb62f4c60f019098730f15372167dfa6e8",
+      "lfSha256": "d3beb3ecc3520412aa75a7b3efac1adb62f4c60f019098730f15372167dfa6e8"
+    },
+    {
+      "path": "frontend/src/features/admin/adminModel.js",
+      "bytes": 229,
+      "sha256": "64928521d75af2d40147e7eaf8ffe3eb945d23b984aa6fa2bb61296d4189daa6",
+      "lfSha256": "64928521d75af2d40147e7eaf8ffe3eb945d23b984aa6fa2bb61296d4189daa6"
+    },
+    {
+      "path": "frontend/src/features/admin/challenges/ChallengesManagement.jsx",
+      "bytes": 32051,
+      "sha256": "45ef08edce5da07a4b372df2997e4370b233c07d1c1851f96ee3a3cc5111db01",
+      "lfSha256": "45ef08edce5da07a4b372df2997e4370b233c07d1c1851f96ee3a3cc5111db01"
+    },
+    {
+      "path": "frontend/src/features/admin/challenges/challengeModel.js",
+      "bytes": 24179,
+      "sha256": "d771fe033dfe518d252ff5ca93119a56a432b873e39bfee2ca78ef2fa8178b3d",
+      "lfSha256": "d771fe033dfe518d252ff5ca93119a56a432b873e39bfee2ca78ef2fa8178b3d"
+    },
+    {
+      "path": "frontend/src/features/admin/challenges/challenges.css",
+      "bytes": 7426,
+      "sha256": "31748680f5ed7a41d239c240c91aef63f82f81699d5b1f07c2c264c709b96d9f",
+      "lfSha256": "31748680f5ed7a41d239c240c91aef63f82f81699d5b1f07c2c264c709b96d9f"
+    },
+    {
+      "path": "frontend/src/features/admin/challenges/languages.js",
+      "bytes": 6528,
+      "sha256": "183718d0c00b1ed196ab54ba13716e9e2a469235179e24d35533d2233c0ba6e6",
+      "lfSha256": "183718d0c00b1ed196ab54ba13716e9e2a469235179e24d35533d2233c0ba6e6"
+    },
+    {
+      "path": "frontend/src/features/admin/challenges/waveAssignment.js",
+      "bytes": 1501,
+      "sha256": "6dc94b2e6dff352951b846c9ebf257862624b35c2576e734254f8fe7d3831c8a",
+      "lfSha256": "6dc94b2e6dff352951b846c9ebf257862624b35c2576e734254f8fe7d3831c8a"
+    },
+    {
+      "path": "frontend/src/features/admin/competition/CompetitionControl.jsx",
+      "bytes": 24521,
+      "sha256": "feaee588a50401e19faeb45986d985dc623964a8f324bd8a166febc8b2f4eeb0",
+      "lfSha256": "feaee588a50401e19faeb45986d985dc623964a8f324bd8a166febc8b2f4eeb0"
+    },
+    {
+      "path": "frontend/src/features/admin/competition/LeaderboardManagement.jsx",
+      "bytes": 8208,
+      "sha256": "06edd78f25e369d67c4ad27fbccdda5137ee327d1c04235f9049a42d8183fb1f",
+      "lfSha256": "06edd78f25e369d67c4ad27fbccdda5137ee327d1c04235f9049a42d8183fb1f"
+    },
+    {
+      "path": "frontend/src/features/admin/competition/SubmissionSource.jsx",
+      "bytes": 804,
+      "sha256": "df6b1d6254a82088628b95902c552bfc78f97b3e500dcef2dabbaaaf1f68c917",
+      "lfSha256": "df6b1d6254a82088628b95902c552bfc78f97b3e500dcef2dabbaaaf1f68c917"
+    },
+    {
+      "path": "frontend/src/features/admin/competition/SubmissionsMonitoring.jsx",
+      "bytes": 11439,
+      "sha256": "21f921747f7ada7128ee944072c1449cd75ca40a12a1384cb1be5a255a8258cc",
+      "lfSha256": "21f921747f7ada7128ee944072c1449cd75ca40a12a1384cb1be5a255a8258cc"
+    },
+    {
+      "path": "frontend/src/features/admin/competition/competitionClock.js",
+      "bytes": 1239,
+      "sha256": "d2319f199766a3c3210c2bcf4362c44aa9df3de8e2fee1dabd471b77abefdfa8",
+      "lfSha256": "d2319f199766a3c3210c2bcf4362c44aa9df3de8e2fee1dabd471b77abefdfa8"
+    },
+    {
+      "path": "frontend/src/features/admin/competition/competitionControl.css",
+      "bytes": 6439,
+      "sha256": "9e720e507039ed4b8cf5c6f0f959408300c53d1e6de11321d30d32d537d3d9af",
+      "lfSha256": "9e720e507039ed4b8cf5c6f0f959408300c53d1e6de11321d30d32d537d3d9af"
+    },
+    {
+      "path": "frontend/src/features/admin/competition/competitionMock.js",
+      "bytes": 52057,
+      "sha256": "f3dc97dbd207e20c00781bdafe17af87c7b1e07340e6a573a9bd91541b4b43d4",
+      "lfSha256": "f3dc97dbd207e20c00781bdafe17af87c7b1e07340e6a573a9bd91541b4b43d4"
+    },
+    {
+      "path": "frontend/src/features/admin/competition/leaderboardManagement.css",
+      "bytes": 5629,
+      "sha256": "6c66aba5beaad9a55fc0884f55f2fe2a6891c44b33f642e2d2f11fdb1624ed9c",
+      "lfSha256": "6c66aba5beaad9a55fc0884f55f2fe2a6891c44b33f642e2d2f11fdb1624ed9c"
+    },
+    {
+      "path": "frontend/src/features/admin/competition/lockSharedScores.js",
+      "bytes": 6892,
+      "sha256": "1f43b871a505c5fe7e9f322f7c83e45db72a19a84bcbeb25e89081ba4587b430",
+      "lfSha256": "1f43b871a505c5fe7e9f322f7c83e45db72a19a84bcbeb25e89081ba4587b430"
+    },
+    {
+      "path": "frontend/src/features/admin/competition/projectorStudio.css",
+      "bytes": 8846,
+      "sha256": "b0f5e448c64e109936b39c7c27daffeb7b63e4a497061950fa1ab54ec98d5d88",
+      "lfSha256": "b0f5e448c64e109936b39c7c27daffeb7b63e4a497061950fa1ab54ec98d5d88"
+    },
+    {
+      "path": "frontend/src/features/admin/competition/simulationFixtures.js",
+      "bytes": 869,
+      "sha256": "cc72f21a3854f3f5ed7b2f080c03285829596282aff00faa8a154f0f566795db",
+      "lfSha256": "cc72f21a3854f3f5ed7b2f080c03285829596282aff00faa8a154f0f566795db"
+    },
+    {
+      "path": "frontend/src/features/admin/competition/submissionData.js",
+      "bytes": 6123,
+      "sha256": "b632f8a0d88267fa83c22072dc448597c4513cbbaf6d0d73592189922f010978",
+      "lfSha256": "b632f8a0d88267fa83c22072dc448597c4513cbbaf6d0d73592189922f010978"
+    },
+    {
+      "path": "frontend/src/features/admin/competition/submissionSource.js",
+      "bytes": 3943,
+      "sha256": "bf3b4a7c9f7e8af961de4ae57066a99423d644bc346fa6648d6a591dc3f8cc34",
+      "lfSha256": "bf3b4a7c9f7e8af961de4ae57066a99423d644bc346fa6648d6a591dc3f8cc34"
+    },
+    {
+      "path": "frontend/src/features/admin/competition/submissionsDemo.js",
+      "bytes": 1650,
+      "sha256": "c3db227b7c878a9a8c27516dd9da8a2b973a90ac3013525af8cb7e5bab7d4bef",
+      "lfSha256": "c3db227b7c878a9a8c27516dd9da8a2b973a90ac3013525af8cb7e5bab7d4bef"
+    },
+    {
+      "path": "frontend/src/features/admin/competition/submissionsMonitoring.css",
+      "bytes": 5786,
+      "sha256": "7f1498f5efcf55f2cba51ca4bfad965b03db8ee5442163ef47998ea44f659036",
+      "lfSha256": "7f1498f5efcf55f2cba51ca4bfad965b03db8ee5442163ef47998ea44f659036"
+    },
+    {
+      "path": "frontend/src/features/admin/rules/RulesManagement.jsx",
+      "bytes": 2484,
+      "sha256": "d2b7becfdec5b6cb6f0fcb0a46453d5d0d35d183ea8b28fb8bba9f09ca438283",
+      "lfSha256": "d2b7becfdec5b6cb6f0fcb0a46453d5d0d35d183ea8b28fb8bba9f09ca438283"
+    },
+    {
+      "path": "frontend/src/features/admin/rules/rulesManagement.css",
+      "bytes": 2268,
+      "sha256": "4843180ac611060db7541f05caf39c5846c1a3d1275c7b50446df2b006d77262",
+      "lfSha256": "4843180ac611060db7541f05caf39c5846c1a3d1275c7b50446df2b006d77262"
+    },
+    {
+      "path": "frontend/src/features/admin/sharedMock.js",
+      "bytes": 9016,
+      "sha256": "e257436dba1b3428a7227f840b13c54443bfae0226ea051c4ea01a7bbe8301dd",
+      "lfSha256": "e257436dba1b3428a7227f840b13c54443bfae0226ea051c4ea01a7bbe8301dd"
+    },
+    {
+      "path": "frontend/src/features/admin/teams/TeamDialogs.jsx",
+      "bytes": 14572,
+      "sha256": "5055ad357d9c1397d7f01981d45a40f1f316cf7f9bc368b91bb2b6dab04cb446",
+      "lfSha256": "5055ad357d9c1397d7f01981d45a40f1f316cf7f9bc368b91bb2b6dab04cb446"
+    },
+    {
+      "path": "frontend/src/features/admin/teams/TeamsManagement.css",
+      "bytes": 12448,
+      "sha256": "2b1beef3c646ffafeb5cd7a2aebedbcabf14c7ae0f42de1e0996130b9f673a61",
+      "lfSha256": "2b1beef3c646ffafeb5cd7a2aebedbcabf14c7ae0f42de1e0996130b9f673a61"
+    },
+    {
+      "path": "frontend/src/features/admin/teams/TeamsManagement.jsx",
+      "bytes": 19140,
+      "sha256": "e5fe51895374416d771e9db855faa986f51f87eaaa3a8df3e5295b928a06b5ae",
+      "lfSha256": "e5fe51895374416d771e9db855faa986f51f87eaaa3a8df3e5295b928a06b5ae"
+    },
+    {
+      "path": "frontend/src/features/admin/teams/mockTeamsAdapter.js",
+      "bytes": 13821,
+      "sha256": "c59e57b79619d6151bc993f128d5f9936240c9e5406845ce9b3bb2ac64f48099",
+      "lfSha256": "c59e57b79619d6151bc993f128d5f9936240c9e5406845ce9b3bb2ac64f48099"
+    },
+    {
+      "path": "frontend/src/features/admin/teams/teamManagementData.js",
+      "bytes": 1979,
+      "sha256": "879d48ca19fd91e09e2a53911d9c35d96eb3a4f98eb737494a454cd4311209f0",
+      "lfSha256": "879d48ca19fd91e09e2a53911d9c35d96eb3a4f98eb737494a454cd4311209f0"
+    },
+    {
+      "path": "frontend/src/features/admin/tournament/TournamentControl.jsx",
+      "bytes": 8836,
+      "sha256": "ba74dca0d3fb2f15bd31dd794c34df0ba331a9ab0dafff2f70e5248df66dba03",
+      "lfSha256": "ba74dca0d3fb2f15bd31dd794c34df0ba331a9ab0dafff2f70e5248df66dba03"
+    },
+    {
+      "path": "frontend/src/features/admin/tournament/knockoutMatchScores.js",
+      "bytes": 1514,
+      "sha256": "63c9c386428a76674bb8c4c58ab9fdada645fb9d3515b4e659eb0d0de54c446c",
+      "lfSha256": "63c9c386428a76674bb8c4c58ab9fdada645fb9d3515b4e659eb0d0de54c446c"
+    },
+    {
+      "path": "frontend/src/features/admin/tournament/planStageFinalization.js",
+      "bytes": 1854,
+      "sha256": "949e1106b99d6cac78de0adfe21bdf397957c7bb08632b9aea15d1cb245cea46",
+      "lfSha256": "949e1106b99d6cac78de0adfe21bdf397957c7bb08632b9aea15d1cb245cea46"
+    },
+    {
+      "path": "frontend/src/features/admin/tournament/suddenDeath.js",
+      "bytes": 1137,
+      "sha256": "570c6464067928ee732af34b26db693ad9c39b35b8b2fc33991972b731f223a8",
+      "lfSha256": "570c6464067928ee732af34b26db693ad9c39b35b8b2fc33991972b731f223a8"
+    },
+    {
+      "path": "frontend/src/features/admin/tournament/teamMatchContext.js",
+      "bytes": 1760,
+      "sha256": "2f04f5013fc58090f8e4b84e98f858c8337884586a4a0bcf94f703bdc49d30ae",
+      "lfSha256": "2f04f5013fc58090f8e4b84e98f858c8337884586a4a0bcf94f703bdc49d30ae"
+    },
+    {
+      "path": "frontend/src/features/admin/tournament/tournamentControl.css",
+      "bytes": 4707,
+      "sha256": "71cbb4e75c634df016fe15624137d3adf0d6517caf3e36b20c7018b62bd58849",
+      "lfSha256": "71cbb4e75c634df016fe15624137d3adf0d6517caf3e36b20c7018b62bd58849"
+    },
+    {
+      "path": "frontend/src/features/admin/tournament/tournamentDemo.js",
+      "bytes": 1542,
+      "sha256": "cd19cdf71b84fe1f5e736d15c578b5ea129a1e8c6603cdb3ca0a4ba1718493f7",
+      "lfSha256": "cd19cdf71b84fe1f5e736d15c578b5ea129a1e8c6603cdb3ca0a4ba1718493f7"
+    },
+    {
+      "path": "frontend/src/features/admin/tournament/tournamentSchedule.js",
+      "bytes": 18528,
+      "sha256": "c61a1eac87b7269370df5107d883ee8953d12eae4f6ed7dd4911093139f119b7",
+      "lfSha256": "c61a1eac87b7269370df5107d883ee8953d12eae4f6ed7dd4911093139f119b7"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/ArenaEditor.jsx",
+      "bytes": 20329,
+      "sha256": "dc3a2824104bda786da8a49fbe23a55149f8d41e1bc116b78c4a4f02407f7be4",
+      "lfSha256": "dc3a2824104bda786da8a49fbe23a55149f8d41e1bc116b78c4a4f02407f7be4"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/CaseDirectory.jsx",
+      "bytes": 11317,
+      "sha256": "ebce166ddc700540cc098ac666566899639df6c8ffbe410059f2ed724393f815",
+      "lfSha256": "ebce166ddc700540cc098ac666566899639df6c8ffbe410059f2ed724393f815"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/CodeEditor.jsx",
+      "bytes": 5721,
+      "sha256": "84b0a1bd25087da356378cdf0ce4aad98e698a99f201f076bb43cb6a0af78e18",
+      "lfSha256": "84b0a1bd25087da356378cdf0ce4aad98e698a99f201f076bb43cb6a0af78e18"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/EditorWorkspace.jsx",
+      "bytes": 4679,
+      "sha256": "f102eb542ac20fc2870e1761e4a65436b99b35c2c15d045349e2bec83eb29215",
+      "lfSha256": "f102eb542ac20fc2870e1761e4a65436b99b35c2c15d045349e2bec83eb29215"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/LiveMatchScoreboard.jsx",
+      "bytes": 1532,
+      "sha256": "93b839c6ffeef9112bfe61a348eecdf10091bdaf6830dca161679996de21b42a",
+      "lfSha256": "93b839c6ffeef9112bfe61a348eecdf10091bdaf6830dca161679996de21b42a"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/ProblemFile.jsx",
+      "bytes": 6216,
+      "sha256": "96d581e4792cbc20661077fc6b76ace55b5ab98b35bbefef288a94062da67502",
+      "lfSha256": "96d581e4792cbc20661077fc6b76ace55b5ab98b35bbefef288a94062da67502"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/Results.jsx",
+      "bytes": 4812,
+      "sha256": "bb59640d010bf4e71227c7510632931830f75112729fdb5e36f9e8c22aa955d8",
+      "lfSha256": "bb59640d010bf4e71227c7510632931830f75112729fdb5e36f9e8c22aa955d8"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/ScoreboardBoundary.jsx",
+      "bytes": 368,
+      "sha256": "6ae1db9a2f0a1b01778b1a70971546fe51c811856994a2d30f7c07b907918372",
+      "lfSha256": "6ae1db9a2f0a1b01778b1a70971546fe51c811856994a2d30f7c07b907918372"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/SharedArena.jsx",
+      "bytes": 14331,
+      "sha256": "8ba436e487e64703e527c75cc9619a7914cda4e4c0a1512a144cfe3ae8ec91db",
+      "lfSha256": "8ba436e487e64703e527c75cc9619a7914cda4e4c0a1512a144cfe3ae8ec91db"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/SharedPractice.jsx",
+      "bytes": 874,
+      "sha256": "395e61e34c7d811de767dc0989ff19d4dae5d8ff37e0e437048e3d44e592098b",
+      "lfSha256": "395e61e34c7d811de767dc0989ff19d4dae5d8ff37e0e437048e3d44e592098b"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/challengeStore.js",
+      "bytes": 2986,
+      "sha256": "1bcc4cbba1323295583ff0ed1274c4769619c7eee4325726be32fc40b62a309c",
+      "lfSha256": "1bcc4cbba1323295583ff0ed1274c4769619c7eee4325726be32fc40b62a309c"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/directory.css",
+      "bytes": 15899,
+      "sha256": "853eedea7f41e8f753083fc33ed654bf07a0362054db5eb475db602b13dd4eeb",
+      "lfSha256": "853eedea7f41e8f753083fc33ed654bf07a0362054db5eb475db602b13dd4eeb"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/drafts.js",
+      "bytes": 2176,
+      "sha256": "f40554e9ffa15579ef3a7ad5f87f112b9c8bc57afbec5edb0d8bd612c7006959",
+      "lfSha256": "f40554e9ffa15579ef3a7ad5f87f112b9c8bc57afbec5edb0d8bd612c7006959"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/editor.css",
+      "bytes": 27804,
+      "sha256": "7203b3ccdddb4152868e57fc6c2bc89384d9697c3afdd55a30be302a7ed700a8",
+      "lfSha256": "7203b3ccdddb4152868e57fc6c2bc89384d9697c3afdd55a30be302a7ed700a8"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/functionTemplates.js",
+      "bytes": 2053,
+      "sha256": "c01fd737e59bbd7d567fef947b4bf7fbfb21f14f3619fff755b621fc29b46192",
+      "lfSha256": "c01fd737e59bbd7d567fef947b4bf7fbfb21f14f3619fff755b621fc29b46192"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/matchScoreboard.js",
+      "bytes": 2252,
+      "sha256": "94e7bab0cc1a7be72e4b76890ef22b7b3fff882adef66e3562133dc61616d06a",
+      "lfSha256": "94e7bab0cc1a7be72e4b76890ef22b7b3fff882adef66e3562133dc61616d06a"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/mockConfig.js",
+      "bytes": 2429,
+      "sha256": "47a2b8c1f4c3e50b0425c2b338f3efcb5d1c885e8f2e8417ff5b65deda1994eb",
+      "lfSha256": "47a2b8c1f4c3e50b0425c2b338f3efcb5d1c885e8f2e8417ff5b65deda1994eb"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/previewData.js",
+      "bytes": 12666,
+      "sha256": "f156b7a50b36c85238fe95bf71c6d792cb6731f8b7b2cd93f3b8bef6f736d8c8",
+      "lfSha256": "f156b7a50b36c85238fe95bf71c6d792cb6731f8b7b2cd93f3b8bef6f736d8c8"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/scoring.js",
+      "bytes": 2709,
+      "sha256": "ac58c0deb8bb6bea86bc7aec0cce5410f9038fd78dd1c1a4a9865f1e136a6314",
+      "lfSha256": "ac58c0deb8bb6bea86bc7aec0cce5410f9038fd78dd1c1a4a9865f1e136a6314"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/sharedArena.css",
+      "bytes": 5721,
+      "sha256": "9e2664b4efedce9a1582b1b9390680d18abcd97524c1f4f5cb79838fa86426e4",
+      "lfSha256": "9e2664b4efedce9a1582b1b9390680d18abcd97524c1f4f5cb79838fa86426e4"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/sharedArenaData.js",
+      "bytes": 8582,
+      "sha256": "d250b761d25f0de678dc5a2964895dea32375a51f30af90b6ea0e9a38644270c",
+      "lfSha256": "d250b761d25f0de678dc5a2964895dea32375a51f30af90b6ea0e9a38644270c"
+    },
+    {
+      "path": "frontend/src/features/arena-editor/simulation.js",
+      "bytes": 7225,
+      "sha256": "c3c4279150b3d03591af9a22b39f591339e2637ad03f960de80004fd6dc3c5c4",
+      "lfSha256": "c3c4279150b3d03591af9a22b39f591339e2637ad03f960de80004fd6dc3c5c4"
+    },
+    {
+      "path": "frontend/src/features/arena-layout/ArenaPreview.jsx",
+      "bytes": 4307,
+      "sha256": "1ee3381d922fe8dc3bf0bf5e10c596c3b910e78ebd04a88d698c9b44741068b6",
+      "lfSha256": "1ee3381d922fe8dc3bf0bf5e10c596c3b910e78ebd04a88d698c9b44741068b6"
+    },
+    {
+      "path": "frontend/src/features/arena-layout/ArenaWorkspace.jsx",
+      "bytes": 1514,
+      "sha256": "0be3939ccd86876f8c1ed015edf3fe1c967447a76bd17e0d424b65b8c64293c5",
+      "lfSha256": "0be3939ccd86876f8c1ed015edf3fe1c967447a76bd17e0d424b65b8c64293c5"
+    },
+    {
+      "path": "frontend/src/features/arena-layout/arena.css",
+      "bytes": 6879,
+      "sha256": "bf1d3e326fbe098fd38ecb22c4e2dfa69ac46dc46740553bb32e2c4d324558ea",
+      "lfSha256": "bf1d3e326fbe098fd38ecb22c4e2dfa69ac46dc46740553bb32e2c4d324558ea"
+    },
+    {
+      "path": "frontend/src/features/arena-layout/previewData.js",
+      "bytes": 717,
+      "sha256": "7f1918e13ed2728c81781dbd2f2184311b8c1819e82cd85236c200002da791f5",
+      "lfSha256": "7f1918e13ed2728c81781dbd2f2184311b8c1819e82cd85236c200002da791f5"
+    },
+    {
+      "path": "frontend/src/features/battle-intro/BattleIntroPreview.css",
+      "bytes": 4340,
+      "sha256": "651fae47edd35be6e3ec64b5e7cb8921d9557011cb49b0c8c6025e6cde9a28e4",
+      "lfSha256": "651fae47edd35be6e3ec64b5e7cb8921d9557011cb49b0c8c6025e6cde9a28e4"
+    },
+    {
+      "path": "frontend/src/features/battle-intro/BattleIntroPreview.jsx",
+      "bytes": 2832,
+      "sha256": "224aa27e8833b531e0eb7c6deb26aef4feaf99f303db026ad30bb38fddec9134",
+      "lfSha256": "224aa27e8833b531e0eb7c6deb26aef4feaf99f303db026ad30bb38fddec9134"
+    },
+    {
+      "path": "frontend/src/features/battle-intro/previewData.js",
+      "bytes": 979,
+      "sha256": "0d8abb173e756c71d774dcd508123bb04841c9617743b66ee22cbae10391f695",
+      "lfSha256": "0d8abb173e756c71d774dcd508123bb04841c9617743b66ee22cbae10391f695"
+    },
+    {
+      "path": "frontend/src/features/battle-victory/BattleVictoryPreview.css",
+      "bytes": 360,
+      "sha256": "ea4e6eb8cc79ce987a17e17886f87bacaebda4330c3588c97a05da2be80b4e9a",
+      "lfSha256": "ea4e6eb8cc79ce987a17e17886f87bacaebda4330c3588c97a05da2be80b4e9a"
+    },
+    {
+      "path": "frontend/src/features/battle-victory/BattleVictoryPreview.jsx",
+      "bytes": 1556,
+      "sha256": "d641a1ba506cfedb69be459e5f78e0eb1ff64a74491421dcc4dfed0e2bb0ab16",
+      "lfSha256": "d641a1ba506cfedb69be459e5f78e0eb1ff64a74491421dcc4dfed0e2bb0ab16"
+    },
+    {
+      "path": "frontend/src/features/bracket/BracketPreview.css",
+      "bytes": 11115,
+      "sha256": "56097cc6f26df24d90c53577a876c23c31aba960e3ca0b6ea454d62676b04f5f",
+      "lfSha256": "56097cc6f26df24d90c53577a876c23c31aba960e3ca0b6ea454d62676b04f5f"
+    },
+    {
+      "path": "frontend/src/features/bracket/BracketPreview.jsx",
+      "bytes": 7476,
+      "sha256": "0072b58c408bcc5cac1550a49d30ba41b07a7ff4c150c290f111aa177d702027",
+      "lfSha256": "0072b58c408bcc5cac1550a49d30ba41b07a7ff4c150c290f111aa177d702027"
+    },
+    {
+      "path": "frontend/src/features/bracket/SharedBracket.jsx",
+      "bytes": 6350,
+      "sha256": "0aa67e5af62c84a07c3230d34e9022cdce3e9c1c0449a8e671f056fce6617abc",
+      "lfSha256": "0aa67e5af62c84a07c3230d34e9022cdce3e9c1c0449a8e671f056fce6617abc"
+    },
+    {
+      "path": "frontend/src/features/bracket/doubleElimination.js",
+      "bytes": 3578,
+      "sha256": "e1725d1122542d155c02afd808c28bc0797c23e6ac0a1d4a04b3baad6aca3231",
+      "lfSha256": "e1725d1122542d155c02afd808c28bc0797c23e6ac0a1d4a04b3baad6aca3231"
+    },
+    {
+      "path": "frontend/src/features/bracket/previewData.js",
+      "bytes": 977,
+      "sha256": "f89669ce34bf4a82209b3140d46d4a27b349720eebc8f1959d61cec8ff0b9cd7",
+      "lfSha256": "f89669ce34bf4a82209b3140d46d4a27b349720eebc8f1959d61cec8ff0b9cd7"
+    },
+    {
+      "path": "frontend/src/features/bracket/sharedBracket.css",
+      "bytes": 616,
+      "sha256": "fa64cadd04bfe11e11c4ff93c21fc4b48c4510e7f010bc5a8f1445e3bc64bd85",
+      "lfSha256": "fa64cadd04bfe11e11c4ff93c21fc4b48c4510e7f010bc5a8f1445e3bc64bd85"
+    },
+    {
+      "path": "frontend/src/features/champion-reveal/ChampionPreview.css",
+      "bytes": 1689,
+      "sha256": "ad518ff1286e5f90b9e3d2c7a9ef72f8efc2690ea133126aad51cdf8319af735",
+      "lfSha256": "ad518ff1286e5f90b9e3d2c7a9ef72f8efc2690ea133126aad51cdf8319af735"
+    },
+    {
+      "path": "frontend/src/features/champion-reveal/ChampionPreview.jsx",
+      "bytes": 7873,
+      "sha256": "43d5ee411e4e0d43aaf8cfc60386f95ef5928d96e374059e2808c676fb239f90",
+      "lfSha256": "43d5ee411e4e0d43aaf8cfc60386f95ef5928d96e374059e2808c676fb239f90"
+    },
+    {
+      "path": "frontend/src/features/leaderboard-c-ode/LeaderboardCOdePreview.css",
+      "bytes": 8897,
+      "sha256": "b7f283c02267b4093cbba277790312e34d459b26509f3817cb8644335efd116f",
+      "lfSha256": "b7f283c02267b4093cbba277790312e34d459b26509f3817cb8644335efd116f"
+    },
+    {
+      "path": "frontend/src/features/leaderboard-c-ode/LeaderboardCOdePreview.jsx",
+      "bytes": 6042,
+      "sha256": "9c7271c9e276a8ded1df202912bda3bcd7746104b71273b30fdae2f50515c0f6",
+      "lfSha256": "9c7271c9e276a8ded1df202912bda3bcd7746104b71273b30fdae2f50515c0f6"
+    },
+    {
+      "path": "frontend/src/features/leaderboard-c-ode/SharedLeaderboard.jsx",
+      "bytes": 2934,
+      "sha256": "3dab81f1aa248c257eab481cd7d197874d56989562a5a1762c8db762a2623276",
+      "lfSha256": "3dab81f1aa248c257eab481cd7d197874d56989562a5a1762c8db762a2623276"
+    },
+    {
+      "path": "frontend/src/features/leaderboard-c-ode/previewData.js",
+      "bytes": 3814,
+      "sha256": "600db080ce6cc30395ce609bb2f510d9b57b497c40b283c4c6670a3b3476246f",
+      "lfSha256": "600db080ce6cc30395ce609bb2f510d9b57b497c40b283c4c6670a3b3476246f"
+    },
+    {
+      "path": "frontend/src/features/leaderboard-c-ode/sharedLeaderboard.css",
+      "bytes": 429,
+      "sha256": "8fc5e357a8fc3bc77057c76818c0ef4387197bcf353d86622b626c1b9de42a3d",
+      "lfSha256": "8fc5e357a8fc3bc77057c76818c0ef4387197bcf353d86622b626c1b9de42a3d"
+    },
+    {
+      "path": "frontend/src/features/leaderboard-c-ode/sharedStandings.js",
+      "bytes": 4314,
+      "sha256": "d695a8b001bbfc732bc4967e00552c4faffcf9bfa6c8c72ec741affcdda6c7e5",
+      "lfSha256": "d695a8b001bbfc732bc4967e00552c4faffcf9bfa6c8c72ec741affcdda6c7e5"
+    },
+    {
+      "path": "frontend/src/features/leaderboard-cinematic/LeaderboardCinematicPreview.css",
+      "bytes": 16605,
+      "sha256": "ae3b0189ad6f4f73aa00475a61c2e88f2527f3befc9f6b315ac56f6d47c3e5fe",
+      "lfSha256": "ae3b0189ad6f4f73aa00475a61c2e88f2527f3befc9f6b315ac56f6d47c3e5fe"
+    },
+    {
+      "path": "frontend/src/features/leaderboard-cinematic/LeaderboardCinematicPreview.jsx",
+      "bytes": 7331,
+      "sha256": "8029773ca528c6c935010be26aaaf665234dea76362b01204da3fb31a4121566",
+      "lfSha256": "8029773ca528c6c935010be26aaaf665234dea76362b01204da3fb31a4121566"
+    },
+    {
+      "path": "frontend/src/features/leaderboard-cinematic/previewData.js",
+      "bytes": 2061,
+      "sha256": "2dc6d1d7f703272fbef9cfd7b3958f542b8960580617f469630b61ac27b9d28f",
+      "lfSha256": "2dc6d1d7f703272fbef9cfd7b3958f542b8960580617f469630b61ac27b9d28f"
+    },
+    {
+      "path": "frontend/src/features/leaderboard/LeaderboardPreview.css",
+      "bytes": 1386,
+      "sha256": "660d8742254c38ee37a420df20b1d1254951f9b727cd7980e231bc5fbc3fbdd3",
+      "lfSha256": "660d8742254c38ee37a420df20b1d1254951f9b727cd7980e231bc5fbc3fbdd3"
+    },
+    {
+      "path": "frontend/src/features/leaderboard/LeaderboardPreview.jsx",
+      "bytes": 621,
+      "sha256": "0e09cd16605f6fd05a2e100a2168d9c64df0b903f8cf8bf973c729db5bf3ccfd",
+      "lfSha256": "0e09cd16605f6fd05a2e100a2168d9c64df0b903f8cf8bf973c729db5bf3ccfd"
+    },
+    {
+      "path": "frontend/src/features/leaderboard/demoData.js",
+      "bytes": 1279,
+      "sha256": "5e06e4f21852b58ffab1f1a9a656c71585aced5be9db42eeb478d8d679f9ab18",
+      "lfSha256": "5e06e4f21852b58ffab1f1a9a656c71585aced5be9db42eeb478d8d679f9ab18"
+    },
+    {
+      "path": "frontend/src/features/live-display/EventDisplayShell.jsx",
+      "bytes": 2042,
+      "sha256": "dce5f01f352f5ea7d8761b21190d5120fe18b836769b5a1b59e8b259b90c0afd",
+      "lfSha256": "dce5f01f352f5ea7d8761b21190d5120fe18b836769b5a1b59e8b259b90c0afd"
+    },
+    {
+      "path": "frontend/src/features/live-display/LiveDisplayPreview.jsx",
+      "bytes": 2555,
+      "sha256": "2746aea1c1e801be5cf1989bc70eeabb8f014325f4812e484b3f3228ea695f10",
+      "lfSha256": "2746aea1c1e801be5cf1989bc70eeabb8f014325f4812e484b3f3228ea695f10"
+    },
+    {
+      "path": "frontend/src/features/live-display/demoFeed.js",
+      "bytes": 1997,
+      "sha256": "19f972bf83ef72b65ea96e0942510c6c7fb94be51fd60e0db1e351792481a767",
+      "lfSha256": "19f972bf83ef72b65ea96e0942510c6c7fb94be51fd60e0db1e351792481a767"
+    },
+    {
+      "path": "frontend/src/features/live-display/live-display.css",
+      "bytes": 5345,
+      "sha256": "204fb7f55e4224e61285e56b8bd30a9d6ea8270087746bfc4e291f0c77558036",
+      "lfSha256": "204fb7f55e4224e61285e56b8bd30a9d6ea8270087746bfc4e291f0c77558036"
+    },
+    {
+      "path": "frontend/src/features/login/InvestigationBackground.jsx",
+      "bytes": 5498,
+      "sha256": "78a793cc2738f1e5be9b24c8d80e0904d53209934be9b32532dbf36c5afb6fd2",
+      "lfSha256": "78a793cc2738f1e5be9b24c8d80e0904d53209934be9b32532dbf36c5afb6fd2"
+    },
+    {
+      "path": "frontend/src/features/login/LoginPreview.css",
+      "bytes": 19666,
+      "sha256": "9a5987371954bf9d87f52eb1392cd404f7bb0a619b4f0289a3f182f41f9cec78",
+      "lfSha256": "9a5987371954bf9d87f52eb1392cd404f7bb0a619b4f0289a3f182f41f9cec78"
+    },
+    {
+      "path": "frontend/src/features/login/LoginPreview.jsx",
+      "bytes": 590,
+      "sha256": "200ebae51b1f9fc48c3d56b7a37022e256be0e561aa314e90cbcfc0388397376",
+      "lfSha256": "200ebae51b1f9fc48c3d56b7a37022e256be0e561aa314e90cbcfc0388397376"
+    },
+    {
+      "path": "frontend/src/features/login/TeamLogin.css",
+      "bytes": 27191,
+      "sha256": "024d9fc490a9bbe07ceee6c898b97bfed5a03ebcc667a45ace9dbb5010939db3",
+      "lfSha256": "024d9fc490a9bbe07ceee6c898b97bfed5a03ebcc667a45ace9dbb5010939db3"
+    },
+    {
+      "path": "frontend/src/features/login/TeamLogin.jsx",
+      "bytes": 10435,
+      "sha256": "fa374e78f870198c073eac8f2e09aaef6135f80dbd3c4493ba6d438c046fc0c9",
+      "lfSha256": "fa374e78f870198c073eac8f2e09aaef6135f80dbd3c4493ba6d438c046fc0c9"
+    },
+    {
+      "path": "frontend/src/features/login/mockAuth.js",
+      "bytes": 2397,
+      "sha256": "26b21dcc76663880a1d5222a5d4ebd57fbf02fb3535b21f4c6d45559c21ec3c8",
+      "lfSha256": "26b21dcc76663880a1d5222a5d4ebd57fbf02fb3535b21f4c6d45559c21ec3c8"
+    },
+    {
+      "path": "frontend/src/features/music/ParticipantMusic.jsx",
+      "bytes": 5708,
+      "sha256": "dbb60ac05b69f2dea4045a7e2ad307b3b1fec33ed6449b4bd72df60d873987b5",
+      "lfSha256": "dbb60ac05b69f2dea4045a7e2ad307b3b1fec33ed6449b4bd72df60d873987b5"
+    },
+    {
+      "path": "frontend/src/features/music/participantMusic.js",
+      "bytes": 1915,
+      "sha256": "59063032d6ef940b69b1a91feaeb75cd1e4f2989d6722ae4e82479ea1465b2f2",
+      "lfSha256": "59063032d6ef940b69b1a91feaeb75cd1e4f2989d6722ae4e82479ea1465b2f2"
+    },
+    {
+      "path": "frontend/src/features/my-team/CaseHistory.jsx",
+      "bytes": 3695,
+      "sha256": "b7fd1df114dc83c59efc53fa5af50c5827c3ff9ee2e19fabfdf1a0a0bd390746",
+      "lfSha256": "b7fd1df114dc83c59efc53fa5af50c5827c3ff9ee2e19fabfdf1a0a0bd390746"
+    },
+    {
+      "path": "frontend/src/features/my-team/CompetitionStats.jsx",
+      "bytes": 2864,
+      "sha256": "4de6e1cfe94a31bf2dc367b08db321810eb80a49673a1d8cb20fd20a76061bed",
+      "lfSha256": "4de6e1cfe94a31bf2dc367b08db321810eb80a49673a1d8cb20fd20a76061bed"
+    },
+    {
+      "path": "frontend/src/features/my-team/DossierPanel.jsx",
+      "bytes": 881,
+      "sha256": "cd3c468de9fb19a5569cefd78657209756bb6499c8d7454371e466d9b33e1318",
+      "lfSha256": "cd3c468de9fb19a5569cefd78657209756bb6499c8d7454371e466d9b33e1318"
+    },
+    {
+      "path": "frontend/src/features/my-team/MyTeamPage.jsx",
+      "bytes": 2611,
+      "sha256": "3fdfc660f5a821e438f146db59624940d39dea7dea04fe5c9068f4cf958b3a58",
+      "lfSha256": "3fdfc660f5a821e438f146db59624940d39dea7dea04fe5c9068f4cf958b3a58"
+    },
+    {
+      "path": "frontend/src/features/my-team/MyTeamPreview.css",
+      "bytes": 21296,
+      "sha256": "324eb7f1ca5a96a5d882a41a9195c246296ff0988b96fc73a559031e5f366c46",
+      "lfSha256": "324eb7f1ca5a96a5d882a41a9195c246296ff0988b96fc73a559031e5f366c46"
+    },
+    {
+      "path": "frontend/src/features/my-team/MyTeamPreview.jsx",
+      "bytes": 2021,
+      "sha256": "b8312b24afe145d5dc9e0d7bc0a906cc8b7c35de85eca56c16dcc50301901996",
+      "lfSha256": "b8312b24afe145d5dc9e0d7bc0a906cc8b7c35de85eca56c16dcc50301901996"
+    },
+    {
+      "path": "frontend/src/features/my-team/SharedMyTeam.jsx",
+      "bytes": 1792,
+      "sha256": "674271a712969c084807a44a31a3bbeeb4b67dbe62644e75d3f981d6387ba181",
+      "lfSha256": "674271a712969c084807a44a31a3bbeeb4b67dbe62644e75d3f981d6387ba181"
+    },
+    {
+      "path": "frontend/src/features/my-team/StatTile.jsx",
+      "bytes": 738,
+      "sha256": "fe3b06e5136a7bbbd07941edc4a3901bc0164a385a26ca86696c8c9e72ffec28",
+      "lfSha256": "fe3b06e5136a7bbbd07941edc4a3901bc0164a385a26ca86696c8c9e72ffec28"
+    },
+    {
+      "path": "frontend/src/features/my-team/StatusPill.jsx",
+      "bytes": 460,
+      "sha256": "72657320d828aa524ce849d8c392afddc20978e6cb2c287561add585fb6ba46c",
+      "lfSha256": "72657320d828aa524ce849d8c392afddc20978e6cb2c287561add585fb6ba46c"
+    },
+    {
+      "path": "frontend/src/features/my-team/TeamEmblem.jsx",
+      "bytes": 2032,
+      "sha256": "d0a1ce27bba8431b62b73ea82231cc20c5db11047bf405aa2b4db1b5de5172c9",
+      "lfSha256": "d0a1ce27bba8431b62b73ea82231cc20c5db11047bf405aa2b4db1b5de5172c9"
+    },
+    {
+      "path": "frontend/src/features/my-team/TeamIdentityCard.jsx",
+      "bytes": 3049,
+      "sha256": "8bbee8958a81de328744b8e7d7114a1d8e5e6933cd3920e56422298d64090653",
+      "lfSha256": "8bbee8958a81de328744b8e7d7114a1d8e5e6933cd3920e56422298d64090653"
+    },
+    {
+      "path": "frontend/src/features/my-team/TournamentRecord.jsx",
+      "bytes": 2926,
+      "sha256": "63d1f8083c10f4160206df69c1d67a04e1281a80e84a13509802764aa603a98f",
+      "lfSha256": "63d1f8083c10f4160206df69c1d67a04e1281a80e84a13509802764aa603a98f"
+    },
+    {
+      "path": "frontend/src/features/my-team/investigationProgress.js",
+      "bytes": 726,
+      "sha256": "dd8d4661d64276cb971eea6918ca5f3db0e331594a147a6617c902193214db70",
+      "lfSha256": "dd8d4661d64276cb971eea6918ca5f3db0e331594a147a6617c902193214db70"
+    },
+    {
+      "path": "frontend/src/features/my-team/mockTeamData.js",
+      "bytes": 21096,
+      "sha256": "a2d51469e1ada887cd674a7668a7c073bc735519b4c5a1b8a0a3c571a35a3856",
+      "lfSha256": "a2d51469e1ada887cd674a7668a7c073bc735519b4c5a1b8a0a3c571a35a3856"
+    },
+    {
+      "path": "frontend/src/features/my-team/sharedTeamProfile.js",
+      "bytes": 6944,
+      "sha256": "485303523c96bd26d20a4a022c42279a10f81fc6156b5c78e08474bcc2adff34",
+      "lfSha256": "485303523c96bd26d20a4a022c42279a10f81fc6156b5c78e08474bcc2adff34"
+    },
+    {
+      "path": "frontend/src/features/phase-leader/PhaseLeaderPreview.jsx",
+      "bytes": 1381,
+      "sha256": "1381823f8079d95e4c525b03e2f305fe7e7ca470cf3962184f1df0ee01bba0b4",
+      "lfSha256": "1381823f8079d95e4c525b03e2f305fe7e7ca470cf3962184f1df0ee01bba0b4"
+    },
+    {
+      "path": "frontend/src/features/projector/ProjectorApp.jsx",
+      "bytes": 7359,
+      "sha256": "eb8773b9271e30e4a6936cee2ec4ffbf491e042fff464bf7e67078a25f60540f",
+      "lfSha256": "eb8773b9271e30e4a6936cee2ec4ffbf491e042fff464bf7e67078a25f60540f"
+    },
+    {
+      "path": "frontend/src/features/projector/ceremony.js",
+      "bytes": 348,
+      "sha256": "07c3c6fdcd7515205699a6baca2c32ea344ada70e3c126a354dc635f231386ee",
+      "lfSha256": "07c3c6fdcd7515205699a6baca2c32ea344ada70e3c126a354dc635f231386ee"
+    },
+    {
+      "path": "frontend/src/features/projector/phaseOneLeader.js",
+      "bytes": 602,
+      "sha256": "2dabc939d824f1b928c3e1513494a24aed5264ed17b0e2919897f8d66fb259fe",
+      "lfSha256": "2dabc939d824f1b928c3e1513494a24aed5264ed17b0e2919897f8d66fb259fe"
+    },
+    {
+      "path": "frontend/src/features/projector/projector.css",
+      "bytes": 2712,
+      "sha256": "820a2cf9bdf92a98acbf561d67bb5aa0bf4be066a97fe692e56ec4d098ef2bc8",
+      "lfSha256": "820a2cf9bdf92a98acbf561d67bb5aa0bf4be066a97fe692e56ec4d098ef2bc8"
+    },
+    {
+      "path": "frontend/src/features/projector/projectorRoutes.js",
+      "bytes": 820,
+      "sha256": "dc9464ab28285e8569d7b02e6783b964150ebc2d181addb1dc5209a50bb94eba",
+      "lfSha256": "dc9464ab28285e8569d7b02e6783b964150ebc2d181addb1dc5209a50bb94eba"
+    },
+    {
+      "path": "frontend/src/features/protocol/ProtocolPage.css",
+      "bytes": 21481,
+      "sha256": "7dff131e357e09b60f2497c0c4949b03472e1d8acaea35ca4fee7a8f8f178732",
+      "lfSha256": "7dff131e357e09b60f2497c0c4949b03472e1d8acaea35ca4fee7a8f8f178732"
+    },
+    {
+      "path": "frontend/src/features/protocol/ProtocolPage.jsx",
+      "bytes": 7710,
+      "sha256": "e7a5877c9f1fad1cbafa5b89a3af169fa019ce0e7919cbeb62e60f439486f4f7",
+      "lfSha256": "e7a5877c9f1fad1cbafa5b89a3af169fa019ce0e7919cbeb62e60f439486f4f7"
+    },
+    {
+      "path": "frontend/src/features/protocol/ProtocolPreview.css",
+      "bytes": 559,
+      "sha256": "170cc939cc3cbad56b27946cdcf9aee5627283581022f31884527152f9600f94",
+      "lfSha256": "170cc939cc3cbad56b27946cdcf9aee5627283581022f31884527152f9600f94"
+    },
+    {
+      "path": "frontend/src/features/protocol/ProtocolPreview.jsx",
+      "bytes": 1324,
+      "sha256": "6f978e31842b2b3b1fa1c3e68e201a9091a359a59a9eedac1536ccf18fc8e1f5",
+      "lfSha256": "6f978e31842b2b3b1fa1c3e68e201a9091a359a59a9eedac1536ccf18fc8e1f5"
+    },
+    {
+      "path": "frontend/src/features/protocol/ProtocolVisual.jsx",
+      "bytes": 4670,
+      "sha256": "d61cb4f7cd4520ea53b025a667fb6ebb80eb3c89b2fc4a9be6cae6578eeb4058",
+      "lfSha256": "d61cb4f7cd4520ea53b025a667fb6ebb80eb3c89b2fc4a9be6cae6578eeb4058"
+    },
+    {
+      "path": "frontend/src/features/protocol/PublicRules.jsx",
+      "bytes": 1612,
+      "sha256": "612a7de71839e2e0a91bbd4a064ee3fcfa3872aa4ff54cfc195f0bda45bd0e01",
+      "lfSha256": "612a7de71839e2e0a91bbd4a064ee3fcfa3872aa4ff54cfc195f0bda45bd0e01"
+    },
+    {
+      "path": "frontend/src/features/protocol/RulesEditor.jsx",
+      "bytes": 1310,
+      "sha256": "be637f4c1da154f70961d61215336b08ce6f698720e1bfaa003ad99b45477ce4",
+      "lfSha256": "be637f4c1da154f70961d61215336b08ce6f698720e1bfaa003ad99b45477ce4"
+    },
+    {
+      "path": "frontend/src/features/protocol/RulesOriginGate.jsx",
+      "bytes": 1345,
+      "sha256": "6f2d48b3b5c9aed5e9131e41fa11ee08c66ceb9f9ed829fd3065d3c76bbef3a0",
+      "lfSha256": "6f2d48b3b5c9aed5e9131e41fa11ee08c66ceb9f9ed829fd3065d3c76bbef3a0"
+    },
+    {
+      "path": "frontend/src/features/protocol/mockRulesData.js",
+      "bytes": 8329,
+      "sha256": "f5f621b2946865d17454f25341b1a1527254a35bc26f7a60ae27f8473d80fc99",
+      "lfSha256": "f5f621b2946865d17454f25341b1a1527254a35bc26f7a60ae27f8473d80fc99"
+    },
+    {
+      "path": "frontend/src/features/protocol/mockRulesStore.js",
+      "bytes": 3648,
+      "sha256": "a6554a92a3cd45d60e0b0a20e759b77e6ddca777754016f7f45da3871d199396",
+      "lfSha256": "a6554a92a3cd45d60e0b0a20e759b77e6ddca777754016f7f45da3871d199396"
+    },
+    {
+      "path": "frontend/src/features/protocol/rulesData.js",
+      "bytes": 2013,
+      "sha256": "16292054d6f4f3fd66a5db879c491c13fafa4a2ff4438b4b380395eb08f1ffad",
+      "lfSha256": "16292054d6f4f3fd66a5db879c491c13fafa4a2ff4438b4b380395eb08f1ffad"
+    },
+    {
+      "path": "frontend/src/features/protocol/rulesOrigin.js",
+      "bytes": 551,
+      "sha256": "e0d7999a5898360452eb276fc736fa8ca6ec8b4bb2f87363b254848e99738204",
+      "lfSha256": "e0d7999a5898360452eb276fc736fa8ca6ec8b4bb2f87363b254848e99738204"
+    },
+    {
+      "path": "frontend/src/features/protocol/rulesRole.js",
+      "bytes": 218,
+      "sha256": "3e88f433241c58b50e1dbab85a22641161c8fa2db154afcf984d9d6f31b0c67e",
+      "lfSha256": "3e88f433241c58b50e1dbab85a22641161c8fa2db154afcf984d9d6f31b0c67e"
+    },
+    {
+      "path": "frontend/src/features/waiting-room/SharedWaitingRoom.jsx",
+      "bytes": 2017,
+      "sha256": "14e03eba586fc7e7f500531d0062c316f2183d322fdb6e539c5164a935da5209",
+      "lfSha256": "14e03eba586fc7e7f500531d0062c316f2183d322fdb6e539c5164a935da5209"
+    },
+    {
+      "path": "frontend/src/features/waiting-room/TeamMatchPresentation.jsx",
+      "bytes": 1027,
+      "sha256": "00fc56797eae87ab65a22a45bb59ab7090220150ddcbd53d240816d070803e4b",
+      "lfSha256": "00fc56797eae87ab65a22a45bb59ab7090220150ddcbd53d240816d070803e4b"
+    },
+    {
+      "path": "frontend/src/features/waiting-room/TeamMatchResult.jsx",
+      "bytes": 4171,
+      "sha256": "f379ce98ba6c731db51e759467e0a9c9bb97821e5fad732852c5b7e332543a93",
+      "lfSha256": "f379ce98ba6c731db51e759467e0a9c9bb97821e5fad732852c5b7e332543a93"
+    },
+    {
+      "path": "frontend/src/features/waiting-room/TeamVSIntro.jsx",
+      "bytes": 2366,
+      "sha256": "50f9e06f1d8003125325d65c8be74bc303e5f840ac8b7cf9d0e647bb1f547fa8",
+      "lfSha256": "50f9e06f1d8003125325d65c8be74bc303e5f840ac8b7cf9d0e647bb1f547fa8"
+    },
+    {
+      "path": "frontend/src/features/waiting-room/WaitingRoom.css",
+      "bytes": 14409,
+      "sha256": "18018bf6bcb284a9550aa9c41b247638a6fbe3707a0f170d35bf14f7e70410a3",
+      "lfSha256": "18018bf6bcb284a9550aa9c41b247638a6fbe3707a0f170d35bf14f7e70410a3"
+    },
+    {
+      "path": "frontend/src/features/waiting-room/WaitingRoom.jsx",
+      "bytes": 7453,
+      "sha256": "03221e951f0c6c77174aff60767e86eee8320f7bc482c347646e3735bb72f481",
+      "lfSha256": "03221e951f0c6c77174aff60767e86eee8320f7bc482c347646e3735bb72f481"
+    },
+    {
+      "path": "frontend/src/features/waiting-room/WaitingRoomPreview.css",
+      "bytes": 1674,
+      "sha256": "085f1dcf06bb02d3cafdd0305e8c0c7edf96d80b2ef647289ed2c4cab54b93a8",
+      "lfSha256": "085f1dcf06bb02d3cafdd0305e8c0c7edf96d80b2ef647289ed2c4cab54b93a8"
+    },
+    {
+      "path": "frontend/src/features/waiting-room/WaitingRoomPreview.jsx",
+      "bytes": 2913,
+      "sha256": "0a199d6945f345a3d831598c8a170841153095e14d2f11c3e0302ca72b804bba",
+      "lfSha256": "0a199d6945f345a3d831598c8a170841153095e14d2f11c3e0302ca72b804bba"
+    },
+    {
+      "path": "frontend/src/features/waiting-room/mockWaitingData.js",
+      "bytes": 4007,
+      "sha256": "97e056b1e27e9c19494a08fcee847e3fcc04276d28d8a11a563105cccc3e67ae",
+      "lfSha256": "97e056b1e27e9c19494a08fcee847e3fcc04276d28d8a11a563105cccc3e67ae"
+    },
+    {
+      "path": "frontend/src/features/waiting-room/sharedWaitingData.js",
+      "bytes": 4381,
+      "sha256": "c8ec95565977ff0cff2ea53663c4d4e68287a2b6e03c8327655f8a087be2450d",
+      "lfSha256": "c8ec95565977ff0cff2ea53663c4d4e68287a2b6e03c8327655f8a087be2450d"
+    },
+    {
+      "path": "frontend/src/features/waiting-room/teamMatchResult.js",
+      "bytes": 4030,
+      "sha256": "b9ad0366b0e7258e8fc80767cb500969c74e5a9c638a3b90b92e1d1a9143aa17",
+      "lfSha256": "b9ad0366b0e7258e8fc80767cb500969c74e5a9c638a3b90b92e1d1a9143aa17"
+    },
+    {
+      "path": "frontend/src/features/waiting-room/teamVSIntro.css",
+      "bytes": 88,
+      "sha256": "d29367aa7a4c0f7dce7c5b71201c1732f551dc8a79270805de5b47e217c992ef",
+      "lfSha256": "d29367aa7a4c0f7dce7c5b71201c1732f551dc8a79270805de5b47e217c992ef"
+    },
+    {
+      "path": "frontend/src/features/waiting-room/teamVSIntro.js",
+      "bytes": 704,
+      "sha256": "640d9485222f07128e4439543eaab138bec648da0096f501916bef0499486bbf",
+      "lfSha256": "640d9485222f07128e4439543eaab138bec648da0096f501916bef0499486bbf"
+    },
+    {
+      "path": "frontend/src/features/waiting-room/waitingRoomModel.js",
+      "bytes": 1869,
+      "sha256": "441a372def2ff815baf37ab8f830eea19a29d87ce55804071a4455484d740417",
+      "lfSha256": "441a372def2ff815baf37ab8f830eea19a29d87ce55804071a4455484d740417"
+    },
+    {
+      "path": "frontend/src/lib/utils.js",
+      "bytes": 79,
+      "sha256": "949d96895f9b8c3eec226b02a8495fe20d12e91bb9f3fe4bc236a40a728f0538",
+      "lfSha256": "949d96895f9b8c3eec226b02a8495fe20d12e91bb9f3fe4bc236a40a728f0538"
+    },
+    {
+      "path": "frontend/src/main.jsx",
+      "bytes": 226,
+      "sha256": "76ffaaa4520ecc56ef9aa12b9bc27958444316b97fb51b665abb79c2feb5e70a",
+      "lfSha256": "d23cfbb031f9db286f8d61beba85dbbb8aeca96ac6ab8f9d3b3358fdea22600f"
+    },
+    {
+      "path": "frontend/src/routes.js",
+      "bytes": 682,
+      "sha256": "7770290007ac4e036680a6a87b543fb702090cd237a4c510e18ead7be1396514",
+      "lfSha256": "7770290007ac4e036680a6a87b543fb702090cd237a4c510e18ead7be1396514"
+    },
+    {
+      "path": "frontend/tailwind.config.js",
+      "bytes": 1023,
+      "sha256": "ce5a7f8dcefba80d6de45fe9ef5e32dd5a09fd8ab94f46a51487fb3e9e017fe1",
+      "lfSha256": "ce5a7f8dcefba80d6de45fe9ef5e32dd5a09fd8ab94f46a51487fb3e9e017fe1"
+    },
+    {
+      "path": "frontend/vite.config.js",
+      "bytes": 172,
+      "sha256": "709b1e4f980cdfee8539fe7b7ec1ff00835b722dc0697912577688345e9c18a8",
+      "lfSha256": "a30e228bc17f6bf70e7f05fe830c158a33da3fd9a0776a4a9c2946ca2b67fb80"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 11924,
+      "sha256": "04429c7ac4d9f724c75566b02308364a88e9047c0dc3cf18df01de4854bb935e",
+      "lfSha256": "2fcf90b57ef82235f12f07fa1696282366677f167ede31ddf4e3e67adeda7919"
+    },
+    {
+      "path": "package.json",
+      "bytes": 829,
+      "sha256": "3a52d3bb4741c0d98fd49dd1311974f73d893a56a087a4af9a78427be0586425",
+      "lfSha256": "835149c3e799f3f8aab3255fe2aced0f2df8cc9bb3245e5293d2d0da3ca2c4cb"
+    },
+    {
+      "path": "tests/arena-function.test.js",
+      "bytes": 3392,
+      "sha256": "9cfa7f807d8019dc14b4a012e8c7e320b302cdfac5b6d94532a8c12ecdd37a77",
+      "lfSha256": "9cfa7f807d8019dc14b4a012e8c7e320b302cdfac5b6d94532a8c12ecdd37a77"
+    },
+    {
+      "path": "tests/arena-scoring.test.js",
+      "bytes": 9711,
+      "sha256": "4dff0d7806b1309f22595b1daf97d98c704ace369f60c513ca981c95791a6e2b",
+      "lfSha256": "4dff0d7806b1309f22595b1daf97d98c704ace369f60c513ca981c95791a6e2b"
+    },
+    {
+      "path": "tests/bracket.test.js",
+      "bytes": 2910,
+      "sha256": "0ebc1513703d0e1e9ef2b14a1cf2e409ffe1b0c69cad8c05d9ffbd1175c42b98",
+      "lfSha256": "0ebc1513703d0e1e9ef2b14a1cf2e409ffe1b0c69cad8c05d9ffbd1175c42b98"
+    },
+    {
+      "path": "tests/browser/automatic-results-live.mjs",
+      "bytes": 5857,
+      "sha256": "bc73473de288b04a631bd4646d423a304828aac965866e1075ac8d1d541ca0f4",
+      "lfSha256": "bc73473de288b04a631bd4646d423a304828aac965866e1075ac8d1d541ca0f4"
+    },
+    {
+      "path": "tests/browser/cinematic-reliability-live.mjs",
+      "bytes": 11286,
+      "sha256": "f493c820679a78fb8fcb3c0d74d89bc5a742f5d4a006df68974e02cb02000f3e",
+      "lfSha256": "f493c820679a78fb8fcb3c0d74d89bc5a742f5d4a006df68974e02cb02000f3e"
+    },
+    {
+      "path": "tests/browser/knockout-duration-live.mjs",
+      "bytes": 1305,
+      "sha256": "254f7cea5ecfe4315934dca80952edddbefa472ff08805fac693e3514b8c3334",
+      "lfSha256": "254f7cea5ecfe4315934dca80952edddbefa472ff08805fac693e3514b8c3334"
+    },
+    {
+      "path": "tests/browser/knockout-expiry-live.mjs",
+      "bytes": 9421,
+      "sha256": "8e5cb6eb2eaf9261165144b16852b32dcbf80f0ff22b3bcb0819b0937b89bc6f",
+      "lfSha256": "8e5cb6eb2eaf9261165144b16852b32dcbf80f0ff22b3bcb0819b0937b89bc6f"
+    },
+    {
+      "path": "tests/browser/official-ranking-live.mjs",
+      "bytes": 5725,
+      "sha256": "9becc3c2526b1180a1f779b792b585bbbf43537c78bb51c1556e4a529e3ae069",
+      "lfSha256": "9becc3c2526b1180a1f779b792b585bbbf43537c78bb51c1556e4a529e3ae069"
+    },
+    {
+      "path": "tests/browser/ordered-settlement-live.mjs",
+      "bytes": 5772,
+      "sha256": "2e67c784a5171ad74babfcc476f1d5b4045e10e657faf4592868adebd8cb2656",
+      "lfSha256": "2e67c784a5171ad74babfcc476f1d5b4045e10e657faf4592868adebd8cb2656"
+    },
+    {
+      "path": "tests/browser/phase-leader-live.mjs",
+      "bytes": 4154,
+      "sha256": "31ed6cc21d96fd28024c4e17b1343b4bee9c1f5664632ec97ce5a7985cacb32f",
+      "lfSha256": "31ed6cc21d96fd28024c4e17b1343b4bee9c1f5664632ec97ce5a7985cacb32f"
+    },
+    {
+      "path": "tests/browser/phase-one-expiry-live.mjs",
+      "bytes": 3651,
+      "sha256": "1517c5b26563a0cdab4bc60fd02e25a2df36d0e120466e2ad9cc8951064b1158",
+      "lfSha256": "1517c5b26563a0cdab4bc60fd02e25a2df36d0e120466e2ad9cc8951064b1158"
+    },
+    {
+      "path": "tests/browser/preparation-live.mjs",
+      "bytes": 2731,
+      "sha256": "7055abbfad975c418e59f9aa0227c2493517dc670cab4ae051b097e83e8c1f29",
+      "lfSha256": "7055abbfad975c418e59f9aa0227c2493517dc670cab4ae051b097e83e8c1f29"
+    },
+    {
+      "path": "tests/browser/result-live.mjs",
+      "bytes": 7113,
+      "sha256": "64fe56c5ad319a1e5b90fa4d54304cbc7c0e4f46b1c227e0179916ec0db2ae1c",
+      "lfSha256": "64fe56c5ad319a1e5b90fa4d54304cbc7c0e4f46b1c227e0179916ec0db2ae1c"
+    },
+    {
+      "path": "tests/browser/rules-music.mjs",
+      "bytes": 3374,
+      "sha256": "e926190334cff5fa2c8925dd4ddb37b98d3f1e93f5e8f589fdd60cb2ff8496ef",
+      "lfSha256": "e926190334cff5fa2c8925dd4ddb37b98d3f1e93f5e8f589fdd60cb2ff8496ef"
+    },
+    {
+      "path": "tests/browser/sudden-death-result-live.mjs",
+      "bytes": 6216,
+      "sha256": "79d9a669730e41cfdf67e6f890fe82e5688021453e71e57a75e6ba83985ac7d4",
+      "lfSha256": "79d9a669730e41cfdf67e6f890fe82e5688021453e71e57a75e6ba83985ac7d4"
+    },
+    {
+      "path": "tests/browser/vs-live.mjs",
+      "bytes": 7232,
+      "sha256": "dd2e5ea6a81e26b066195deb6f85ca29a5ffd1c52381ef02248a286af983abe1",
+      "lfSha256": "dd2e5ea6a81e26b066195deb6f85ca29a5ffd1c52381ef02248a286af983abe1"
+    },
+    {
+      "path": "tests/challenge-import-stage-alias.test.js",
+      "bytes": 1351,
+      "sha256": "4913f60650b62519b6b01f788ac7452a74166402888d3f36db20716860955ae9",
+      "lfSha256": "4913f60650b62519b6b01f788ac7452a74166402888d3f36db20716860955ae9"
+    },
+    {
+      "path": "tests/challenges.test.js",
+      "bytes": 9292,
+      "sha256": "b7123488d9878abce382818be7d926a015319b04a6e5d8a5a524acf7ba71ed76",
+      "lfSha256": "b7123488d9878abce382818be7d926a015319b04a6e5d8a5a524acf7ba71ed76"
+    },
+    {
+      "path": "tests/competition-mock.test.js",
+      "bytes": 11181,
+      "sha256": "ea0834ebd5d8fb693a4eb6f9c82fb217f0342fe66e83074bb10abd316bf34103",
+      "lfSha256": "ea0834ebd5d8fb693a4eb6f9c82fb217f0342fe66e83074bb10abd316bf34103"
+    },
+    {
+      "path": "tests/health.test.js",
+      "bytes": 617,
+      "sha256": "29f7db4eb0c3647b58c6aa0e7447c64bcdb57147523a1a7abbdd96e3adf39990",
+      "lfSha256": "29f7db4eb0c3647b58c6aa0e7447c64bcdb57147523a1a7abbdd96e3adf39990"
+    },
+    {
+      "path": "tests/knockout-expiration.test.js",
+      "bytes": 5221,
+      "sha256": "f02eb36ce643c676e4445c02d92df5f7d68d0a5c992c729697f2ec705bce695b",
+      "lfSha256": "f02eb36ce643c676e4445c02d92df5f7d68d0a5c992c729697f2ec705bce695b"
+    },
+    {
+      "path": "tests/knockout-match-scores.test.js",
+      "bytes": 10363,
+      "sha256": "802a99eb8de55b661e5cf20cdaed50b7b2fbbb74190118613ada94825af4b564",
+      "lfSha256": "802a99eb8de55b661e5cf20cdaed50b7b2fbbb74190118613ada94825af4b564"
+    },
+    {
+      "path": "tests/knockout-round-duration.test.js",
+      "bytes": 2163,
+      "sha256": "f70697fea0413b181fe68f5a58bf57a2efc55989f571c2133f9be244c5290102",
+      "lfSha256": "f70697fea0413b181fe68f5a58bf57a2efc55989f571c2133f9be244c5290102"
+    },
+    {
+      "path": "tests/leaderboard-persistence.test.js",
+      "bytes": 5578,
+      "sha256": "0577a12d9fa2171a137fb411cfb1d234ba71acf13e8060d788ff932d717822c1",
+      "lfSha256": "0577a12d9fa2171a137fb411cfb1d234ba71acf13e8060d788ff932d717822c1"
+    },
+    {
+      "path": "tests/match-scoreboard.test.js",
+      "bytes": 2429,
+      "sha256": "72302ef15a1f05a542c06d03073939bfc7059539a2e184fcd9d753fd90651e06",
+      "lfSha256": "72302ef15a1f05a542c06d03073939bfc7059539a2e184fcd9d753fd90651e06"
+    },
+    {
+      "path": "tests/missing-team-ranking.test.js",
+      "bytes": 2253,
+      "sha256": "6e956e5bf69a050f844d52558d3159a8a146b3d4f57ce704d4f131c3f1d3f94e",
+      "lfSha256": "6e956e5bf69a050f844d52558d3159a8a146b3d4f57ce704d4f131c3f1d3f94e"
+    },
+    {
+      "path": "tests/official-phase-one-ranking.test.js",
+      "bytes": 5996,
+      "sha256": "57f1796378d2f9d11881135e14b4a65396fc46ee0cc376a8ca746c45d9b829aa",
+      "lfSha256": "57f1796378d2f9d11881135e14b4a65396fc46ee0cc376a8ca746c45d9b829aa"
+    },
+    {
+      "path": "tests/participant-music.test.js",
+      "bytes": 2389,
+      "sha256": "967f1207e64130fe38fa610b307ae5579a0f105c56158e3004f1847033144246",
+      "lfSha256": "967f1207e64130fe38fa610b307ae5579a0f105c56158e3004f1847033144246"
+    },
+    {
+      "path": "tests/phase-one-expiration.test.js",
+      "bytes": 3785,
+      "sha256": "f98dc239fa92ef28baefa0961257fdd02c5b8010eb5089259eaedb704db30df0",
+      "lfSha256": "f98dc239fa92ef28baefa0961257fdd02c5b8010eb5089259eaedb704db30df0"
+    },
+    {
+      "path": "tests/phase-one-leader.test.js",
+      "bytes": 1921,
+      "sha256": "687213860b0121f20d6b3118c5944783d494cd828d8a2d156fba7a394fa14c89",
+      "lfSha256": "687213860b0121f20d6b3118c5944783d494cd828d8a2d156fba7a394fa14c89"
+    },
+    {
+      "path": "tests/preview-fixtures.test.js",
+      "bytes": 2206,
+      "sha256": "8b36437e236e18afa3c02ce8f663ac2db7f60e29740791980720338940a325fa",
+      "lfSha256": "8b36437e236e18afa3c02ce8f663ac2db7f60e29740791980720338940a325fa"
+    },
+    {
+      "path": "tests/projector-ceremony.test.js",
+      "bytes": 1043,
+      "sha256": "551507ee1e980011567585d7620828995006a42ba8a72632d779a46a99bb41bf",
+      "lfSha256": "551507ee1e980011567585d7620828995006a42ba8a72632d779a46a99bb41bf"
+    },
+    {
+      "path": "tests/projector-demo-routes.test.js",
+      "bytes": 1071,
+      "sha256": "9f3da41cfa5b5d4a1042f2c1eb7cb5284c0b80f9a5bab0858e5a05cd33012747",
+      "lfSha256": "9f3da41cfa5b5d4a1042f2c1eb7cb5284c0b80f9a5bab0858e5a05cd33012747"
+    },
+    {
+      "path": "tests/projector-studio.test.js",
+      "bytes": 7089,
+      "sha256": "9fcc069f622cef175910592857177305d7acefe426b18d4b2b107743b5e20ee1",
+      "lfSha256": "9fcc069f622cef175910592857177305d7acefe426b18d4b2b107743b5e20ee1"
+    },
+    {
+      "path": "tests/rules-management.test.js",
+      "bytes": 5198,
+      "sha256": "0778c9cc9ee2336425b0455cbdaf614c9e7ef75bde188169f17044e4aea44bff",
+      "lfSha256": "0778c9cc9ee2336425b0455cbdaf614c9e7ef75bde188169f17044e4aea44bff"
+    },
+    {
+      "path": "tests/shared-arena.test.js",
+      "bytes": 17436,
+      "sha256": "4d9ceff517985add057f65ccdf0585de831f985256f058c2ff79bc011d049d15",
+      "lfSha256": "4d9ceff517985add057f65ccdf0585de831f985256f058c2ff79bc011d049d15"
+    },
+    {
+      "path": "tests/shared-my-team.test.js",
+      "bytes": 4197,
+      "sha256": "78f82973111ae9901b25d49156bdb56d6809e89e8fa1b645381231f7780e471d",
+      "lfSha256": "78f82973111ae9901b25d49156bdb56d6809e89e8fa1b645381231f7780e471d"
+    },
+    {
+      "path": "tests/shared-waiting-room.test.js",
+      "bytes": 7843,
+      "sha256": "773a1931abc3a7400d1993ee027e4f00a545a749d69133cc73c2cbc0c322138d",
+      "lfSha256": "773a1931abc3a7400d1993ee027e4f00a545a749d69133cc73c2cbc0c322138d"
+    },
+    {
+      "path": "tests/stage-closure-coordination.test.js",
+      "bytes": 2903,
+      "sha256": "8c4910fe901ad0015901435bfa6ece9a75360aafa8ba8884f134f48077a5e212",
+      "lfSha256": "8c4910fe901ad0015901435bfa6ece9a75360aafa8ba8884f134f48077a5e212"
+    },
+    {
+      "path": "tests/stage-finalization-plan.test.js",
+      "bytes": 2818,
+      "sha256": "c9f893339dce6d5d1815f42de4870cef95f212e5eeb78ae7ad37187b3448fb09",
+      "lfSha256": "c9f893339dce6d5d1815f42de4870cef95f212e5eeb78ae7ad37187b3448fb09"
+    },
+    {
+      "path": "tests/submissions-monitoring.test.js",
+      "bytes": 8872,
+      "sha256": "609c54044fca0043aa9c86780116f316dcb96334053986e6817f0aaebb72650d",
+      "lfSha256": "609c54044fca0043aa9c86780116f316dcb96334053986e6817f0aaebb72650d"
+    },
+    {
+      "path": "tests/sudden-death.test.js",
+      "bytes": 16867,
+      "sha256": "55ef8982c6fda0d06270fd72909322e65d0507fcbe160593988405eb884ac79d",
+      "lfSha256": "55ef8982c6fda0d06270fd72909322e65d0507fcbe160593988405eb884ac79d"
+    },
+    {
+      "path": "tests/team-match-result.test.js",
+      "bytes": 8306,
+      "sha256": "52ce6552a950bb2dbb2d95e571948b39cfcb113a504fea4f786883123631131f",
+      "lfSha256": "52ce6552a950bb2dbb2d95e571948b39cfcb113a504fea4f786883123631131f"
+    },
+    {
+      "path": "tests/team-vs-intro.test.js",
+      "bytes": 2107,
+      "sha256": "59b8301a6380d2f900cfd5bd08035386fa23c950ef3fb00a3564c317905e18b7",
+      "lfSha256": "59b8301a6380d2f900cfd5bd08035386fa23c950ef3fb00a3564c317905e18b7"
+    },
+    {
+      "path": "tests/teams-validation.test.js",
+      "bytes": 7235,
+      "sha256": "03ae24bd1ec894a74c8b4896dfee82060478ec82e0edd1163f8a975bd27bcaa9",
+      "lfSha256": "03ae24bd1ec894a74c8b4896dfee82060478ec82e0edd1163f8a975bd27bcaa9"
+    },
+    {
+      "path": "tests/tournament-schedule.test.js",
+      "bytes": 7302,
+      "sha256": "d907b8b9489254ce9ad2138376e76dd67746268610a95a06a0332bfc0886ee73",
+      "lfSha256": "d907b8b9489254ce9ad2138376e76dd67746268610a95a06a0332bfc0886ee73"
+    }
+  ],
+  "captures": [
+    {
+      "id": "home",
+      "route": "/",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/home.png",
+      "states": {
+        "pathname": "/",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "a0bab2d592ddd67f94ac2879042d8df613c485cf476e56062e7a252652a283fd"
+    },
+    {
+      "id": "arena-waiting",
+      "route": "/arena?team=TM-0001",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/arena-waiting.png",
+      "states": {
+        "pathname": "/arena",
+        "search": "?team=TM-0001",
+        "phase": null,
+        "ceremony": null,
+        "waiting": "PRE_COMPETITION"
+      },
+      "sha256": "cbedfb8002735ed5758842af5e1c20c2c9de857becaf8a1c5ef9c09dbb8aba37"
+    },
+    {
+      "id": "bracket-team",
+      "route": "/brackets?team=TM-0001",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/bracket-team.png",
+      "states": {
+        "pathname": "/brackets",
+        "search": "?team=TM-0001",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "246757cfc21a6ed8fde83ae57451ea1832971d7852437ac026b0a75c672b231b"
+    },
+    {
+      "id": "leaderboard-team",
+      "route": "/leaderboard?team=TM-0001",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/leaderboard-team.png",
+      "states": {
+        "pathname": "/leaderboard",
+        "search": "?team=TM-0001",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "ebc61f779a2386718b3ff1fd3579c0dbd3f5ab696d9618e2e75e6d5b129ca722"
+    },
+    {
+      "id": "rules-team",
+      "route": "/rules?team=TM-0001",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/rules-team.png",
+      "states": {
+        "pathname": "/rules",
+        "search": "?team=TM-0001",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "acf5e5cdba4ef41c43ff532f61c88f228ec8a62bd36cc3ad49a9c9907bf3b797"
+    },
+    {
+      "id": "my-team",
+      "route": "/team?team=TM-0001",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/my-team.png",
+      "states": {
+        "pathname": "/team",
+        "search": "?team=TM-0001",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "c9874cebf9b43833990cedaec68614c78f7db023845fe7c17120a65c513c55dd"
+    },
+    {
+      "id": "waiting-room",
+      "route": "/waiting-room?team=TM-0001",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/waiting-room.png",
+      "states": {
+        "pathname": "/waiting-room",
+        "search": "?team=TM-0001",
+        "phase": null,
+        "ceremony": null,
+        "waiting": "PRE_COMPETITION"
+      },
+      "sha256": "f00a282493cdfcbc08275b605e28758de72e6316243fd9fe26f15fd1f5942ba6"
+    },
+    {
+      "id": "admin-competition",
+      "route": "/settings?role=admin&section=competition",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/admin-competition.png",
+      "states": {
+        "pathname": "/settings",
+        "search": "?role=admin&section=competition",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "61a7b6e59bc7225e1464f62942b106eb26b8fe74a73d2db1c2c424e2946300f0"
+    },
+    {
+      "id": "admin-teams",
+      "route": "/settings?role=admin&section=teams",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/admin-teams.png",
+      "states": {
+        "pathname": "/settings",
+        "search": "?role=admin&section=teams",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "a13879530ed5ffafb0ce9720658b267bf99e2a5ef50aff0f06c10915c276aeca"
+    },
+    {
+      "id": "admin-submissions",
+      "route": "/settings?role=admin&section=submissions",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/admin-submissions.png",
+      "states": {
+        "pathname": "/settings",
+        "search": "?role=admin&section=submissions",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "6f8f0e86d9e682bf6187911587e6d650a3bbd38de084e802acb9b9339605d72e"
+    },
+    {
+      "id": "admin-arena",
+      "route": "/arena?role=admin",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/admin-arena.png",
+      "states": {
+        "pathname": "/arena",
+        "search": "?role=admin",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "d8d891bb0ba3e2dfff9ce8582d08c3ff387c9461409a87397f668bec8abba774"
+    },
+    {
+      "id": "admin-bracket",
+      "route": "/brackets?role=admin",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/admin-bracket.png",
+      "states": {
+        "pathname": "/brackets",
+        "search": "?role=admin",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "bead5e76737d6fb99475c9501cd1d9c4a702e5b4d2faa40587b50467f94d6e46"
+    },
+    {
+      "id": "admin-leaderboard",
+      "route": "/leaderboard?role=admin",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/admin-leaderboard.png",
+      "states": {
+        "pathname": "/leaderboard",
+        "search": "?role=admin",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "9aa99703c8c0d40025e07ad75731a3897ad33ed55a2d1db44a5197e2a9e0a562"
+    },
+    {
+      "id": "admin-rules",
+      "route": "/rules?role=admin",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/admin-rules.png",
+      "states": {
+        "pathname": "/rules",
+        "search": "?role=admin",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "93b66488a294aa80fbb524dff0d8fdebaa4c67d28aa05b61782849b107bf8857"
+    },
+    {
+      "id": "projector-login",
+      "route": "/projector/login",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/projector-login.png",
+      "states": {
+        "pathname": "/projector/login",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "3c7e6a4ecf66c7cd9800329399b01b4f2540062f25814d71fbfa9acc17135faa"
+    },
+    {
+      "id": "projector-ranking",
+      "route": "/projector/live-ranking",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/projector-ranking.png",
+      "states": {
+        "pathname": "/projector/live-ranking",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "3255af9d8a314eb1b59a58241e9f36a08c1bf3dd37759bea4bbbd4e9ea189723"
+    },
+    {
+      "id": "projector-leader-waiting",
+      "route": "/projector/phase-one-leader",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/projector-leader-waiting.png",
+      "states": {
+        "pathname": "/projector/phase-one-leader",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "09c251ea4cf73c197c04f37a4b4534bb3d88b0e7164a599babeeb6234c30892e"
+    },
+    {
+      "id": "projector-placement-waiting",
+      "route": "/projector/championship",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/projector-placement-waiting.png",
+      "states": {
+        "pathname": "/projector/championship",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "39b5a081e297e823c91431a93d484668e7335b9efa4037ed2e5a2f6f2bcf06de"
+    },
+    {
+      "id": "preview-original-logo",
+      "route": "/preview",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "[data-testid=\"preview\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/preview-original-logo.png",
+      "states": {
+        "pathname": "/preview",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "cdfc5f0a9b3dacb1e42a80d599002b72e5f0cf63d1af8523ccfb3b8600e386f9"
+    },
+    {
+      "id": "preview-code-logo",
+      "route": "/preview/c-ode",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "[data-testid=\"preview-c-ode\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/preview-code-logo.png",
+      "states": {
+        "pathname": "/preview/c-ode",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "d67d259e48f675c66943113da1664d05d69b8b807b7057e20348f11a99435cca"
+    },
+    {
+      "id": "preview-navbar",
+      "route": "/preview/navbar",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "[data-testid=\"preview-navbar\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/preview-navbar.png",
+      "states": {
+        "pathname": "/preview/navbar",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "6867e0229dffa11652270af7dca301690ecce2cbbffd6c99c6666d8d642fc2f5"
+    },
+    {
+      "id": "preview-code-navbar",
+      "route": "/preview/navbar/c-ode",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "[data-testid=\"preview-navbar-c-ode\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/preview-code-navbar.png",
+      "states": {
+        "pathname": "/preview/navbar/c-ode",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "da311b5bd223c2185ef75ac7456e524423c30036aba04c0f9774573e38169855"
+    },
+    {
+      "id": "preview-hero",
+      "route": "/preview/hero",
+      "note": "External generic imagery blocked; not full imagery verification.",
+      "waitSelector": "#root",
+      "status": "failed",
+      "error": "locator.waitFor: Timeout 18000ms exceeded."
+    },
+    {
+      "id": "preview-code-hero",
+      "route": "/preview/hero-c-ode",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "#root",
+      "status": "failed",
+      "error": "locator.waitFor: Timeout 18000ms exceeded."
+    },
+    {
+      "id": "preview-mobius",
+      "route": "/preview/mobius",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "#root",
+      "status": "failed",
+      "error": "locator.waitFor: Timeout 18000ms exceeded."
+    },
+    {
+      "id": "preview-code-deck",
+      "route": "/preview/mobius-c-ode",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "#root",
+      "status": "failed",
+      "error": "locator.waitFor: Timeout 18000ms exceeded."
+    },
+    {
+      "id": "preview-bracket",
+      "route": "/preview/bracket",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/preview-bracket.png",
+      "states": {
+        "pathname": "/preview/bracket",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "82ffea44f3c7a7bbaa148ce83c06b336f67289a64c6fb479a3c32e94c90bbe24"
+    },
+    {
+      "id": "preview-leaderboard",
+      "route": "/preview/leaderboard",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/preview-leaderboard.png",
+      "states": {
+        "pathname": "/preview/leaderboard",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "e336fb669102cfa59966c80759d3648ef01b210f398f59223c596cb383e70fb3"
+    },
+    {
+      "id": "preview-code-leaderboard",
+      "route": "/preview/leaderboard-c-ode",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/preview-code-leaderboard.png",
+      "states": {
+        "pathname": "/preview/leaderboard-c-ode",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "8fb27e5f523ded6e7bd985ef82457967b9b163910f23c2aa8a4562d6b83df1be"
+    },
+    {
+      "id": "preview-cinematic-leaderboard",
+      "route": "/preview/leaderboard-cinematic",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/preview-cinematic-leaderboard.png",
+      "states": {
+        "pathname": "/preview/leaderboard-cinematic",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "2b5b670cb4cf0131968114d5713469459323c4b7f05fd975102520067b228edd"
+    },
+    {
+      "id": "preview-live-display",
+      "route": "/preview/live-display",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/preview-live-display.png",
+      "states": {
+        "pathname": "/preview/live-display",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "fc4c00477e061c29d3e7bfa67a27a70492145ed24cb0da6577ae11913f3e59cc"
+    },
+    {
+      "id": "preview-arena-layout",
+      "route": "/preview/arena-layout",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/preview-arena-layout.png",
+      "states": {
+        "pathname": "/preview/arena-layout",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "99062bca36a052b5338f04f7f43f44cbb27432937269eed540df3c9aa10eec75"
+    },
+    {
+      "id": "preview-arena-editor",
+      "route": "/preview/arena-editor",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/preview-arena-editor.png",
+      "states": {
+        "pathname": "/preview/arena-editor",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "c6eee32fab036a06fd7ba9af9730d1ddf5b13b6f6ecd84596785671545acd8ce"
+    },
+    {
+      "id": "preview-team-login",
+      "route": "/preview/login",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/preview-team-login.png",
+      "states": {
+        "pathname": "/preview/login",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "515ca8b8b93a184cc6761339a76b7d88913c8be6d99b1a88880f0e9ff044b950"
+    },
+    {
+      "id": "preview-my-team",
+      "route": "/preview/my-team",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/preview-my-team.png",
+      "states": {
+        "pathname": "/preview/my-team",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "c878bc6d3c8de7b94e55496e3491f8cad6ee161a1c0d066655b54f9e43fefadf"
+    },
+    {
+      "id": "preview-waiting-room",
+      "route": "/preview/waiting-room",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/preview-waiting-room.png",
+      "states": {
+        "pathname": "/preview/waiting-room",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": "PRE_COMPETITION"
+      },
+      "sha256": "6cbf9da47405fd5d414bd6484b0a5ffc2c3f57bfb121359d67076bca531eb524"
+    },
+    {
+      "id": "preview-rules",
+      "route": "/preview/rules",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/preview-rules.png",
+      "states": {
+        "pathname": "/preview/rules",
+        "search": "",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "166d27012e6c57d734850dd98c42cb271f402590359551e3964201f9f1714e03"
+    },
+    {
+      "id": "preview-champion-standby",
+      "route": "/preview/champion",
+      "note": "Unmodified route; fresh isolated mock state; viewport only.",
+      "waitSelector": "main, [data-testid], .bip-shell, .bracket-preview, .projector-shell",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/preview-champion-standby.png",
+      "states": {
+        "pathname": "/preview/champion",
+        "search": "",
+        "phase": null,
+        "ceremony": "standby",
+        "waiting": null
+      },
+      "sha256": "4806523aa2c4589a54b7c61b0c432fa7c1c4f9ec8a7251deeb35ad63a9524b31"
+    },
+    {
+      "id": "home-login-intro",
+      "route": "/",
+      "note": "Real first-load intro; no session marker; screenshot is a timed observation.",
+      "waitSelector": "#root",
+      "status": "failed",
+      "error": "locator.waitFor: Timeout 18000ms exceeded."
+    },
+    {
+      "id": "arena-active-directory",
+      "route": "/arena?team=TM-0001",
+      "note": "Synthetic public fixture; current execution UI is observed, not imposed on the external judge.",
+      "waitSelector": ".ae-case-trigger",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/arena-active-directory.png",
+      "states": {
+        "pathname": "/arena",
+        "search": "?team=TM-0001",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "21ffca0c2d821f4bbbb32eaf2da702268755bfe89e28e0be3685581a761015d0"
+    },
+    {
+      "id": "arena-active-editor",
+      "route": "/arena?team=TM-0001",
+      "note": "",
+      "waitSelector": ".monaco-editor",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/arena-active-editor.png",
+      "states": {
+        "pathname": "/arena",
+        "search": "?team=TM-0001",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "184933617f28c974c18e0fbf7cfabb014438b902735473b30438d9a90c46bcd2"
+    },
+    {
+      "id": "arena-public-test-results",
+      "route": "/arena?team=TM-0001",
+      "note": "Actual existing simulator Run on an untouched starter; no real execution assertion.",
+      "waitSelector": ".monaco-editor",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/arena-public-test-results.png",
+      "states": {
+        "pathname": "/arena",
+        "search": "?team=TM-0001",
+        "phase": null,
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "9906f31f9c7749414858fd92b467ffd6433de8ad1147a950dc07cdc3ea908897"
+    },
+    {
+      "id": "admin-empty-challenge-editor",
+      "route": "/arena?role=admin",
+      "status": "not-captured",
+      "error": "No matching existing new-challenge control found; no screenshot fabricated."
+    },
+    {
+      "id": "battle-intro-detect",
+      "route": "/preview/battle-intro",
+      "note": "Actual cinematic phase, no timing/source modification.",
+      "waitSelector": ".bi-root[data-phase=\"detect\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/battle-intro-detect.png",
+      "states": {
+        "pathname": "/preview/battle-intro",
+        "search": "",
+        "phase": "detect",
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "ed5592115efc521720dc634bb5568e4f66b6316c05e87eab84d3dca3af67e102"
+    },
+    {
+      "id": "battle-intro-subjectA",
+      "route": "/preview/battle-intro",
+      "note": "Actual cinematic phase, no timing/source modification.",
+      "waitSelector": ".bi-root[data-phase=\"subjectA\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/battle-intro-subjectA.png",
+      "states": {
+        "pathname": "/preview/battle-intro",
+        "search": "",
+        "phase": "subjectB",
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "873e82d7d25014f2383d2096ae092080e49515b5e41db09a429a117f470ddb3c"
+    },
+    {
+      "id": "battle-intro-countdown",
+      "route": "/preview/battle-intro",
+      "note": "Actual cinematic phase, no timing/source modification.",
+      "waitSelector": ".bi-root[data-phase=\"countdown\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/battle-intro-countdown.png",
+      "states": {
+        "pathname": "/preview/battle-intro",
+        "search": "",
+        "phase": "countdown",
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "20e6930e64d4f8dc90185dc15426c1d547147d0687f314fcc025ff5ad7d1ca37"
+    },
+    {
+      "id": "battle-intro-start",
+      "route": "/preview/battle-intro",
+      "note": "Actual cinematic phase, no timing/source modification.",
+      "waitSelector": ".bi-root[data-phase=\"start\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/battle-intro-start.png",
+      "states": {
+        "pathname": "/preview/battle-intro",
+        "search": "",
+        "phase": "start",
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "ea1ed76603505d65d2ba6b33a6292c43f179a440ea9b2dfb0e1e0289bb062204"
+    },
+    {
+      "id": "battle-result-conclusion",
+      "route": "/preview/battle-victory",
+      "note": "Actual cinematic phase, no timing/source modification.",
+      "waitSelector": ".bi-root[data-phase=\"conclusion\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/battle-result-conclusion.png",
+      "states": {
+        "pathname": "/preview/battle-victory",
+        "search": "",
+        "phase": "conclusion",
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "4b953cb1907ba097c18b552f45960f3d4ef9c6aefec107909d83c345a3c25b55"
+    },
+    {
+      "id": "battle-result-confirmed",
+      "route": "/preview/battle-victory",
+      "note": "Actual cinematic phase, no timing/source modification.",
+      "waitSelector": ".bi-root[data-phase=\"confirmed\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/battle-result-confirmed.png",
+      "states": {
+        "pathname": "/preview/battle-victory",
+        "search": "",
+        "phase": "slash",
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "abe82a8c2ba104b9e400d104d8f321f8ae64f7437faf53dbafba99303714ff19"
+    },
+    {
+      "id": "battle-result-eliminated",
+      "route": "/preview/battle-victory",
+      "note": "Actual cinematic phase, no timing/source modification.",
+      "waitSelector": ".bi-root[data-phase=\"eliminated\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/battle-result-eliminated.png",
+      "states": {
+        "pathname": "/preview/battle-victory",
+        "search": "",
+        "phase": "eliminated",
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "97f46f01173667cf1c615381a7be453d991f749c05490168458b1b86dce78b6d"
+    },
+    {
+      "id": "battle-result-winner",
+      "route": "/preview/battle-victory",
+      "note": "Actual cinematic phase, no timing/source modification.",
+      "waitSelector": ".bi-root[data-phase=\"winner\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/battle-result-winner.png",
+      "states": {
+        "pathname": "/preview/battle-victory",
+        "search": "",
+        "phase": "winner",
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "f880c12f067d08f901a18880784bf6edfaf54507a3c8c80794c2eec3c3b76554"
+    },
+    {
+      "id": "phase-one-leader-reveal",
+      "route": "/preview/phase-leader",
+      "note": "Standalone fictional leader reveal; not official confirmed placement data.",
+      "waitSelector": ".bi-root",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/phase-one-leader-reveal.png",
+      "states": {
+        "pathname": "/preview/phase-leader",
+        "search": "",
+        "phase": "leader",
+        "ceremony": null,
+        "waiting": null
+      },
+      "sha256": "592006ce5dc4038a2edc4096842a985812639a045d3c01212baa25498b9c4896"
+    },
+    {
+      "id": "projector-ceremony-opening",
+      "route": "/projector/championship?demo=1",
+      "note": "Existing DEV fictional placements; actual local ArrowRight progression and stage readiness; browser audio muted.",
+      "waitSelector": ".cr-root[data-stage=\"opening\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/projector-ceremony-opening.png",
+      "states": {
+        "pathname": "/projector/championship",
+        "search": "?demo=1",
+        "phase": null,
+        "ceremony": "opening",
+        "waiting": null
+      },
+      "sha256": "4853d9c250dbd2b246f2db2b5f6170391dc352526aa772bf81a04805f1f0e0d1"
+    },
+    {
+      "id": "projector-ceremony-third",
+      "route": "/projector/championship?demo=1",
+      "note": "Existing DEV fictional placements; actual local ArrowRight progression and stage readiness; browser audio muted.",
+      "waitSelector": ".cr-root[data-stage=\"third\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/projector-ceremony-third.png",
+      "states": {
+        "pathname": "/projector/championship",
+        "search": "?demo=1",
+        "phase": null,
+        "ceremony": "third",
+        "waiting": null
+      },
+      "sha256": "f08ec2c2c64f61e7ad691bfbda059bd10f084c3f65ddb862e547a581c1836eba"
+    },
+    {
+      "id": "projector-ceremony-second",
+      "route": "/projector/championship?demo=1",
+      "note": "Existing DEV fictional placements; actual local ArrowRight progression and stage readiness; browser audio muted.",
+      "waitSelector": ".cr-root[data-stage=\"second\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/projector-ceremony-second.png",
+      "states": {
+        "pathname": "/projector/championship",
+        "search": "?demo=1",
+        "phase": null,
+        "ceremony": "second",
+        "waiting": null
+      },
+      "sha256": "f60a3fddb860fba1afb4200613be3a8bf706e8d9c8a52a60d3b30d28b3b0161b"
+    },
+    {
+      "id": "projector-ceremony-champion",
+      "route": "/projector/championship?demo=1",
+      "note": "Existing DEV fictional placements; actual local ArrowRight progression and stage readiness; browser audio muted.",
+      "waitSelector": ".cr-root[data-stage=\"champion\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/projector-ceremony-champion.png",
+      "states": {
+        "pathname": "/projector/championship",
+        "search": "?demo=1",
+        "phase": null,
+        "ceremony": "champion",
+        "waiting": null
+      },
+      "sha256": "cab2291a40ae73dfe5a5dcf7430a0a5033621a1a1b99694f175a038bfcde7dea"
+    },
+    {
+      "id": "projector-ceremony-podium",
+      "route": "/projector/championship?demo=1",
+      "note": "Existing DEV fictional placements; actual local ArrowRight progression and stage readiness; browser audio muted.",
+      "waitSelector": ".cr-root[data-stage=\"podium\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/projector-ceremony-podium.png",
+      "states": {
+        "pathname": "/projector/championship",
+        "search": "?demo=1",
+        "phase": null,
+        "ceremony": "podium",
+        "waiting": null
+      },
+      "sha256": "5b10f14a64411c60e81207124301785352c0e53ac3e87a74e4b48101637c8fbe"
+    },
+    {
+      "id": "projector-ceremony-closing",
+      "route": "/projector/championship?demo=1",
+      "note": "Existing DEV fictional placements; actual local ArrowRight progression and stage readiness; browser audio muted.",
+      "waitSelector": ".cr-root[data-stage=\"closing\"]",
+      "status": "captured",
+      "screenshot": "docs/frontend-baseline/2026-12-24/screenshots/projector-ceremony-closing.png",
+      "states": {
+        "pathname": "/projector/championship",
+        "search": "?demo=1",
+        "phase": null,
+        "ceremony": "closing",
+        "waiting": null
+      },
+      "sha256": "af9ce0747499113e7851c3dbb82e03d222e954ecaf23a2a039059e30b972b542"
+    }
+  ],
+  "summary": {
+    "attempted": 58,
+    "captured": 52,
+    "notCaptured": 6
+  }
+}

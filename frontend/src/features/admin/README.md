@@ -1,5 +1,23 @@
 # Admin Control Center foundation
 
+## Current correction (2026-12-24)
+
+Final preservation rules are in root `CLAUDE.md`: retain all approved controls/
+presentation and ownership; replace mock connectivity only. Execution-specific
+challenge/format behavior follows the inspected external system under the single
+exception, not the old function-based schema. No other redesign/refactor/removal.
+
+The description below records the retired shell milestone. AdminShell,
+AdminDashboard, AdminPreview, adminNavigation and mockAdminData files and
+`/preview/admin/*` routes are no longer present/mounted. Do not recreate them.
+The current DEV route is `/settings?role=admin` with exactly Competition Control,
+Teams Management and Submissions. Arena/Bracket/Leaderboard/Rules own their shared
+admin operations. Adapters persist browser-local preview state; real
+authentication/authorization and backend services are missing. See
+`docs/FRONTEND_HANDOVER.md` and `docs/FRONTEND_INVENTORY.md` from repository root.
+
+## Historical shell description (superseded)
+
 `/preview/admin` is a Vite development-only preview. The shell, dashboard and
 mock fixtures are isolated from contestant and projector pages. There is no
 production admin route yet.

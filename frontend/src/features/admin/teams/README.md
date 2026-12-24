@@ -1,5 +1,20 @@
 # Teams Management preview
 
+## Current correction (2026-12-24)
+
+Root `CLAUDE.md` protects the current roster/login/role experience and controls.
+Real auth transport and mock replacement are permitted; no redesign or changed
+session/competition rules. The external execution exception does not affect teams.
+
+Current route: `/settings?role=admin&section=teams`, using UnifiedAdminSettings
+and `admin/sharedMock.js`. The shared mock roster persists in localStorage under
+`code-teams-preview-v1` and refreshes across same-origin tabs. It is not secure
+storage or cross-device synchronization. No Admin Shell or `/preview/admin/teams`
+route exists now. Issued fictional passwords remain transient, not persisted;
+session actions do not enforce real login or disconnect actual users.
+See `docs/FRONTEND_HANDOVER.md` for real-service boundaries and public/private
+handover handling. The old mount/reload claims below are historical only.
+
 The registry is rendered by the existing Admin Shell at
 `/preview/admin/teams` in the Vite development server. The adapter is created
 once per admin preview mount and survives local dashboard/registry navigation;

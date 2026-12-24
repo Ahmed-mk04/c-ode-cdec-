@@ -1,0 +1,94 @@
+# Approved final public handover commit: exact paths only.
+# 18 documentation/instruction/tool files + 64 generated documentation-evidence files.
+# Review each complete diff (some main docs contain older uncommitted work).
+# Owner authorized this handover commit/tag/push; no bulk staging is permitted.
+# Screenshots: genuine isolated DEV/mock observations, public/synthetic data only.
+# Licensing concerns are informational only for this owner-authorized handover.
+# Rights have NOT been verified; no runtime audio is changed or newly introduced.
+# Exclude all backend/** implementation/config/lock/env changes, compose.yaml,
+# root .env/.env.example, tests/backend-*.test.js, private challenge JSON,
+# hidden tests/reference solutions, real credentials, browser/profile exports,
+# source audio duplicates, dist/node_modules/generated files and vite newline-only diff.
+# Historical synthetic examples already in source/tests are NOT official private cases.
+CLAUDE.md
+AGENTS.md
+README.md
+docs/PROJECT_SPEC.md
+docs/ARCHITECTURE.md
+docs/BACKEND_CONTRACTS.md
+docs/ROADMAP.md
+docs/PROGRESS.md
+docs/installation.md
+docs/FRONTEND_HANDOVER.md
+docs/FRONTEND_INVENTORY.md
+docs/FRONTEND_PRESERVATION_BASELINE.md
+docs/FRONTEND_PUBLIC_ALLOWLIST.txt
+docs/baseline/capture.mjs
+frontend/src/features/admin/README.md
+frontend/src/features/admin/teams/README.md
+frontend/src/features/projector/README.md
+frontend/src/features/protocol/README.md
+docs/frontend-baseline/2026-12-24-editor/manifest.json
+docs/frontend-baseline/2026-12-24-editor/runtime-assets.json
+docs/frontend-baseline/2026-12-24-editor/screenshots/admin-empty-challenge-editor.png
+docs/frontend-baseline/2026-12-24-supplement/manifest.json
+docs/frontend-baseline/2026-12-24-supplement/runtime-assets.json
+docs/frontend-baseline/2026-12-24-supplement/screenshots/home-login-intro.png
+docs/frontend-baseline/2026-12-24-supplement/screenshots/preview-code-deck.png
+docs/frontend-baseline/2026-12-24-supplement/screenshots/preview-code-hero.png
+docs/frontend-baseline/2026-12-24-supplement/screenshots/preview-hero.png
+docs/frontend-baseline/2026-12-24-supplement/screenshots/preview-mobius.png
+docs/frontend-baseline/2026-12-24/manifest.json
+docs/frontend-baseline/2026-12-24/runtime-assets.json
+docs/frontend-baseline/2026-12-24/screenshots/admin-arena.png
+docs/frontend-baseline/2026-12-24/screenshots/admin-bracket.png
+docs/frontend-baseline/2026-12-24/screenshots/admin-competition.png
+docs/frontend-baseline/2026-12-24/screenshots/admin-leaderboard.png
+docs/frontend-baseline/2026-12-24/screenshots/admin-rules.png
+docs/frontend-baseline/2026-12-24/screenshots/admin-submissions.png
+docs/frontend-baseline/2026-12-24/screenshots/admin-teams.png
+docs/frontend-baseline/2026-12-24/screenshots/arena-active-directory.png
+docs/frontend-baseline/2026-12-24/screenshots/arena-active-editor.png
+docs/frontend-baseline/2026-12-24/screenshots/arena-public-test-results.png
+docs/frontend-baseline/2026-12-24/screenshots/arena-waiting.png
+docs/frontend-baseline/2026-12-24/screenshots/battle-intro-countdown.png
+docs/frontend-baseline/2026-12-24/screenshots/battle-intro-detect.png
+docs/frontend-baseline/2026-12-24/screenshots/battle-intro-start.png
+docs/frontend-baseline/2026-12-24/screenshots/battle-intro-subjectA.png
+docs/frontend-baseline/2026-12-24/screenshots/battle-result-conclusion.png
+docs/frontend-baseline/2026-12-24/screenshots/battle-result-confirmed.png
+docs/frontend-baseline/2026-12-24/screenshots/battle-result-eliminated.png
+docs/frontend-baseline/2026-12-24/screenshots/battle-result-winner.png
+docs/frontend-baseline/2026-12-24/screenshots/bracket-team.png
+docs/frontend-baseline/2026-12-24/screenshots/home.png
+docs/frontend-baseline/2026-12-24/screenshots/leaderboard-team.png
+docs/frontend-baseline/2026-12-24/screenshots/my-team.png
+docs/frontend-baseline/2026-12-24/screenshots/phase-one-leader-reveal.png
+docs/frontend-baseline/2026-12-24/screenshots/preview-arena-editor.png
+docs/frontend-baseline/2026-12-24/screenshots/preview-arena-layout.png
+docs/frontend-baseline/2026-12-24/screenshots/preview-bracket.png
+docs/frontend-baseline/2026-12-24/screenshots/preview-champion-standby.png
+docs/frontend-baseline/2026-12-24/screenshots/preview-cinematic-leaderboard.png
+docs/frontend-baseline/2026-12-24/screenshots/preview-code-leaderboard.png
+docs/frontend-baseline/2026-12-24/screenshots/preview-code-logo.png
+docs/frontend-baseline/2026-12-24/screenshots/preview-code-navbar.png
+docs/frontend-baseline/2026-12-24/screenshots/preview-leaderboard.png
+docs/frontend-baseline/2026-12-24/screenshots/preview-live-display.png
+docs/frontend-baseline/2026-12-24/screenshots/preview-my-team.png
+docs/frontend-baseline/2026-12-24/screenshots/preview-navbar.png
+docs/frontend-baseline/2026-12-24/screenshots/preview-original-logo.png
+docs/frontend-baseline/2026-12-24/screenshots/preview-rules.png
+docs/frontend-baseline/2026-12-24/screenshots/preview-team-login.png
+docs/frontend-baseline/2026-12-24/screenshots/preview-waiting-room.png
+docs/frontend-baseline/2026-12-24/screenshots/projector-ceremony-champion.png
+docs/frontend-baseline/2026-12-24/screenshots/projector-ceremony-closing.png
+docs/frontend-baseline/2026-12-24/screenshots/projector-ceremony-opening.png
+docs/frontend-baseline/2026-12-24/screenshots/projector-ceremony-podium.png
+docs/frontend-baseline/2026-12-24/screenshots/projector-ceremony-second.png
+docs/frontend-baseline/2026-12-24/screenshots/projector-ceremony-third.png
+docs/frontend-baseline/2026-12-24/screenshots/projector-leader-waiting.png
+docs/frontend-baseline/2026-12-24/screenshots/projector-login.png
+docs/frontend-baseline/2026-12-24/screenshots/projector-placement-waiting.png
+docs/frontend-baseline/2026-12-24/screenshots/projector-ranking.png
+docs/frontend-baseline/2026-12-24/screenshots/rules-team.png
+docs/frontend-baseline/2026-12-24/screenshots/waiting-room.png

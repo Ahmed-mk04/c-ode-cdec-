@@ -1,10 +1,51 @@
 # Roadmap
 
+## Current workflow (2026-12-24)
+
+Root `CLAUDE.md` is the final preservation contract. The approved frontend is
+authoritative; backend adapts. Preserve all approved presentation/control/audio
+and competition behavior. Outside connectivity the only functional exception is
+the inspected external execution implementation; solution/submission/starters/
+tests/judge/languages/DTOs may adapt as necessary without changing Arena design,
+Run/Submit/Results or any competition rule. No other change without prior owner
+approval. Use a separate integration branch and genuine before/after baseline
+evidence under `FRONTEND_PRESERVATION_BASELINE.md` before merge.
+
+Another developer independently owns backend implementation and online hosting.
+Use [FRONTEND_HANDOVER.md](FRONTEND_HANDOVER.md) as the integration plan and
+[FRONTEND_INVENTORY.md](FRONTEND_INVENTORY.md) as its source map. Earlier backend
+stack/topology/migration phases below are retained historical proposals, not
+mandatory implementation choices or authorization for further work here.
+This handover does not advance backend phases or redesign any approved UI.
+
+Next: agree neutral auth/API/DTO/event contracts; replace mock authority through
+adapters; connect authenticated production routes; verify real judge, timers,
+cross-device recovery, durable presentations and shared music timeline; complete
+manual ceremony/audio and online deployment/security acceptance. Current
+frontend tests/build pass at the mock level; production readiness remains blocked
+by those integrations. Private challenge imports and credentials must be
+transferred separately, never added to the public handover commit.
+
 Phases are plans, not claims of backend implementation. The current frontend
 checkpoint is verified at the browser-local mock level described in
-`PROGRESS.md`; backend, real judging and cross-device synchronization phases
-remain unstarted, and manual championship ceremony verification is pending.
-Unresolved requirements are in `PROJECT_SPEC.md`.
+`PROGRESS.md`; real judging and cross-device synchronization remain unstarted,
+and manual championship ceremony verification is pending.
+
+**Backend Phase 01 (architecture and contracts) is documentation-complete** in
+`BACKEND_CONTRACTS.md`. **Backend Phase 02 (infrastructure and database
+foundation) is partially verified**: environment validation, Prisma/PostgreSQL
+configuration and initial migration, readiness endpoint, structured logging,
+graceful shutdown, Docker/Compose definitions and unit tests are implemented.
+Live Docker Compose startup, PostgreSQL migration execution and database
+integration tests are blocked on the current Windows host because Docker, WSL
+and PostgreSQL are not installed. Authentication, competition services,
+scoring, judging, Socket.IO and frontend integration remain unimplemented.
+Approved Phase 02 decisions (initial languages, configurable durations/scoring,
+global versus match-scoped decay, pause behavior, shared music interruption,
+single-session accounts with reconnect, default limits, fresh database with
+preserved browser-local data, and presentation retention) are recorded in
+`PROJECT_SPEC.md` and `BACKEND_CONTRACTS.md` section 16; remaining decisions
+are listed there and must be confirmed before dependent milestones.
 
 ## Phase 00 — Architecture specification
 
@@ -49,23 +90,47 @@ data is not synchronized across devices. Verify supplied asset authorization.
 
 ## Phase 05 — Backend and Database
 
-Not started at this checkpoint. Implement approved persistent models, secure
-credential/session management, role authorization and authoritative competition
-services; do not treat browser-local mock storage as a substitute.
+**Backend Phase 02 foundation implemented; domain backend not started.**
+Implemented: Zod environment validation, Prisma 7.10.1 + `@prisma/adapter-pg`
+with the initial `schema_metadata` migration, live/ready health endpoints,
+Pino structured request logging and request IDs, graceful shutdown,
+`compose.yaml` (PostgreSQL 17.6, one-shot migration service, API) and guarded
+database integration tests. Compose/migrations have not been run on a
+Docker-capable host yet, and unit tests cover readiness behavior without a
+live database. See `PROGRESS.md`.
+
+Remaining: implement the broader approved Prisma domain models/migrations,
+account/session/role enforcement, immutable challenge/test versions and
+published rules, and authoritative competition/stage/Sudden Death clocks.
+Browser-local mock storage, manual Bracket result controls and hard-coded
+credentials are not substitutes.
 
 ## Phase 06 — Code Execution and Judging Engine
 
-Not started at this checkpoint. Design secure execution, official submission
-evaluation and hidden-test privacy. The present Arena simulator only returns
-deterministic simulated verdicts and is not an execution or judging engine.
+Not started at this checkpoint. Implement the official submission pipeline
+(three-second cooldown, one in-flight, idempotency, ordered acceptance,
+settlement barrier, append-only score ledger and automatic knockout result
+finalization with direct Sudden Death), using the external developer's existing
+execution system with private-data protection. The
+present Arena simulator only returns deterministic simulated verdicts and is
+not an execution or judging engine.
+
+Execution-specific language/limit/test/starter/DTO conventions follow the actual
+external implementation, not the historical function-based/six-language/default-
+limit proposal. Inspect before choosing an architecture. Phase One decay is global; knockout decay
+and scores are match-scoped; Sudden Death has no points, penalties or decay.
+Pausing freezes timers/decay/countdowns and rejects new Run/Submit requests
+while accepted submissions continue judging.
 
 ## Phase 07 — Real-Time Integration
 
-Not started at this checkpoint. Synchronize authorized global, stage, match and
-per-team state, including recipient-targeted events, reconnect and
-authoritative-state restoration. Projector data synchronization must not become
-remote presentation control. Existing Web Lock coordination is same-origin,
-browser-local only and does not provide this.
+Not started at this checkpoint. Implement authenticated Socket.IO role/team
+rooms and outbox publication for targeted VS Battle Intro (actual opponent,
+synchronized countdown), immediate BattleVictory after official settlement,
+phase/stage/Sudden Death state, rankings/placements and the shared Conan music
+timeline with reconnect/cinematic recovery. Projector receives read-only data
+only; six-step ceremony controls and audio stay local. Existing Web Lock
+coordination is same-origin, browser-local only and does not provide this.
 
 ### Unified page ownership
 
@@ -81,7 +146,12 @@ Validate security boundaries, interoperability, performance, accessibility,
 device/audio behavior, operations and deployment before production use. The
 frontend checkpoint has unit, lint, build and isolated Chrome regressions;
 manual verification of the championship ceremony and real-device/backend
-coverage remain pending.
+coverage remain pending. Backend acceptance adds concurrency/race tests for
+submissions/scoring/finalization, Socket.IO reconnect and targeted-room tests,
+external execution-adapter/hidden-data isolation tests, synchronized music recovery tests
+and offline LAN load/backup/restore drills. Phase 02 unit tests and Prisma
+validation/generation have run; live PostgreSQL migrations, Compose health
+checks and database integration tests still need a Docker-capable host.
 
 Phase ordering is the requested planning structure, not an authorization to
 implement now. Existing approved UI milestones are listed in `PROGRESS.md`.

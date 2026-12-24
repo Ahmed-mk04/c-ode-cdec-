@@ -1,0 +1,248 @@
+[
+  {
+    "path": "frontend/public/audio/championship/announcer/ceremony-intro.mp3",
+    "bytes": 77541,
+    "sha256": "c44edf0e472ead280f7d0640dabeca1663d1206a022730b83cd9c3e05d639f13"
+  },
+  {
+    "path": "frontend/public/audio/championship/announcer/champion-announcement.mp3",
+    "bytes": 80466,
+    "sha256": "bda0b2d370f283e781bdb4ebb090e809b86a064c4488a04b8126125879f64e49"
+  },
+  {
+    "path": "frontend/public/audio/championship/announcer/champion-build-up.mp3",
+    "bytes": 53334,
+    "sha256": "ec8d930c4a8ff4d1401ed548dbba35fbb30dae0f731d3e5b7abc7ae4426e2467"
+  },
+  {
+    "path": "frontend/public/audio/championship/announcer/champion-celebration.mp3",
+    "bytes": 39541,
+    "sha256": "ef7a9aa33016d03a808a08f21c5ace7b8626404e424b631e082ec6f83d9f6708"
+  },
+  {
+    "path": "frontend/public/audio/championship/announcer/champion-impact.mp3",
+    "bytes": 28256,
+    "sha256": "3d4027a66d59919140f12cd693e42b302bfdbe3eb6429255ef4eac5819f17a11"
+  },
+  {
+    "path": "frontend/public/audio/championship/announcer/second-celebration.mp3",
+    "bytes": 50826,
+    "sha256": "41913211ae5e9204fd11168fba50262c312820a2655018358c7d8f6ce9083990"
+  },
+  {
+    "path": "frontend/public/audio/championship/announcer/second-place.mp3",
+    "bytes": 54588,
+    "sha256": "75390102e378b0b343ab65e5fd78cdf9761957b8273d91a23c59b015dadca519"
+  },
+  {
+    "path": "frontend/public/audio/championship/announcer/third-celebration.mp3",
+    "bytes": 35779,
+    "sha256": "d5628d46ecbd8d8282a988fcb1ded630afcec2b5d1b401d0ab74e214945919b4"
+  },
+  {
+    "path": "frontend/public/audio/championship/announcer/third-place.mp3",
+    "bytes": 45392,
+    "sha256": "dd891e069573b81e70ddfaf2af9cf177e40edf493b76f8a8b090bcc1081da519"
+  },
+  {
+    "path": "frontend/public/audio/championship/music/bronze.mp3",
+    "bytes": 749236,
+    "sha256": "c1d20c98de0713017be453e5f1624f1e8a3d8a20d1be455a5ed0629294c2e843"
+  },
+  {
+    "path": "frontend/public/audio/championship/music/champion.mp3",
+    "bytes": 1801147,
+    "sha256": "4c5396e5cfdbf62265875f868c08626fffe9500b26ea4c544925cfebebe2e7cc"
+  },
+  {
+    "path": "frontend/public/audio/championship/music/silver.mp3",
+    "bytes": 763724,
+    "sha256": "c7d013511d216e7102c8f2f61a4dda601d12b01633c750ff0daca2e6cf6f3e17"
+  },
+  {
+    "path": "frontend/public/audio/conan-theme.mp3",
+    "bytes": 3743555,
+    "sha256": "ad495d4cbc0996928aaa178db7cf6f32da7977fa8c2d6dd5c220ad505a37d48c"
+  },
+  {
+    "path": "frontend/public/fonts/barlow-condensed-LICENSE.txt",
+    "bytes": 6167,
+    "sha256": "046ee27d8bddc6b6ee08eee53c96dbf3ec1f6df561644e018507dd8ffcb11d31",
+    "lfSha256": "046ee27d8bddc6b6ee08eee53c96dbf3ec1f6df561644e018507dd8ffcb11d31"
+  },
+  {
+    "path": "frontend/public/fonts/barlow-condensed-latin-700.woff2",
+    "bytes": 22444,
+    "sha256": "3787a5a419171630e6890cfa47c4da067474d005cd0ff8dc11ec090fdc3ee2b8"
+  },
+  {
+    "path": "frontend/public/fonts/inter-LICENSE.txt",
+    "bytes": 4477,
+    "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+    "lfSha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+  },
+  {
+    "path": "frontend/public/fonts/inter-latin-wght.woff2",
+    "bytes": 48368,
+    "sha256": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90"
+  },
+  {
+    "path": "frontend/public/fonts/jetbrains-mono-OFL.txt",
+    "bytes": 4399,
+    "sha256": "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697",
+    "lfSha256": "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697"
+  },
+  {
+    "path": "frontend/public/fonts/jetbrains-mono-latin-wght.woff2",
+    "bytes": 31432,
+    "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be"
+  },
+  {
+    "path": "frontend/public/images/battle-intro/phantom-crest.svg",
+    "bytes": 2547,
+    "sha256": "9e0bf79ca2714370e8b7bc092b4e73cf175db85e5086c78c11afe5a57d394a51",
+    "lfSha256": "9e0bf79ca2714370e8b7bc092b4e73cf175db85e5086c78c11afe5a57d394a51"
+  },
+  {
+    "path": "frontend/public/images/battle-intro/shadow-crest.svg",
+    "bytes": 1929,
+    "sha256": "e3d22760b0da939237da288bb6123cac8a85bc93b15544382f1777b0b10a32a2",
+    "lfSha256": "e3d22760b0da939237da288bb6123cac8a85bc93b15544382f1777b0b10a32a2"
+  },
+  {
+    "path": "frontend/public/images/deck/ace-victory.webp",
+    "bytes": 292560,
+    "sha256": "d29c30b3fd75b74c3bfb29bc1131db2ab0c068a848434b088206dc075fcbf8a0"
+  },
+  {
+    "path": "frontend/public/images/deck/deck-back.webp",
+    "bytes": 231968,
+    "sha256": "81cdb631915fe88e8aa2c7f9cc9843b4f2dcd6c56efe3084a346ab95d640f870"
+  },
+  {
+    "path": "frontend/public/images/deck/jack-challenges.webp",
+    "bytes": 299706,
+    "sha256": "a95f223640e36be68679e5cf43d7d595547f664387a87c135088fb64dd551394"
+  },
+  {
+    "path": "frontend/public/images/deck/king-teams.webp",
+    "bytes": 302064,
+    "sha256": "c3bf3e29704fbf84f879f747ae0704c80b02e4452c60712f7ebc561278eef85a"
+  },
+  {
+    "path": "frontend/public/images/deck/nine-tournament.webp",
+    "bytes": 155564,
+    "sha256": "f41eac391f99b7ef8fa134459e15c4614a223e6f4a3ceee84fa2fc779988da55"
+  },
+  {
+    "path": "frontend/public/images/deck/queen-rules.webp",
+    "bytes": 307602,
+    "sha256": "4631f2aa0657f0b0cc69bff07c5cda068674ba1ddae66c3cbb37f7a604f07311"
+  },
+  {
+    "path": "frontend/public/images/deck/ten-scoring.webp",
+    "bytes": 275148,
+    "sha256": "7a17477540b19cbe52d7fab52d1b2dda52acee46f9da2d9b536258117f83a47d"
+  },
+  {
+    "path": "frontend/public/images/hero/case-files.webp",
+    "bytes": 74136,
+    "sha256": "4e1123f50f19cb55c7d1a8734e96384f107a7f14c64967be81aad4a2dc8767a6"
+  },
+  {
+    "path": "frontend/public/images/hero/crime-scene.webp",
+    "bytes": 68050,
+    "sha256": "0b44cf93cc49ce1d09687f867595efc797a059d37ef38cf0218f12c536d2f6a1"
+  },
+  {
+    "path": "frontend/public/images/hero/encrypted-code.webp",
+    "bytes": 61508,
+    "sha256": "07968fddb46cfef1aa2d8ef282644fdd237babe3bd0d3823211bacec3694848c"
+  },
+  {
+    "path": "frontend/public/images/hero/evidence-board.webp",
+    "bytes": 106380,
+    "sha256": "512fbc2673879f1c7abe686e7db8d3dcade290cd59327d941bd13db8654088eb"
+  },
+  {
+    "path": "frontend/public/images/hero/fingerprint.webp",
+    "bytes": 79180,
+    "sha256": "a657c81448676b31dca463ce511721e3e31bdbfa49a0920f89ddf1716141d405"
+  },
+  {
+    "path": "frontend/public/images/hero/mystery-alley.webp",
+    "bytes": 81270,
+    "sha256": "9d81f550fd44ad67ac82b8b80fcfe8a304d711b695789c4bccd2c70c78e29ae2"
+  },
+  {
+    "path": "frontend/public/images/login/crime-scene.jpg",
+    "bytes": 221376,
+    "sha256": "73138a0fcd0b5a1b5387321d22ea46eea54ba5cdebe4f80c06eb550d8245d5a5"
+  },
+  {
+    "path": "frontend/public/images/login/investigation-board.jpg",
+    "bytes": 243793,
+    "sha256": "dd9026e0f8c85ca7130237174fc996ab5b1d1d221b4821e34580021241b5504f"
+  },
+  {
+    "path": "frontend/public/images/login/investigation-room.jpg",
+    "bytes": 100745,
+    "sha256": "a1c28fc760a728f62aa988f9badc0423d70f4b97b1be7903bddbd63dfad44586"
+  },
+  {
+    "path": "frontend/public/images/mobius/1.webp",
+    "bytes": 52792,
+    "sha256": "013b83e0fcb1eb0f83921f1a911f7a169d7fc703e120e14057e1d1013a0e206e"
+  },
+  {
+    "path": "frontend/public/images/mobius/10.webp",
+    "bytes": 42928,
+    "sha256": "9b86e0ce62a0eb2a4485f70e515c6f7ddfca4fb17a8e1b022c336214a030cc46"
+  },
+  {
+    "path": "frontend/public/images/mobius/2.webp",
+    "bytes": 16052,
+    "sha256": "92adf84f5871b74ae94b16b311ad6a165f0d08270f1762dca7e40c718a9d126e"
+  },
+  {
+    "path": "frontend/public/images/mobius/3.webp",
+    "bytes": 26846,
+    "sha256": "4ac17e6f92dd3bded1767847e5e21cd6ff2a7ca55858cd1d58120aff75e07c5c"
+  },
+  {
+    "path": "frontend/public/images/mobius/4.webp",
+    "bytes": 30304,
+    "sha256": "711c2010da00a9d0279c5c7a902dc8d47637a8ac95ff906b46b378ba45695272"
+  },
+  {
+    "path": "frontend/public/images/mobius/5.webp",
+    "bytes": 47436,
+    "sha256": "0bb86273fcf274b9e17e4ca17ccf292247d0a8aa2b7ee9559ca492986b101698"
+  },
+  {
+    "path": "frontend/public/images/mobius/6.webp",
+    "bytes": 15058,
+    "sha256": "48313669841b0be71ca58f815b9c9ce3d9c6ce8908ae863f66b521899cd7546c"
+  },
+  {
+    "path": "frontend/public/images/mobius/7.webp",
+    "bytes": 65312,
+    "sha256": "4911815a192f0bc4a475efeecf7ea61ddebc3fc82a2098bfbabd7ddbb933c694"
+  },
+  {
+    "path": "frontend/public/images/mobius/8.webp",
+    "bytes": 214130,
+    "sha256": "fa18732c87cef7739a273a702582710bcb465392da6719a38121d412159d5cd6"
+  },
+  {
+    "path": "frontend/public/images/mobius/9.webp",
+    "bytes": 167164,
+    "sha256": "385cd5ee73f7d7cd7eb86803f3c8c6e4c4350c24ececdda202e93faa2bb64091"
+  },
+  {
+    "path": "frontend/public/images/phase-leader/cipher-works.svg",
+    "bytes": 577,
+    "sha256": "d29344bd614d54c9d4cb02cb68d8a44239063b884194179d2a41b27b6ed4781a",
+    "lfSha256": "d29344bd614d54c9d4cb02cb68d8a44239063b884194179d2a41b27b6ed4781a"
+  }
+]

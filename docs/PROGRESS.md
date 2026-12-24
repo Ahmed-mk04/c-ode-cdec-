@@ -1,5 +1,317 @@
 # Development checkpoint
 
+## Owner-authorized final handover release (2026-12-24)
+
+The owner approved all 82 paths in `docs/FRONTEND_PUBLIC_ALLOWLIST.txt`, including
+the 58 original screenshots and all manifests/instructions, for the final
+`docs: finalize frontend handover and preservation baseline` commit and
+`frontend-handover-v1` tag on master. Licensing concerns are informational warnings
+only for this handover; rights have NOT been verified or asserted. This notice
+supersedes the earlier publication gate, not application behavior.
+
+Release review: all 82 file structures/content categories inspected, all 58
+screenshots visually reviewed against their isolated fictional/public-fixture
+provenance, PNG metadata checked, manifest/asset/image hashes checked, and
+public text scanned for credential/private-key/token/email patterns and long
+private-import statement/reference matches. No real credentials, private
+problem payload, hidden-test/reference contents or private participant records
+were identified in the proposed changes. Visible names and demonstration access
+labels are existing fictional source fixtures, not real accounts. Security
+checks reduce risk but are not an absolute guarantee of secret detection.
+
+All 316 protected source/asset/test/tool files still match exact baseline bytes.
+No frontend code, test, runtime asset, design, animation or audio changed.
+Existing package/lockfiles and all 48 runtime public assets remain in Git.
+Root audio originals already have their served copies; the extra untracked
+Conan source copy is not a missing runtime dependency.
+
+A separate PRIVATE local ZIP outside this repository contains the existing
+10-challenge import, its checksum manifest and handling instructions. It includes
+hidden tests/reference solutions and must never be published. It is not encrypted;
+use a secure private transfer. Credentials, environment files, browser exports
+and unfinished backend implementation are deliberately not included.
+
+Only the explicit 82-file documentation/evidence allowlist is authorized for
+this release. Preserve all remaining local work, including backend WIP, examples/
+Compose/local root tests, private challenge JSON, extra source audio and the
+pre-existing Vite line-ending change. Inspect the staged diff before commit,
+verify the commit/tree and protected files, then non-force push branch and tag.
+No backend deployment or application feature implementation is included.
+
+Receiving developer (after the tag is published):
+
+```sh
+git clone https://github.com/abdouuux71/C-ODE.git
+cd C-ODE
+git switch -c integration/external-backend frontend-handover-v1
+```
+
+Read CLAUDE.md, FRONTEND_HANDOVER/INVENTORY and the preservation baseline before
+editing. Install root/frontend dependencies with committed lockfiles; the
+frontend mock does not require backend secrets. Keep private authoring material
+outside the public checkout. Real-service integration/manual-device verification
+remains pending and must not be confused with completeness of this frontend
+source/asset/documentation handover.
+
+## Final preservation contract and baseline (2026-12-24, docs/evidence only)
+
+Root `CLAUDE.md` now contains mandatory instructions: approved frontend is
+authoritative and backend adapts. Preserve presentation/components/controls/
+animations/audio/roles and all approved competition behavior. Outside necessary
+connectivity, the only functional exception is the external developer's existing
+execution system. Inspect his actual format/methodology/starters/tests/judge/
+languages/DTOs before narrow Arena adaptation; assume neither function calls
+nor stdin/stdout. Prior function-signature/type/harness/six-language/default-
+limit and named-stack prescriptions below are historical, not requirements.
+Competition scoring/penalties/cooldowns/timers/availability/ordering/tournament/
+Sudden Death are never part of that exception. Other unavoidable changes need
+explicit owner approval beforehand.
+
+Updated AGENTS, handover/inventory, specification/architecture/contracts/roadmap,
+README/installation and affected feature READMEs. Added
+`docs/FRONTEND_PRESERVATION_BASELINE.md` and documentation-only
+`docs/baseline/capture.mjs`; generated real isolated screenshot/hash/runtime-asset
+evidence below `docs/frontend-baseline/`. Exact proposed documentation paths are
+in `docs/FRONTEND_PUBLIC_ALLOWLIST.txt`; no bulk staging, commit or push.
+Require a separate integration branch and visual/functional equivalence evidence
+plus owner approval before merge. The external backend was not supplied/inspected
+here, so no architecture or execution compatibility is asserted.
+
+Final-task checks actually run: 166 baseline root tests passed, seven separate
+championship-audio tests passed, frontend lint passed, frontend production build
+passed (~13.3 s; same 3006.59 kB Arena warning). The 16-browser-regression pass
+reported in the preceding audit is retained as prior evidence, not falsely
+claimed as rerun for this documentation-only task. Screenshot captures observe
+real current pages/cinematic states, not visual-equivalence tests or listening.
+Initial protected manifest covers 316 source/asset/test/tooling files; read-only
+verification found zero byte changes and zero line-ending differences.
+
+Initial capture run: 52 genuine viewport images, six non-captures recorded in
+its manifest (five zero-size root visibility waits, one prematurely tested
+new-challenge control). No image was fabricated. The capture harness was then
+corrected to wait for root attachment and the actual existing control, with
+supplementary captures in a separate directory, retaining original evidence.
+Final coverage: **58 genuine screenshots** (52 initial, five supplemental
+hero/deck/intro images, one separate blank editor), 1440x900 on Chrome
+159.0.8154.112; six ceremony stages reached via actual keyboard progression.
+The supplemental editor setup also failed before a separate fresh-context
+capture succeeded; all failures remain in their original manifests.
+See baseline documentation/manifest for final coverage, actual failures and
+manual/unverified states. Browser output is muted, external requests blocked,
+and fresh contexts use fictional/public synthetic data only; no private import,
+live browser profile, application code or runtime asset was modified.
+
+Public/private boundary unchanged: exclude unfinished backend/Compose/root
+backend tests, environment/credential files, private challenge import with
+hidden tests/reference solutions, local storage/profile exports and unnecessary
+source audio copies. Runtime assets are already tracked, but music/image/source
+asset licensing/public redistribution must still be verified. Manual full-motion/
+audio/device/responsive/reduced-motion/real-backend checks remain incomplete.
+
+Final evidence review: allowlist has **82 exact, unique existing paths** (18
+instruction/docs/tool files plus 64 documentation evidence files). All 58 PNG
+hashes match their manifests; every generated evidence file is allowlisted.
+Relative Markdown links and `git diff --check` pass. A credential-URL example
+in optional installation notes was replaced with a noncredential placeholder;
+no high-signal secret values are intended in the public allowlist.
+Git HEAD remains `b4f4b24`; staging is empty; existing Vite responds HTTP 200.
+
+## Frontend handover audit (2026-12-24, documentation only)
+
+Backend implementation and online hosting now belong to another developer
+independently. Previous stack/topology choices are historical proposals, not
+requirements for him. `docs/FRONTEND_HANDOVER.md` is the current main entry point;
+`docs/FRONTEND_INVENTORY.md` maps all JSX files and supporting modules. Main
+specification/architecture/contracts/roadmap, README/installation/AGENTS and stale
+admin/teams/projector/protocol READMEs now point to the audited interpretation.
+Older entries below remain historical, not current status assertions.
+
+Audit examined App routes/DEV guards, component source, mock adapter graph,
+competition/ranking/bracket/settlement rules, storage/auth/presentation/audio
+paths, imports/types/languages, tests, assets, 21 Git commits and uncommitted
+changes at `b4f4b24df5fdfc615d9fbd449fb1efad8126b196` on `master`.
+GitHub public API reported repository `abdouuux71/C-ODE` is public. No files
+were staged/committed/pushed, no frontend source/design was changed, no browser
+profile/data was reset and the existing localhost:3014 server was preserved.
+
+Verification actually rerun:
+
+- Root `npm test`: **177 passed, 0 failed**, including 11 local uncommitted
+  backend foundation tests (not present in the pushed baseline).
+- Frontend-focused root tests, excluding `tests/backend-*.test.js`:
+  **166 passed, 0 failed**.
+- Separate `node --test frontend/src/components/champion-reveal/championAudio.test.js`:
+  **7 passed, 0 failed**; root test glob does not include these.
+- Frontend `npm run lint`: passed; frontend `npm run build`: passed
+  (Vite 6.4.6, 3606 modules, ~14.5 seconds), existing large-chunk warning;
+  sharedArena JS 3006.59 kB minified / 784.27 kB gzip.
+- Root `npm run test:browser`: **16 passed, 0 failed**, ~290 seconds, isolated
+  Chrome contexts against existing localhost:3014; deterministic judging only.
+- All 48 frontend public files tracked, all 12 configured ceremony recordings
+  present; local literal asset reference checks found no missing required file.
+  Generic hero/leaderboard previews still have external image dependencies.
+- History filename and high-signal token/private-key/credential-URL pattern scans
+  found no known real secrets; only historical env path was `.env.example`.
+  This is not a guarantee of exhaustive credential detection. Synthetic
+  hidden-test/reference fixtures already exist publicly; they must never be used
+  for official secret problems.
+
+Important gaps/conflicts recorded, not changed in code: production operational
+routes fail closed/DEV-gated; mock auth is disconnected from roster; only
+Python/C/C++ Arena languages versus six approved runtimes; challenge limit
+override fields absent; scalar-only imports versus older array fixtures;
+fixed-16 bracket versus configurable formats requirement; VS countdown cannot
+pause in current stage mock; music resumes same local position rather than
+shared server position; legacy manual-result/projector APIs remain but are not
+target contracts; practice is unrouted; tournament-only projector changes lack
+direct subscription; match-adjustment location conflicts with single-owner
+guidance. Full manual ceremony, narrow-screen podium, auditorium audio and
+real-backend/hosting/security/device acceptance remain pending.
+
+Public handover allowlist is documentation only (see handover section 12).
+Exclude the untracked private 10-challenge import (contains hidden tests and
+reference solutions), any `.env`/real credentials, browser storage exports,
+unnecessary root audio source copy and all unfinished backend/Compose/root
+backend test changes. Existing runtime audio/assets are already tracked;
+authorization for public redistribution still needs owner verification.
+Frontend is ready to start backend integration, not competition-ready.
+
+## Backend Phase 02 — Infrastructure and database foundation (2026-12-24, partial verification)
+
+Proceeded after updating the approved decisions in `docs/BACKEND_CONTRACTS.md`
+section 16, `docs/PROJECT_SPEC.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`,
+`README.md` and `docs/installation.md`: initial executable languages (Python 3,
+C, C++, Java, JavaScript, TypeScript); configurable durations/scoring; global
+Phase One decay versus match-scoped knockout decay/scores; Sudden Death with no
+points, penalties or decay; pause behavior; participant-only music
+interruption/resume at shared position; one active session per account with
+reconnect and no IP/MAC binding; default execution limits; fresh PostgreSQL
+database with preserved browser-local data; persistent unseen presentations.
+
+Implemented infrastructure only (no authentication, judging, scoring,
+tournament services or frontend integration):
+
+- Dependencies pinned in `backend/package.json`/lockfile:
+  `@prisma/client@7.10.1`, `@prisma/adapter-pg@7.10.1`, `prisma@7.10.1`,
+  `pino@10.4.0`, `pino-http@11.0.0`, `zod@4.6.7`; retained `express@5.3.0`,
+  `helmet@9.0.0`, `cors@2.8.6`, `dotenv@18.0.10`.
+- `backend/src/config/env.js` and `config/index.js`: Zod validation for
+  `NODE_ENV`, `PORT`, `API_PREFIX`, `LOG_LEVEL`, required PostgreSQL
+  `DATABASE_URL` and `DB_READINESS_TIMEOUT_MS`.
+- `backend/prisma/schema.prisma`, `backend/prisma7.config.js`,
+  `backend/prisma/migrations/20261224000000_init/migration.sql` and
+  migration lock: Prisma 7 `prisma-client` generator, PostgreSQL datasource and
+  only the `schema_metadata` infrastructure probe table. No domain schema yet.
+- `backend/src/lib/prisma.js` and `services/database.js`: Prisma client via
+  `PrismaPg` with timeout-guarded `SELECT 1` readiness check.
+- `backend/src/lib/logger.js`, updated `app.js`: Pino structured logs,
+  `pino-http` request logs, `x-request-id` response header, redaction of auth
+  headers and DB URL; `GET /api/health` preserved as `{status:"ok",timestamp}`;
+  added `GET /api/health/ready` (`200` database up, `503` down/not configured);
+  structured `NOT_FOUND`/error envelope with `requestId`.
+- `backend/src/server.js`: starts API, logs listening state, closes HTTP server
+  and disconnects Prisma on SIGINT/SIGTERM with timeout fallback.
+- `backend/Dockerfile` (build, `migrate`, runtime stages; Node 24.22.3;
+  non-root runtime) and root `compose.yaml` (PostgreSQL `17.6-alpine`,
+  one-shot `migrate` service running `prisma migrate deploy`, API gated on DB
+  health and migration completion, ports bound to `127.0.0.1`). Root
+  `.env.example`, `backend/.env.example`, `.dockerignore` and updated
+  `.gitignore` added.
+- `backend/scripts/migrate-test-db.js`: refuses missing `TEST_DATABASE_URL` or
+  database names not ending in `_test`, then applies migrations with
+  `DATABASE_URL` pointed at the test database.
+- Tests added: `tests/backend-env.test.js`, `tests/backend-readiness.test.js`,
+  `tests/backend-prisma.test.js` and guarded
+  `backend/tests/db.integration.test.js` (skipped without `TEST_DATABASE_URL`).
+
+Verification on this host (Windows, Node `v24.22.0`, npm `11.19.1`):
+
+- `npm test` (root): **177 tests passed, 0 failed** (includes 11 new backend
+  foundation tests alongside existing frontend unit tests).
+- `npm run lint`: backend and frontend ESLint passed (exit 0).
+- `cd backend && npm run db:validate`: schema valid (exit 0).
+- `cd backend && npx prisma generate`: generated Prisma Client `7.10.1` into
+  `backend/src/generated/prisma` (exit 0).
+- `prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script`
+  matches the committed initial `migration.sql`.
+- `cd backend && npm test`: integration suite skipped explicitly because
+  `TEST_DATABASE_URL` is unset; 0 integration tests executed.
+- `npm run db:test:migrate` without env and with a non-`_test` database URL
+  both refused with exit 1 as intended.
+- Live smoke of `backend/src/server.js` on port 5000: `GET /api/health` returned
+  `200 {"status":"ok","timestamp":...}`; `GET /api/health/ready` returned `503`
+  `not_ready` with `DATABASE_UNAVAILABLE` because no PostgreSQL is running;
+  unknown route returned structured `404 NOT_FOUND`. No `localhost:3014`
+  process was stopped or changed.
+- `npm audit`: 6 vulnerabilities reported (2 moderate, 4 high) in backend
+  dependency tree; not remediated in this phase.
+
+Blockers and remaining decisions:
+
+- Docker is not installed, WSL is absent and no local PostgreSQL server/listener
+  on port 5432 exists. Therefore Docker image builds, Compose startup, live
+  `prisma migrate deploy`/`migrate dev`, and `tests/db.integration.test.js`
+  have **not** been executed on a real database; run `docs/installation.md`
+  commands on a Docker/PostgreSQL-capable host.
+- Prisma engine install scripts were flagged by npm's install-script policy on
+  this host; Prisma CLI reported schema engine available and generate/validate
+  succeeded. Docker build runs `npm ci` then explicit `npx prisma generate`
+  after installing dependencies; verify on Docker host.
+- Still require confirmation/verification (see `BACKEND_CONTRACTS.md` section
+  16): exact Judge0/isolate/runtime versions for the six initial languages and
+  runtime compatibility with the default limits; compile-once batch versus
+  per-test isolation; workstation identity provisioning without IP/MAC binding;
+  final Conan asset authorization/version/loop metadata/drift threshold; and
+  production LAN TLS/hostname, backup/restore and secret provisioning.
+- No commit was created; existing untracked user files (`frontend/vite.config.js`
+  line-ending change, `docs/test-stage-1-knockout-challenges.json`,
+  `public/audio/conan-theme.mp3.mp3`) were left untouched.
+
+## Backend Phase 01 — Architecture and contracts (2026-12-24, docs-only)
+
+Completed the documentation-only architecture/contracts phase on checkpoint
+`b4f4b24`. No backend code, Prisma schema, dependency, container, service,
+frontend behavior or browser storage was changed; no infrastructure was
+started.
+
+- Added `docs/BACKEND_CONTRACTS.md` with the approved Node.js, Express 5,
+  PostgreSQL, Prisma, Socket.IO, self-hosted Judge0 CE, Docker Compose and
+  Nginx offline LAN topology; role/session boundaries; authoritative state
+  ownership and Prisma entity outline; server-time and timer rules; submission
+  acceptance/settlement/scoring ordering; automatic knockout finalization and
+  direct Sudden Death; targeted VS Battle Intro and immediate BattleVictory;
+  synchronized Conan music timeline/reconnect/cinematic recovery; read-only
+  projector/local ceremony controls; Judge0 function-harness and hidden-test
+  protection contract; REST and Socket.IO catalogs; transaction boundaries;
+  frontend reuse map; implementation milestones; and a separate unresolved
+  decisions list (section 16).
+- Updated `docs/PROJECT_SPEC.md` to resolve conflicting manual result wording:
+  knockout results finalize automatically with no manual confirmation control
+  or API; tied matches go directly to Sudden Death; added explicit targeted
+  VS Battle Intro, immediate BattleVictory, shared participant music timeline,
+  read-only projector, function-harness/Judge0 privacy, and offline LAN stack
+  requirements while preserving approved competition rules.
+- Updated `docs/ARCHITECTURE.md` with the target backend architecture and
+  integration boundary (current backend remains only `GET /api/health`; no
+  manual result controls or mock projector methods become backend contracts).
+- Updated `docs/ROADMAP.md` so backend phases reference the Phase 01 contract
+  and clearly remain unimplemented pending authorization and resolution of the
+  listed decisions.
+
+Unresolved decisions are reported separately in `BACKEND_CONTRACTS.md` section
+16 and referenced from `PROJECT_SPEC.md`: executable language versions/harness
+coverage, final durations, exact scoring amounts, knockout scoring semantics,
+regular-stage pause policy, shared-music cinematic pause scope/asset approval,
+workstation binding, Judge0 limits/isolation, data initialization/migration,
+and presentation retention. No new competition rules were introduced.
+
+Verification for this documentation phase: document consistency and diff
+checks only; no executable code changed, so frontend unit/lint/build/browser
+suites were not rerun. Next work is confirmation of unresolved decisions, then
+authorized backend implementation starting with the infrastructure skeleton and
+identity/content milestones; no migration of browser-local mock data is
+assumed.
+
 ## Stable frontend checkpoint (2026-12-24, before backend development)
 
 This checkpoint covers the browser-local frontend only. No backend, database,
@@ -1319,7 +1631,9 @@ Recent committed UI milestones:
 ## Limitations and issues
 
 - Most competition interfaces are previews, not integrated production
-  workflows. The backend only exposes its health endpoint.
+  workflows. The backend exposes health/readiness endpoints and the Phase 02
+  database infrastructure; no authentication, competition API or judging
+  implementation exists yet.
 - Arena execution is simulated; the in-progress first-acceptance calculation is
   browser-local and not authoritative. Do not treat fixture values as official
   or send hidden tests to contestants.

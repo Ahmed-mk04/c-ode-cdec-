@@ -1,5 +1,22 @@
 # The C-ODE Protocol
 
+## Current correction (2026-12-24)
+
+Root `CLAUDE.md` protects published competition behavior and existing rules-page
+presentation/controls. Execution/solution-format text must describe the inspected
+external judge, not force the earlier function/signature model. Publish only
+owner-approved wording; no competition-rule changes under that exception.
+
+`/preview/admin/rules` is not mounted or redirected by the current App.
+Use `/rules?role=admin` in DEV. Published/draft documents persist through
+`mockRulesStore.js` in same-origin localStorage; no real authorization exists.
+Values remain configurable, but approved scoring scope, pause behavior,
+single-session policy, execution defaults and ranking tie-break order are now
+specified in `docs/PROJECT_SPEC.md` and `docs/FRONTEND_HANDOVER.md`, not all
+unresolved as earlier text suggests. Production still fails closed without an
+authorized document. Preserve the publication model below; transport/backend
+technology is the receiving developer's choice.
+
 The shared `/rules` route renders the approved Protocol page. In the Vite
 development server it uses fictional publication metadata and is **not an
 official publication**. `/rules?role=admin` enables mock editing and `/rules`
