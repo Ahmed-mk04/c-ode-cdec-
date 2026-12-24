@@ -1,32 +1,38 @@
 import { useEffect, useState } from 'react';
-import { Activity, ArrowRight, Clock3, Radio, Send, ShieldCheck, Swords, Users } from 'lucide-react';
+import { Activity, ArrowRight, Clock3, Radio, ShieldCheck, Swords, Users } from 'lucide-react';
 import { ConfirmDialog } from '../AdminUI';
 import './competitionControl.css';
 import { assignedStageChallenges, TOURNAMENT_STAGES } from '../tournament/tournamentSchedule';
-import { canFinishCompetition, participantOpeningReady } from './competitionMock';
+import { canFinishCompetition } from './competitionMock';
 import { resolveWave } from '../challenges/waveAssignment';
 import { competitionClock } from './competitionClock';
 import { formatClock } from '../../arena-editor/scoring';
+import { OFFICIAL_RANKING_VERSION } from '../../leaderboard-c-ode/sharedStandings';
+import { tournamentAdapter } from '../sharedMock';
+import { unresolvedTies } from '../tournament/suddenDeath';
 
 const stages = [
   ['preparation', 'Preparation'],
-  ['waiting', 'Waiting Room'],
-  ['opening', 'Cinematic Opening'],
   ['phase-one', 'Phase One'],
   ['phase-one-ended', 'Phase One Results'],
   ['knockout', 'Knockout Tournament'],
   ['completed', 'Competition Finished'],
 ];
-const stageKey = (phase) => ({ 'opening-complete': 'opening', 'phase-one-paused': 'phase-one' }[phase] || phase);
-const phaseLabel = (phase) => ({ 'opening-complete': 'Cinematic Opening', 'phase-one-paused': 'Phase One · Paused' }[phase] || stages.find(([id]) => id === phase)?.[1] || phase);
+const stageKey = (phase) => ({ 'phase-one-paused': 'phase-one' }[phase] || phase);
+const phaseLabel = (phase) => ({ 'phase-one-paused': 'Phase One · Paused' }[phase] || stages.find(([id]) => id === phase)?.[1] || phase);
 
 export default function CompetitionControl({ adapter, teams, challenges, tournamentChallenges, onChange, onNavigate, unified = false, sharedTournament }) {
   const [revision, setRevision] = useState(0);
-  const [announcement, setAnnouncement] = useState('');
   const [dialog, setDialog] = useState(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [now, setNow] = useState(Date.now());
+  const [durationHours, setDurationHours] = useState('');
+  const [durationMinutes, setDurationMinutes] = useState('');
+  const [roundHours, setRoundHours] = useState('');
+  const [roundMinutes, setRoundMinutes] = useState('');
+  const [deathMinutes, setDeathMinutes] = useState('');
+  const [deathChallenge, setDeathChallenge] = useState('');
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
   const state = adapter.snapshot();
   void revision;
@@ -36,15 +42,36 @@ export default function CompetitionControl({ adapter, teams, challenges, tournam
   const nextWave = !unified && state.waves.find((wave) => !wave.unlocked);
   const tournament = unified ? sharedTournament : state.tournament;
   const session = tournament?.sessions.at(-1);
+  const tiedMatches = unresolvedTies(tournament);
+  const deathAttempt = session?.suddenDeaths?.at(-1);
+  const deathActive = deathAttempt && ['running', 'paused'].includes(deathAttempt.status);
+  const deathChoices = challenges.filter((challenge) => challenge.phase === 'sudden-death' &&
+    challenge.status === 'published' && !session?.suddenDeaths?.some((attempt) => attempt.challengeId === challenge.id));
   const nextIndex = tournament?.sessions.length ?? 0;
   const stageDone = session && TOURNAMENT_STAGES[session.index].matches.every((id) => Object.hasOwn(tournament.results, id));
   const active = session && (session.status === 'paused' || (session.status === 'running' && now < session.endsAt));
   const remaining = session ? session.status === 'paused' ? session.remainingMs : Math.max(0, session.endsAt - now) : 0;
   const clock = competitionClock(state, now, tournament);
+  const eligibleCount = teams.filter((team) => team.account === 'Enabled').length;
+  const legacyRankings = state.confirmedPhaseOneRankings &&
+    (state.confirmedPhaseOneRankings.length !== eligibleCount ||
+      state.confirmedPhaseOneRankings.some((entry) => entry.rankingVersion !== OFFICIAL_RANKING_VERSION)) &&
+    !tournament?.bracket;
+  const configuredHours = Math.floor((state.phaseOneDurationMinutes || 120) / 60);
+  const configuredMinutes = (state.phaseOneDurationMinutes || 120) % 60;
   const runningMatch = state.phase === 'knockout' && active && (session.status === 'paused' || now >= session.matchStart);
   const nextStage = TOURNAMENT_STAGES[nextIndex];
-  const startable = !active && (!session || stageDone) && nextStage && tournament?.configs[nextIndex] &&
-    assignedStageChallenges(nextIndex, challenges, tournament.configs[nextIndex]).length > 0 && tournament.bracket;
+  const stageConfig = nextStage ? tournament?.configs[nextIndex] : null;
+  const stageChallenges = nextStage
+    ? assignedStageChallenges(nextIndex, challenges, stageConfig || {})
+    : [];
+  const prerequisites = nextStage ? [
+    !tournament?.bracket ? 'Generate the shared 16-team bracket in Bracket first.' : '',
+    !tournament?.knockoutRoundDurationMinutes ? 'Choose and save the Knockout Round Duration in Competition Control.' : '',
+    !stageChallenges.length ? 'Publish and assign at least one challenge to this stage in ADMIN Arena.' : '',
+    session && !stageDone ? 'Confirm every result from the current stage before advancing.' : '',
+  ].filter(Boolean) : [];
+  const startable = !active && (!session || stageDone) && !prerequisites.length;
   const elapsedPercent = clock?.durationMs > 0 ? Math.min(100, Math.max(0, Math.floor((1 - clock.remainingMs / clock.durationMs) * 100))) : 0;
   const perform = async (action, message = '') => {
     try { await action(); setRevision((value) => value + 1); onChange(); setError(''); setNotice(message); setDialog(null); }
@@ -61,13 +88,59 @@ export default function CompetitionControl({ adapter, teams, challenges, tournam
     </div>}
     {error && <div className="cc-feedback cc-feedback--error" role="alert">{error}</div>}
     {notice && <div className="cc-feedback" role="status">{notice}</div>}
+    {unified && <div className="cc-command-actions cc-reset-action">
+      <button type="button" className="adm-button cc-danger" onClick={() => setDialog({
+        title: 'Reset competition?',
+        description: 'This permanently erases competition progress: scores, submissions, adjustments, solved states, wave unlocks, brackets, results, timers, presentations and contestant code drafts. Teams, challenges, tests, duration settings, scoring configuration, rules and audit history are preserved.',
+        confirmLabel: 'Reset competition',
+        action: () => adapter.resetCompetition(),
+      })}>Reset Competition</button>
+    </div>}
+    {unified && <section className="cc-panel cc-duration-panel" aria-label="Phase One duration">
+      <div className="cc-panel-head"><div><p>PHASE ONE TIMING</p><h2>Competition duration</h2></div><span>BEFORE START</span></div>
+      <p>Configure the shared Phase One countdown before starting it. Knockout timing is configured separately below.</p>
+      <div className="cc-command-actions">
+        <label>Hours <input type="number" min="0" step="1" value={durationHours === '' ? configuredHours : durationHours} onChange={(event) => setDurationHours(event.target.value)} disabled={state.phase !== 'preparation'} /></label>
+        <label>Minutes <input type="number" min="0" max="59" step="1" value={durationMinutes === '' ? configuredMinutes : durationMinutes} onChange={(event) => setDurationMinutes(event.target.value)} disabled={state.phase !== 'preparation'} /></label>
+        <button type="button" className="adm-button" disabled={state.phase !== 'preparation'} onClick={() => perform(() => adapter.setPhaseOneDuration(Number(durationHours === '' ? configuredHours : durationHours), Number(durationMinutes === '' ? configuredMinutes : durationMinutes)), 'Phase One duration saved.')}>Save duration</button>
+      </div>
+    </section>}
+    {unified && <section className="cc-panel cc-duration-panel" aria-label="Knockout Round Duration">
+      <div className="cc-panel-head"><div><p>KNOCKOUT TIMING</p><h2>Knockout Round Duration</h2></div><span>{tournament?.sessions.length && !tournament?.durationConflict && tournament?.knockoutRoundDurationMinutes ? 'LOCKED' : 'CONFIGURATION'}</span></div>
+      <p>All seven stages use this shared duration. Each stage receives a fresh countdown. Existing stage deadlines are unchanged.</p>
+      {tournament?.durationConflict && <p role="alert">Existing stage durations differ. Choose a shared duration before starting the next stage.</p>}
+      <div className="cc-command-actions">
+        <label>Hours <input aria-label="Knockout duration hours" type="number" min="0" step="1" value={roundHours === '' ? Math.floor((tournament?.knockoutRoundDurationMinutes || 0) / 60) : roundHours} onChange={(event) => setRoundHours(event.target.value)} disabled={Boolean(tournament?.sessions.length && !tournament?.durationConflict && tournament?.knockoutRoundDurationMinutes)} /></label>
+        <label>Minutes <input aria-label="Knockout duration minutes" type="number" min="0" max="59" step="1" value={roundMinutes === '' ? (tournament?.knockoutRoundDurationMinutes || 0) % 60 : roundMinutes} onChange={(event) => setRoundMinutes(event.target.value)} disabled={Boolean(tournament?.sessions.length && !tournament?.durationConflict && tournament?.knockoutRoundDurationMinutes)} /></label>
+        <button type="button" className="adm-button" disabled={Boolean(tournament?.sessions.length && !tournament?.durationConflict && tournament?.knockoutRoundDurationMinutes)} onClick={() => perform(() => tournamentAdapter.setKnockoutRoundDuration(Number(roundHours === '' ? Math.floor((tournament?.knockoutRoundDurationMinutes || 0) / 60) : roundHours), Number(roundMinutes === '' ? (tournament?.knockoutRoundDurationMinutes || 0) % 60 : roundMinutes)), 'Knockout Round Duration saved.')}>Save duration</button>
+      </div>
+    </section>}
+    {unified && <section className="cc-panel cc-duration-panel" aria-label="Sudden Death">
+      <div className="cc-panel-head"><div><p>KNOCKOUT TIE-BREAKER</p><h2>Sudden Death</h2></div><span>{deathActive ? deathAttempt.status.toUpperCase() : 'CONFIGURATION'}</span></div>
+      <div className="cc-command-actions">
+        <label>Sudden Death Duration (minutes) <input type="number" min="1" step="1" value={deathMinutes === '' ? tournament?.suddenDeathDurationMinutes ?? 5 : deathMinutes} disabled={Boolean(deathActive)} onChange={(event) => setDeathMinutes(event.target.value)} /></label>
+        <button type="button" className="adm-button" disabled={Boolean(deathActive)} onClick={() => perform(() => tournamentAdapter.setSuddenDeathDuration(Number(deathMinutes === '' ? tournament?.suddenDeathDurationMinutes ?? 5 : deathMinutes)), 'Sudden Death duration saved.')}>Save Sudden Death duration</button>
+      </div>
+      <p>First Accepted in official acceptance order wins. No points, penalties or decay. Verdicts use the existing simulated judge.</p>
+      {tiedMatches.length > 0 && <p>SUDDEN DEATH REQUIRED · {tiedMatches.join(', ')}</p>}
+      {deathActive ? <div className="cc-command-actions">
+        <span role="timer">{formatClock(deathAttempt.status === 'paused' ? deathAttempt.remainingMs : Math.max(0, deathAttempt.endsAt - now))}</span>
+        <button type="button" className="adm-button" onClick={() => confirm(deathAttempt.status === 'paused' ? 'Resume Sudden Death?' : 'Pause Sudden Death?', () => deathAttempt.status === 'paused' ? adapter.resumeSuddenDeath() : adapter.pauseSuddenDeath())}>{deathAttempt.status === 'paused' ? 'Resume Sudden Death' : 'Pause Sudden Death'}</button>
+      </div> : tiedMatches.length > 0 && <div className="cc-command-actions">
+        <label>Sudden Death challenge <select value={deathChoices.some((item) => item.id === deathChallenge) ? deathChallenge : ''} onChange={(event) => setDeathChallenge(event.target.value)}>
+          <option value="">Choose a dedicated challenge</option>{deathChoices.map((challenge) => <option key={challenge.id} value={challenge.id}>{challenge.title} · {challenge.id}</option>)}
+        </select></label>
+        <button type="button" className="adm-button adm-button--primary" disabled={!deathChoices.some((item) => item.id === deathChallenge) || session?.lifecycle !== 'COMPLETED'} onClick={() => confirm('Start Sudden Death for all unresolved tied matches?', () => adapter.startSuddenDeath(deathChallenge))}>Start Sudden Death</button>
+        {!deathChoices.length && <p>Publish a new Sudden Death challenge in ADMIN Arena. Each attempt requires a different challenge.</p>}
+      </div>}
+    </section>}
     <div className="cc-overview">
       <section className="cc-hero">
         <div className="cc-hero-top"><span><Radio size={15} /> COMPETITION STATUS</span><span className={`cc-phase-tag ${state.phase === 'phase-one' ? 'is-active' : ''}`}><i /> {state.phase === 'phase-one' ? 'ACTIVE · MOCK' : 'SIMULATION'}</span></div>
         <h2>{phaseLabel(state.phase)}</h2>
         {unified && state.phase === 'knockout' && <p>{session ? `Stage ${session.index + 1} · ${TOURNAMENT_STAGES[session.index].name}` : 'No active tournament stage'}</p>}
         <p>Shared local mock state · no live commands</p>
-        <div className="cc-countdown"><div><span>COMPETITION COUNTDOWN</span><strong role="timer" aria-label={!clock ? 'Competition countdown inactive' : clock.paused ? 'Competition countdown paused' : 'Competition countdown'}>{clock ? formatClock(clock.remainingMs) : '--:--:--'}</strong></div>
+        <div className="cc-countdown">{clock ? <div><span>COMPETITION COUNTDOWN</span><strong role="timer" aria-label={clock.paused ? 'Competition countdown paused' : 'Competition countdown'}>{formatClock(clock.remainingMs)}</strong></div> : <div><span>COMPETITION COUNTDOWN</span></div>}
           {unified && (state.phase === 'phase-one' || state.phase === 'phase-one-paused' || runningMatch)
             ? <button type="button" className="adm-button" onClick={() => runningMatch
               ? confirm(clock.paused ? 'Resume stage?' : 'Pause stage?', () => clock.paused ? adapter.resumeTournamentStage(true) : adapter.pauseTournamentStage(true))
@@ -79,30 +152,25 @@ export default function CompetitionControl({ adapter, teams, challenges, tournam
       </section>
       <section className="cc-command"><div className="cc-section-title"><span><ShieldCheck size={17} /></span><div><h2>Mission controls</h2><p>Available for the current state</p></div></div>
         {unified ? <div className="cc-command-content">
-          {state.phase === 'preparation' && primary('Open Waiting Room', () => transition('openWaiting', 'Open Waiting Room?', 'Teams will see the shared Waiting Room.'))}
-          {state.phase === 'waiting' && primary('Play Opening', () => transition('playOpening', 'Play Opening?', 'Play the participant opening on Arena and Waiting Room.'))}
-          {(state.phase === 'opening' || state.phase === 'opening-complete') && <div className="cc-command-actions">
-            {primary('Start Phase One', () => transition('startPhaseOne', 'Start Phase One?', 'Start the shared mock countdown.'), state.phase === 'opening' && !participantOpeningReady(state, now))}
-            {Number.isFinite(state.participantOpeningAt) && <button className="adm-button" type="button" onClick={() => transition('returnToWaiting', 'Return to Waiting Room?', 'Leave the opening without changing competition records.')}>Return to Waiting Room</button>}
-            {state.phase === 'opening' && state.participantOpeningAt == null && primary('Confirm Opening Complete', () => transition('completeOpening', 'Confirm Opening Complete?', 'Acknowledge the existing legacy opening.'))}
-          </div>}
-          {(state.phase === 'phase-one' || state.phase === 'phase-one-paused') && primary('End Phase One', () => transition('endPhaseOne', 'End Phase One?', 'Close Phase One case access.'), state.phase === 'phase-one-paused')}
+          {state.phase === 'preparation' && primary('Start Phase One', () => transition('startPhaseOne', 'Start Phase One?', 'Start the shared mock countdown.'))}
+          {(state.phase === 'phase-one' || state.phase === 'phase-one-paused') && primary('End Phase One', () => transition('endPhaseOne', 'End Phase One?', 'Close Phase One case access.'))}
           {state.phase === 'phase-one-ended' && <div className="cc-command-actions">
             {!state.confirmedPhaseOneRankings && primary('Confirm Phase One rankings', () => confirm('Confirm Phase One rankings?', () => adapter.confirmPhaseOneRankings()))}
+            {legacyRankings && primary('Reconfirm Phase One rankings', () => confirm('Reconfirm legacy Phase One rankings using official tie-break rules and a recorded draw?', () => adapter.confirmPhaseOneRankings({ reconfirmLegacy: true })))}
             {primary('Prepare Tournament', () => transition('beginKnockout', 'Prepare Tournament?', 'Move to the knockout phase.'))}
           </div>}
           {state.phase === 'knockout' && <div className="cc-command-actions">
+            {legacyRankings && primary('Reconfirm Phase One rankings', () => confirm('Reconfirm legacy Phase One rankings using official tie-break rules and a recorded draw?', () => adapter.confirmPhaseOneRankings({ reconfirmLegacy: true })))}
             {active ? primary('End Stage', () => confirm('End Stage?', () => adapter.endTournamentStage(true)), !runningMatch)
-              : nextStage && primary(`Start Stage ${nextIndex + 1}`, () => confirm(`Start Stage ${nextIndex + 1}?`, () => adapter.startTournamentStage(challenges, true)), !startable)}
-            {!active && !startable && !canFinishCompetition(tournament) && <button className="adm-button" type="button" onClick={() => onNavigate('tournament')}>Open Bracket</button>}
+              : nextStage && <div className="cc-stage-action"><div>{primary(`Start Stage ${nextIndex + 1}`, () => confirm(`Start Stage ${nextIndex + 1}?`, () => adapter.startTournamentStage(challenges, true)), !startable)}
+                {!startable && <p className="cc-action-help" role="status">{prerequisites.join(' ')}</p>}</div>
+                {!startable && <button className="adm-button" type="button" onClick={() => onNavigate('tournament')}>Open Bracket</button>}</div>}
+            {!active && !nextStage && !canFinishCompetition(tournament) && <button className="adm-button" type="button" onClick={() => onNavigate('tournament')}>Open Bracket</button>}
             {!nextStage && primary('Finish Competition', () => transition('endCompetition', 'Finish Competition?', 'Close the competition after confirmed final results.'), !canFinishCompetition(tournament))}
           </div>}
           {state.phase === 'completed' && <p>Competition finished. Final records remain available.</p>}
         </div> : <div className="cc-command-content">
-          {state.phase === 'preparation' && <><p>Prepare the simulated waiting room for teams.</p>{primary('Open Waiting Room', () => transition('openWaiting', 'Open waiting room?', 'This changes the local mock state only.'))}</>}
-          {state.phase === 'waiting' && <><p>Advance the local competition simulation independently of the projector.</p>{primary('Mark opening started', () => transition('playOpening', 'Mark opening started?', 'This changes only local mock competition state.'))}</>}
-          {state.phase === 'opening' && <><p>Record completion independently of presentation playback.</p>{primary('Mark opening complete', () => transition('completeOpening', 'Mark opening complete?', 'This changes only local mock competition state.'))}</>}
-          {state.phase === 'opening-complete' && <><p>Simulated opening acknowledged. Phase One is ready.</p>{primary('Start Phase One', () => transition('startPhaseOne', 'Start Phase One?', 'This starts the shared local mock countdown and enables Wave unlocks.'))}</>}
+          {state.phase === 'preparation' && <><p>Teams can wait and browse permitted pages before the official start.</p>{primary('Start Phase One', () => transition('startPhaseOne', 'Start Phase One?', 'This starts the shared local mock countdown and enables the first configured wave.'))}</>}
           {state.phase === 'phase-one' && <><p>Phase One is active in the local simulation.</p><div className="cc-command-actions">{primary('Pause', () => transition('pause', 'Pause Phase One?', 'No authoritative timer or live sessions are affected.'))}{nextWave && <button type="button" className="adm-button" onClick={() => setDialog({ title: 'Unlock next wave?', description: `${nextWave.name} will become available in the local preview. Unlocking does not start point decay.`, confirmLabel: 'Unlock mock wave', action: () => adapter.unlockWave(nextWave.id) })}>Unlock Next Wave</button>}<button type="button" className="adm-button cc-danger" onClick={() => transition('endPhaseOne', 'End Phase One?', 'This advances the local mock to Phase One Results. No live competition is affected.')}>End Phase One</button></div>{nextWave && <small>Next: {nextWave.name}</small>}</>}
           {state.phase === 'phase-one-paused' && <><p>Phase One is paused in the local simulation.</p>{primary('Resume', () => transition('resume', 'Resume Phase One?', 'No authoritative timer or live sessions are affected.'))}</>}
           {state.phase === 'phase-one-ended' && <><p>Phase One has ended in the mock. Confirm rankings before presenting the leader.</p>{!state.confirmedPhaseOneRankings && primary('Confirm Phase One rankings', () => setDialog({ title: 'Confirm rankings?', description: 'Freeze the current local mock rankings for the leader reveal and tournament seeding.', confirmLabel: 'Confirm mock rankings', action: () => adapter.confirmPhaseOneRankings() }))}{primary('Prepare Tournament', () => transition('beginKnockout', 'Prepare tournament?', 'This moves the local mock to Knockout Tournament.'))}</>}
@@ -122,10 +190,8 @@ export default function CompetitionControl({ adapter, teams, challenges, tournam
       {unified ? <section className="cc-panel"><div className="cc-panel-head"><div><p>TEAM ACCESS</p><h2>Participant controls</h2></div></div>
         <div className="cc-command-actions">
           <button type="button" className="adm-button" onClick={() => perform(() => adapter.setParticipantMusicMuted(!state.participantMusicMuted))}>{state.participantMusicMuted ? 'Enable participant music' : 'Mute participant music'}</button>
-          <button type="button" className="adm-button" onClick={() => perform(() => adapter.setPracticeEnabled(!state.practiceEnabled))}>{state.practiceEnabled ? 'Disable Practice Mode' : 'Enable Practice Mode'}</button>
-        </div><p>Music policy: {state.participantMusicMuted ? 'Muted globally' : 'Allowed, subject to team mute'}. No participant background track is configured.</p>
+        </div><p>Music policy: {state.participantMusicMuted ? 'Muted globally' : 'Allowed, subject to team mute'}. Participant soundtrack: Detective Conan theme (`/audio/conan-theme.mp3`).</p>
       </section> : <section className="cc-panel"><div className="cc-panel-head"><div><p>MISSION SEQUENCE</p><h2>Competition lifecycle</h2></div><span>SIMULATED</span></div><ol className="cc-timeline">{stages.map(([id, name], index) => <li key={id} className={index === currentStage ? 'is-current' : index < currentStage ? 'is-complete' : ''}><span className="cc-step-dot">{index < currentStage ? '✓' : String(index + 1).padStart(2, '0')}</span><div><strong>{name}</strong><small>{index === currentStage ? 'CURRENT PHASE' : index < currentStage ? 'COMPLETED' : 'UPCOMING'}</small></div></li>)}</ol></section>}
-      <section className="cc-panel cc-broadcast"><div className="cc-panel-head"><div><p>COMMUNICATIONS</p><h2>Announcement</h2></div><Radio size={18} /></div><p>Compose a message for the local mock. Nothing is sent to teams or devices.</p><form onSubmit={(event) => { event.preventDefault(); perform(() => { adapter.announce(announcement); setAnnouncement(''); }, 'Announcement recorded locally.'); }}><label htmlFor="cc-announcement">MESSAGE</label><textarea id="cc-announcement" value={announcement} onChange={(event) => setAnnouncement(event.target.value)} placeholder="Enter an announcement..." /><button type="submit" className="adm-button adm-button--primary" disabled={!announcement.trim()}><Send size={14} /> Broadcast</button></form>{state.announcement && <div className="cc-latest"><span>LATEST MOCK ANNOUNCEMENT</span><p>{state.announcement}</p></div>}</section>
     </div>
     {dialog && <ConfirmDialog title={dialog.title} description={dialog.description} confirmLabel={dialog.confirmLabel} note="Local simulation only. No commands are sent to devices." onClose={() => setDialog(null)} onConfirm={() => perform(dialog.action)} />}
   </section>;

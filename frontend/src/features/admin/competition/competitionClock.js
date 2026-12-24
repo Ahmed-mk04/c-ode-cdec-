@@ -10,7 +10,9 @@ export function competitionClock(state, now, tournament = state.tournament) {
     };
   }
   if (state.phase !== 'knockout') return null;
-  const session = tournament?.sessions.at(-1);
+  const regular = tournament?.sessions.at(-1);
+  const attempt = regular?.suddenDeaths?.at(-1);
+  const session = attempt && ['running', 'paused'].includes(attempt.status) ? attempt : regular;
   if (!session || !['running', 'paused'].includes(session.status)) return null;
   const paused = session.status === 'paused';
   const countingDown = !paused && now < session.matchStart;

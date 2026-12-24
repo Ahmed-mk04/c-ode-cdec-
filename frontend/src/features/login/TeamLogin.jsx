@@ -4,6 +4,8 @@ import logo from '../../assets/logos/c-ode-full-logo.svg';
 import { authenticateTeam } from './mockAuth';
 import './TeamLogin.css';
 
+const teamIntroKey = 'code-team-logo-intro-v1';
+
 const EMPTY_ERRORS = { teamName: '', password: '' };
 
 /**
@@ -172,6 +174,7 @@ export default function TeamLogin({ onAuthenticated } = {}) {
   }
 
   function resetLogin() {
+    try { sessionStorage.removeItem(teamIntroKey); } catch { /* unavailable storage */ }
     requestId.current += 1;
     abortRef.current?.abort();
     abortRef.current = null;

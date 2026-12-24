@@ -6,6 +6,10 @@ import GlassRevealCOde from './components/GlassLogoRevealCOde';
 import IntroAnimation from './components/IntroAnimation';
 import HomeSections from './components/HomeSections';
 import RulesOriginGate from './features/protocol/RulesOriginGate';
+import { isMockRulesAdmin } from './features/protocol/rulesRole';
+import ParticipantMusic from './features/music/ParticipantMusic.jsx';
+import TeamVSIntro from './features/waiting-room/TeamVSIntro.jsx';
+import TeamMatchResult from './features/waiting-room/TeamMatchResult.jsx';
 
 const BottomNavBar = lazy(() => import('./components/ui/bottom-nav-bar'));
 const COdeNavBar = lazy(() => import('./components/COdeNavBar'));
@@ -38,9 +42,6 @@ const WaitingRoomPreview = import.meta.env.DEV
 const SharedWaitingRoom = import.meta.env.DEV
   ? lazy(() => import('./features/waiting-room/SharedWaitingRoom'))
   : null;
-const SharedPractice = import.meta.env.DEV
-  ? lazy(() => import('./features/arena-editor/SharedPractice'))
-  : null;
 const UnifiedAdminSettings = import.meta.env.DEV
   ? lazy(() => import('./features/admin/UnifiedAdminSettings'))
   : null;
@@ -50,13 +51,22 @@ const SharedBracket = lazy(() => import('./features/bracket/SharedBracket'));
 const SharedArena = lazy(() => import('./features/arena-editor/SharedArena'));
 
 const currentPath = () => window.location.pathname.replace(/\/+$/, '') || '/';
+const teamIntroKey = 'code-team-logo-intro-v1';
+const hasPlayedTeamIntro = () => {
+  try { return sessionStorage.getItem(teamIntroKey) === 'played'; } catch { return false; }
+};
+const markTeamIntroPlayed = () => {
+  try { sessionStorage.setItem(teamIntroKey, 'played'); } catch { /* unavailable storage */ }
+};
 
-export default function App() {
+function AppRoutes() {
   const [path, setPath] = useState(currentPath);
   const isPreview = path === '/preview';
   const isCOdePreview = path === '/preview/c-ode';
   const isNavbarPreview = path === '/preview/navbar';
-  const [introDone, setIntroDone] = useState(false);
+  const [introDone, setIntroDone] = useState(hasPlayedTeamIntro);
+  const admin = import.meta.env.DEV && isMockRulesAdmin(window.location.search, true);
+
 
   useEffect(() => {
     const syncPath = () => setPath(currentPath());
@@ -67,11 +77,26 @@ export default function App() {
   function navigate(event, nextPath) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (path === new URL(nextPath, window.location.origin).pathname) return;
-    window.history.pushState(null, '', nextPath);
+    const target = new URL(nextPath, window.location.origin);
+    if (path === target.pathname) return;
+    const currentQuery = new URLSearchParams(window.location.search);
+    const targetQuery = new URLSearchParams(target.search);
+    if (currentQuery.get('team') && !targetQuery.has('team')) {
+      targetQuery.set('team', currentQuery.get('team'));
+      target.search = targetQuery.toString();
+    }
+    window.history.pushState(null, '', `${target.pathname}${target.search}${target.hash}`);
     setPath(currentPath());
+    window.dispatchEvent(new Event('code-route-change'));
     window.scrollTo(0, 0);
   }
+
+  useEffect(() => {
+    if (!admin || (path !== '/' && path !== '/team')) return;
+    const next = '/settings?role=admin';
+    window.history.replaceState(null, '', next);
+    setPath('/settings');
+  }, [admin, path]);
 
   if (path === '/preview/bracket') {
     return <Suspense fallback={null}><BracketPreview /></Suspense>;
@@ -134,11 +159,9 @@ export default function App() {
   }
 
   if (path === '/arena') return <><Suspense fallback={null}><SharedArena /></Suspense><Suspense fallback={null}><COdeNavBar path="/arena" onNavigate={navigate} stickyBottom /></Suspense></>;
-  if (path === '/waiting-room' || path === '/practice') {
+  if (path === '/waiting-room') {
     return <>
-      {path === '/waiting-room' && import.meta.env.DEV ? <Suspense fallback={null}><SharedWaitingRoom /></Suspense>
-        : path === '/practice' && import.meta.env.DEV ? <Suspense fallback={null}><SharedPractice /></Suspense>
-        : <main>{path === '/waiting-room' ? 'Waiting Room' : 'Practice'} unavailable.</main>}
+      {import.meta.env.DEV ? <Suspense fallback={null}><SharedWaitingRoom /></Suspense> : <main>Waiting Room unavailable.</main>}
       <Suspense fallback={null}><COdeNavBar path={path} onNavigate={navigate} stickyBottom /></Suspense>
     </>;
   }
@@ -149,12 +172,21 @@ export default function App() {
     <Suspense fallback={null}><COdeNavBar path="/settings" onNavigate={navigate} stickyBottom /></Suspense>
   </>;
   if (path === '/team') return <>
-    {import.meta.env.DEV ? <Suspense fallback={null}><SharedMyTeam /></Suspense> : <main>My Team unavailable until an authorized service is connected.</main>}
+    {admin
+      ? <main>My Team is available only to contestant teams.</main>
+      : import.meta.env.DEV
+        ? <Suspense fallback={null}><SharedMyTeam /></Suspense>
+        : <main>My Team unavailable until an authorized service is connected.</main>}
     <Suspense fallback={null}><COdeNavBar path="/team" onNavigate={navigate} stickyBottom /></Suspense>
   </>;
 
   if (path === '/rules' || (import.meta.env.DEV && path === '/preview/rules')) {
-    return <RulesOriginGate><Suspense fallback={null}><PublicRules /></Suspense><Suspense fallback={null}><COdeNavBar path="/rules" onNavigate={navigate} stickyBottom /></Suspense></RulesOriginGate>;
+    return <>
+      <RulesOriginGate>
+        <Suspense fallback={null}><PublicRules /></Suspense>
+        <Suspense fallback={null}><COdeNavBar path="/rules" onNavigate={navigate} stickyBottom /></Suspense>
+      </RulesOriginGate>
+    </>;
   }
 
   if (path === '/preview/mobius' || path === '/preview/mobius-c-ode') {
@@ -257,7 +289,7 @@ export default function App() {
         {isHome ? (
           introDone && (
             <HomeSections
-              hero={<Suspense fallback={null}><COdeHero alwaysAnimate globalDrag /></Suspense>}
+              hero={<Suspense fallback={null}><COdeHero alwaysAnimate globalDrag buttonHref="/arena" buttonOnClick={(event) => navigate(event, "/arena")} /></Suspense>}
               deck={<Suspense fallback={null}><InvestigationDeck embedded /></Suspense>}
             />
           )
@@ -268,8 +300,33 @@ export default function App() {
           <COdeNavBar path={path} onNavigate={navigate} stickyBottom />
         </Suspense>
       ) : (
-        <IntroAnimation onComplete={() => setIntroDone(true)} />
+        <IntroAnimation onComplete={() => { markTeamIntroPlayed(); setIntroDone(true); }} />
       )}
     </>
   );
+}
+
+export default function App() {
+  const [location, setLocation] = useState(() => window.location.pathname + window.location.search);
+  const [vsActive, setVSActive] = useState(false);
+  const [resultActive, setResultActive] = useState(false);
+  useEffect(() => {
+    const sync = () => setLocation(window.location.pathname + window.location.search);
+    window.addEventListener('popstate', sync);
+    window.addEventListener('code-route-change', sync);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      window.removeEventListener('code-route-change', sync);
+    };
+  }, []);
+  const url = new URL(location, window.location.origin);
+  const teamId = url.searchParams.get('team');
+  const teamRoute = ['/', '/arena', '/waiting-room', '/brackets', '/leaderboard', '/rules', '/team'].includes(url.pathname);
+  const participant = Boolean(teamId && teamRoute && !isMockRulesAdmin(url.search, import.meta.env.DEV));
+  return <>
+    {participant && <ParticipantMusic teamId={teamId} cinematicPaused={vsActive || resultActive} />}
+    {participant && import.meta.env.DEV && <TeamVSIntro teamId={teamId} onActiveChange={setVSActive} />}
+    {participant && import.meta.env.DEV && <TeamMatchResult teamId={teamId} onActiveChange={setResultActive} />}
+    <AppRoutes />
+  </>;
 }

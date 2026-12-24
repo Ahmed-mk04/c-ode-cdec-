@@ -161,7 +161,7 @@ export default function LeaderboardCOdePreview({
         <footer className="clp-footer">
           <p>
             <Info size={14} aria-hidden="true" />
-            {shared ? "Development mock standings — ties use existing input order for display only; no official tie-break is defined." : "Preview only — all teams, members, ranks, scores, phases and timers are fictional demonstration data."}
+             {shared ? "Development mock standings — provisional ties share a rank; the confirmed Phase One order includes the official draw." : "Preview only — all teams, members, ranks, scores, phases and timers are fictional demonstration data."}
           </p>
           <span>No live feed · no backend connected</span>
         </footer>

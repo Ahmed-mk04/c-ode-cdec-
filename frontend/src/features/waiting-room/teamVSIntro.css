@@ -1,0 +1,5 @@
+.bip-shell.team-vs-intro,
+.bip-shell.team-result-intro {
+  z-index: 100;
+  bottom: 0;
+}

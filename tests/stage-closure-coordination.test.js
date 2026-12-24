@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createCompetitionMock } from '../frontend/src/features/admin/competition/competitionMock.js';
+import { lockSharedScores } from '../frontend/src/features/admin/competition/lockSharedScores.js';
+import { createTournamentSchedule } from '../frontend/src/features/admin/tournament/tournamentSchedule.js';
+import { teams } from '../frontend/src/features/bracket/previewData.js';
+
+test('shared lock serializes stage closure, pending settlement and later submission rejection', async () => {
+  let now = 1000;
+  let tail = Promise.resolve();
+  const locks = { request: (_key, fn) => { const next = tail.then(fn); tail = next.catch(() => {}); return next; } };
+  const data = new Map();
+  const storage = { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  const firstSchedule = createTournamentSchedule({ storage, now: () => now });
+  firstSchedule.seed(teams);
+  firstSchedule.startStage(0, { countdownSeconds: 0, durationSeconds: 60, challengeIds: ['C'] }, [{ id: 'C', status: 'published' }]);
+  const make = (schedule) => {
+    const control = createCompetitionMock({ teams, storage, tournament: schedule, now: () => now });
+    return lockSharedScores(control, { locks, refreshRoster: () => {}, refreshTournament: () => schedule.refresh(), stageSchedule: schedule });
+  };
+  const admin = make(firstSchedule);
+  admin.transition('startPhaseOne'); admin.transition('endPhaseOne'); admin.transition('beginKnockout');
+  const teamSchedule = createTournamentSchedule({ storage, now: () => now });
+  const team = make(teamSchedule);
+  const id = firstSchedule.snapshot().bracket.upper[0].matches[0].home.team.id;
+  const pending = { id: 'accepted', teamId: id, phase: 'knockout', challengeId: 'C', matchId: 'W1' };
+  await team.acceptSubmission(pending);
+  const close = admin.endTournamentStage(true);
+  const late = team.acceptSubmission({ ...pending, id: 'late' });
+  await close;
+  await assert.rejects(late, /closed/);
+  assert.equal(firstSchedule.snapshot().sessions[0].lifecycle, 'SETTLING');
+  const scoring = { initialPoints: 100, minimumPoints: 10, decayInterval: 10, decayAmount: 10, wrongPenalty: 5 };
+  await team.finishSubmission('accepted', { ...pending, scoring, verdict: 'accepted' });
+  firstSchedule.refresh();
+  const result = firstSchedule.snapshot();
+  assert.equal(result.sessions[0].lifecycle, 'COMPLETED');
+  assert.deepEqual(result.results.W1, [100, 0]);
+  assert.equal(result.sessions[0].matchOutcomes.W2.status, 'TIE_BREAKER_REQUIRED');
+  assert.equal(result.bracket.upper[1].matches[0].home.team.id, id);
+  assert.equal(result.sessions.length, 1);
+  await admin.resumeStageBarrier();
+  firstSchedule.refresh();
+  assert.deepEqual(firstSchedule.snapshot().results, result.results);
+  await assert.rejects(admin.endTournamentStage(true), /No active stage/);
+});

@@ -27,7 +27,7 @@ test('draft edits remain private until explicit mock publication and survive rel
   const document = getPublishedDocument(createMockRulesStore({ storage }).snapshot().published);
   assert.deepEqual(document.sections.find((section) => section.id === 'team').regulations.map((rule) => rule.text), ['First written rule', 'Second written rule']);
   assert.equal(document.sections.find((section) => section.id === 'team').critical, null);
-  assert.deepEqual(document.sections.find((section) => section.id === 'tie').regulations, []);
+  assert.equal(document.sections.find((section) => section.id === 'tie').regulations.length, 5);
   assert.equal(updates, 2);
   unsubscribe();
 });

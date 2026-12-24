@@ -50,10 +50,6 @@ test('central competition controls configured stage timing independently of play
   const challenges = [{ id: 'C1', status: 'published', phase: 'knockout', tournamentStage: 0 }];
   schedule.seed(teams);
   schedule.configureStage(0, { durationMinutes: 1, challengeIds: ['C1'] }, challenges);
-  mock.transition('openWaiting');
-  mock.transition('playOpening');
-  assert.throws(() => mock.transition('startPhaseOne'), /not available/);
-  mock.transition('completeOpening');
   mock.transition('startPhaseOne'); mock.transition('endPhaseOne'); mock.transition('beginKnockout');
   assert.equal(schedule.snapshot().sessions.length, 0);
   mock.startTournamentStage(challenges);
@@ -69,7 +65,7 @@ test('central competition controls configured stage timing independently of play
 
 test('shared bracket derives seeds from confirmed eligible rankings without arbitrary tie resolution', () => {
   const roster = teams.map((team) => ({ ...team, account: 'Enabled' }));
-  const rankings = roster.map((team, index) => ({ teamId: team.id, rank: index + 1, points: 1000 - index }));
+  const rankings = roster.map((team, index) => ({ teamId: team.id, rank: index + 1, points: 1000 - index, rankingVersion: 2 }));
   assert.equal(confirmedSeeds({ confirmedPhaseOneRankings: rankings }, roster.slice(0, 7)).length, 0);
   const seeds = confirmedSeeds({ confirmedPhaseOneRankings: rankings }, roster);
   const schedule = createTournamentSchedule();
@@ -77,7 +73,7 @@ test('shared bracket derives seeds from confirmed eligible rankings without arbi
   assert.equal(schedule.snapshot().bracket.upper[0].matches[0].home.team.id, roster[0].id);
   assert.equal(schedule.snapshot().bracket.upper[0].matches[0].away.team.id, roster[15].id);
   rankings[1].points = rankings[0].points;
-  assert.equal(confirmedSeeds({ confirmedPhaseOneRankings: rankings }, roster).length, 0);
+  assert.equal(confirmedSeeds({ confirmedPhaseOneRankings: rankings }, roster).length, 16);
 });
 
 test('tournament configuration and confirmed results persist and reject stale changes', () => {

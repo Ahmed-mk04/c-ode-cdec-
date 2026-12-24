@@ -24,14 +24,17 @@
   z-index: 0;
 }
 
-/* Let the single fixed background continue behind the investigation deck. */
+/* The deck keeps its own original blue carousel field, distinct from the fixed hero canvas. */
 .home-page .investigation-deck[data-embedded] {
-  background: transparent;
+  --lgmobius-gp-air: #1d414a;
+  --lgmobius-gp-dark: #071c22;
+  --lgmobius-gp-soft: #b7d2d0;
+  background: radial-gradient(ellipse at 45% 84%, #1d414a, #071c22 80%);
 }
-
-/* Keep the fixed background visible while the deck is expanded in place. */
-.home-page .investigation-deck[data-embedded] .lgmobius-gp-view > .lgmobius-dc-carousel {
-  background: transparent;
+.home-page .investigation-deck[data-embedded] .lgmobius-dc-carousel {
+  --lgmobius-dc-field: #071c22;
+  --lgmobius-dc-floor: #1d414a;
+  background: radial-gradient(ellipse at 45% 84%, #1d414a, transparent 66%), #071c22;
 }
 
 .home-page .investigation-deck[data-embedded][data-sequence="idle"] {

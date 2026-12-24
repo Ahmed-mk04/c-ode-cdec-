@@ -1,4 +1,5 @@
 import { teams } from '../../bracket/previewData.js';
+import { OFFICIAL_RANKING_VERSION } from '../../leaderboard-c-ode/sharedStandings.js';
 
 // Separate preview fixtures, never written to the team or competition adapters.
 export const demoRankings = teams.map((team, index) => ({
@@ -15,12 +16,10 @@ export const demoChallenges = [
 
 export function confirmedSeeds(snapshot, roster) {
   const rankings = snapshot?.confirmedPhaseOneRankings;
-  if (!Array.isArray(rankings) || rankings.length < 16) return [];
+  if (!Array.isArray(rankings) || rankings.length < 16 ||
+      rankings.some((entry) => entry.rankingVersion !== OFFICIAL_RANKING_VERSION)) return [];
   const eligible = new Map(roster.filter((team) => team.account === 'Enabled').map((team) => [team.id, team]));
   const ordered = [...rankings].sort((a, b) => a.rank - b.rank).slice(0, 16);
   if (ordered.some((entry, index) => entry.rank !== index + 1 || !Number.isFinite(entry.points) || !eligible.has(entry.teamId)) || new Set(ordered.map((entry) => entry.teamId)).size !== 16) return [];
-  // The mock ranking producer uses an arbitrary ID ordering for ties. Do not
-  // treat that display ordering as an official seeding policy.
-  if (ordered.some((entry) => rankings.some((other) => other.teamId !== entry.teamId && eligible.has(other.teamId) && other.points === entry.points))) return [];
   return ordered.map((entry) => ({ ...eligible.get(entry.teamId), rank: entry.rank, points: entry.points }));
 }

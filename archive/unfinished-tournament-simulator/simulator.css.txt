@@ -1,0 +1,1 @@
+.tc-sim-json { max-height: 50vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border: 1px solid #24434d; background: #07141a; color: #bdd0d5; font: 11px/1.45 "JetBrains Mono", monospace; }

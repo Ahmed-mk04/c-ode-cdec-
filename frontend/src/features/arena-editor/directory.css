@@ -1,6 +1,33 @@
 /* Arena top-bar case trigger, compact navigation and Case Directory popover. */
 .ae-admin-toolbar { display:flex; flex-wrap:wrap; gap:6px; padding:8px 12px; }
-.ae-admin-toolbar button, .ae .ae-admin-action { border:1px solid #3c5966; border-radius:3px; background:#102b33; color:#f0dd62; padding:4px 6px; font:600 10px var(--mono); cursor:pointer; }
+.ae-admin-case-page .ae-phase-tabs { display:flex; flex-wrap:wrap; gap:8px; padding:8px 12px; }
+.ae-admin-case-page .ae-phase-tabs button {
+  appearance:none; display:flex; flex:1 1 220px; align-items:center; justify-content:space-between;
+  gap:12px; padding:12px 14px; border:1px solid #365764; border-radius:3px;
+  background:transparent; color:#bdd0d4; font:600 11px var(--mono); text-align:left;
+  cursor:pointer; transition:background .18s ease, border-color .18s ease, color .18s ease;
+}
+.ae-admin-case-page .ae-phase-tabs button:hover { background:#16333a; border-color:#78a4a6; color:#fff; }
+.ae-admin-case-page .ae-phase-tabs button[aria-pressed="true"] { color:#f0dd62; border-color:#d7bf4d; background:#292b1a; }
+.ae-admin-case-page .ae-phase-tabs button:focus-visible { outline:2px solid #f0dd62; outline-offset:2px; }
+.ae-admin-case-page .ae-phase-tabs small { color:inherit; opacity:.8; white-space:nowrap; }
+.ae-admin-case-page .ae-group-tabs button { flex:1 1 175px; padding:9px 12px; }
+.ae-admin-case-page {
+  --mono: "JetBrains Mono", monospace;
+  --heading: "Barlow Condensed", sans-serif;
+  --accent: #f0dd62;
+  --success: #7fe0b0;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 12px clamp(12px, 1.4vw, 22px) calc(76px + env(safe-area-inset-bottom, 0px));
+}
+.ae-admin-case-page .ae-directory.ae-directory--standalone {
+  box-sizing: border-box;
+  width: 100%;
+}
+.ae-admin-case-page .ae-dir-body { overflow: visible; }
+.ae-admin-case-page .ae-dir-wave-head { flex-wrap: wrap; }
+.ae-admin-toolbar button, :is(.ae, .ae-admin-case-page) .ae-admin-action { border:1px solid #3c5966; border-radius:3px; background:#102b33; color:#f0dd62; padding:4px 6px; font:600 10px var(--mono); cursor:pointer; }
 .ae-admin-card { min-width:0; display:flex; flex-direction:column; gap:3px; }
 .ae-admin-card .ae-dir-card { width:100%; }
 .ae-case-anchor { position: relative; display: flex; align-items: center; }
@@ -61,6 +88,11 @@
   flex-direction: column;
   width: min(628px, calc(100vw - 24px));
   max-height: min(calc(100dvh - 68px), 566px);
+  animation: ae-dir-in 150ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+:is(.ae, .ae-admin-case-page) .ae-directory {
+  display: flex;
+  flex-direction: column;
   color: #c8dae1;
   background-color: #07161d;
   background-image:
@@ -75,7 +107,6 @@
   letter-spacing: normal;
   text-transform: none;
   transform-origin: top left;
-  animation: ae-dir-in 150ms cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 .ae .ae-directory.is-closing {
   pointer-events: none;
@@ -102,7 +133,7 @@
 }
 .ae-dir-title { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .ae-dir-title svg { width: 16px; height: 16px; color: var(--accent); }
-.ae .ae-directory .ae-dir-title h2 {
+:is(.ae, .ae-admin-case-page) .ae-directory .ae-dir-title h2 {
   margin: 0;
   color: var(--accent);
   font: 700 18px/1 var(--heading);
@@ -200,7 +231,7 @@
 .ae-dir-wave[data-locked="true"] .ae-dir-wave-head svg { color: #6d8894; }
 .ae-dir-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 
-.ae .ae-directory .ae-dir-card {
+:is(.ae, .ae-admin-case-page) .ae-directory .ae-dir-card {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -224,7 +255,7 @@
   cursor: pointer;
   transition: border-color 120ms, background 120ms, color 120ms, transform 120ms;
 }
-.ae .ae-directory .ae-dir-card:not(:disabled):hover {
+:is(.ae, .ae-admin-case-page) .ae-directory .ae-dir-card:not(:disabled):hover {
   border-color: #4a6b78;
   background: linear-gradient(180deg, #0e2732 0%, #0a1b22 100%);
   transform: translateY(-1px);
@@ -271,7 +302,8 @@
 }
 
 /* Challenge states. Current selection is layered on top independently. */
-.ae .ae-directory .ae-dir-card[data-status="unsolved"] { background: linear-gradient(180deg, #0b222c 0%, #081820 100%); }
+.ae .ae-directory .ae-dir-card[data-status="unsolved"],
+.ae-admin-case-page .ae-dir-card[data-status="unsolved"] { background: linear-gradient(180deg, #0b222c 0%, #081820 100%); }
 .ae .ae-directory .ae-dir-card[data-status="attempted"] {
   border-color: #c9833f70;
   background: linear-gradient(180deg, #241b13 0%, #15100b 100%);
@@ -284,7 +316,7 @@
 }
 .ae-dir-card[data-status="solved"] .ae-dir-card-status { border-color: #4d9c7c66; color: var(--success); }
 .ae-dir-card[data-status="solved"] .ae-dir-card-points { color: var(--success); }
-.ae .ae-directory .ae-dir-card[data-status="locked"] {
+:is(.ae, .ae-admin-case-page) .ae-directory .ae-dir-card[data-status="locked"] {
   border-color: #1b323c;
   background: #05101599;
   color: #516a75;

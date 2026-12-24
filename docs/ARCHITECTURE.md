@@ -45,13 +45,24 @@ shared Leaderboard, and Rules Management in the shared Rules page.
 - `backend/`: Node.js, Express 5, Helmet and CORS. The currently wired API is
   the health endpoint, `GET /api/health`; there is no competition API or
   database implementation.
-- `tests/`: health, bracket, Arena mock scoring and Teams validation tests.
+- `tests/`: Node unit/validation tests plus isolated Chrome regressions under
+  `tests/browser/` (Playwright-core against Vite on `localhost:3014`). The
+  browser suite launches its own Chrome contexts and never touches a user's live
+  browser profile.
+- `archive/unfinished-tournament-simulator/`: non-executable preservation of
+  the unfinished simulator UI and its removed CSS rule. It is not imported,
+  routed, built, or reachable from ADMIN navigation; its old browser-storage
+  namespace is left untouched.
 - `docs/`: project documentation and installation guide.
 
 The frontend runs with `npm run dev:frontend` from the repository root or
 `npm run dev` in `frontend/` (Vite defaults to port 3000). The root also defines
-`npm run dev`, `npm run lint`, `npm run build:frontend`, and `npm test`.
-Scripts operate on the current working tree, including uncommitted changes.
+`npm run dev`, `npm run lint`, `npm run build:frontend`, `npm test`, and
+`npm run test:browser`. Scripts operate on the current working tree, including
+uncommitted changes. Browser regressions expect a freshly started Vite server
+on `localhost:3014` (`npm run dev -- --host localhost --port 3014 --strictPort`
+from `frontend/`): long-running HMR sessions add `?t=` module URLs that can
+create a second module instance for dynamic test imports.
 
 ## Frontend organization
 
@@ -65,18 +76,24 @@ Other relevant paths: `frontend/src/assets/` holds imported branding;
 the Express app, health route and middleware; `tests/` holds Node test files.
 Existing feature READMEs document component contracts.
 
-The project also contains a Monaco Arena preview,
-Arena layout, leaderboard variants and Teams
-Management. The Arena persists mock drafts/state in browser storage and
-simulates results; it does **not** execute submitted code. Its preview scoring
-helpers and configuration are not an official scoring service. Admin Teams
-uses an in-memory mock adapter and transient fictional credential issuance;
-it is not connected to Login or a backend.
+The project contains a Monaco Arena, shared Leaderboard, Bracket, Rules,
+Waiting Room, Team match presentations and admin settings. In development the
+mock competition, teams, challenges, rules and tournament adapters persist
+under browser `localStorage` keys and share state across same-origin tabs via
+`storage` events and `navigator.locks`. This is browser-local preview
+persistence only, not a backend or cross-device synchronization. The Arena
+persists mock drafts/state and simulates verdicts with deterministic frontend
+code: it does **not** execute submitted code, evaluate real hidden tests, or
+serve as an official scoring service. Admin Teams uses a browser-local mock
+adapter with fictional credential issuance; it is not connected to Login or a
+backend.
 
-The Arena now uses named-argument examples and generated Python/C/C++ function
-scaffolds with a unified editor and a protected first signature line, but does not yet integrate the Phase 01
-scalar-only registry or execute code. Its in-progress decay preview starts from a
-browser-local first acceptance, not a synchronized global server event.
+The Arena uses named-argument examples and generated Python/C/C++ function
+scaffolds with a unified editor and a protected first signature line, but does
+not yet integrate the Phase 01 scalar-only registry or execute code. Its
+in-progress decay preview starts from a browser-local first acceptance, not a
+synchronized global server event. Direct Sudden Death is integrated through
+the shared adapters and scheduled attempts, with simulated judging only.
 
 Reusable admin elements include `AdminUI.jsx` (tables, filters, forms, dialogs
 and feedback), shared Settings styling and operation-specific components. Do
@@ -105,20 +122,24 @@ workflows. Verify actual route code before making integration assumptions.
 
 ## Future boundaries
 
-The development-only sandbox uses module-level mock competition,
-teams, challenges and tournament adapters. Settings and the shared operation
-pages read these adapters within one browser document. The Arena and Team
-previews still use separate fixtures and storage. Rules use browser-local mock
-storage; Projector uses the in-document adapters and cannot synchronize with
-another device. Reloading generally resets the in-memory adapters. These are
-partial mock integrations, not shared authoritative application state.
+The development-only mock uses shared competition, teams, challenges, rules and
+tournament adapters that persist to browser-local storage and are read by the
+shared operation pages within one browser origin. Same-origin tabs share writes
+through `storage` events and Web Locks for score acceptance, settlement, stage
+closure and Sudden Death commitment; these locks are coordination only, not
+authentication or authoritative transactions. Projector pages use local
+adapters and cannot synchronize with another device. Reloading rehydrates from
+the browser's stored preview data; Reset Competition is an explicit user
+operation. The unfinished tournament simulator UI is archived outside the
+application build and is not an active integration path. Nothing here is
+backend authoritative state.
 
 Backend services must own team credentials and session enforcement; role-based
 authorization; challenge/test privacy and secure execution; competition
 timers, scoring and state; projector synchronization; and published rules.
 Preview state and permissions are visual contracts, not security controls.
 Use one authoritative settings source for eventual published rules. The Admin
-challenge preview uses an in-memory adapter, versioned JSON import, a
-contestant-shaped projection and starter templates; these are not backend
-storage, authorization or a judging engine. Never send hidden tests or
+challenge preview uses browser-local adapter persistence, versioned JSON
+import, a contestant-shaped projection and starter templates; these are not
+backend storage, authorization or a judging engine. Never send hidden tests or
 reference solutions to contestant clients in the eventual backend.

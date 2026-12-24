@@ -98,7 +98,7 @@ function caseHistory(team, competition, published) {
 }
 
 export function sharedTeamProfile({ team, roster, competition, tournament, published, now }) {
-  const ranked = rankActiveTeams(competition.teams);
+  const ranked = rankActiveTeams(competition.teams, competition, roster);
   const entry = ranked.find(({ id }) => id === team.id);
   const { statusLabel, statusTone, statusNote, record } = teamTournamentRecord(team.id, team.account === 'Enabled', competition.phase, tournament, roster, now);
   const cases = caseHistory(team, competition, published);

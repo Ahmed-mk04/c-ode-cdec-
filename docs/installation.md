@@ -13,7 +13,8 @@ See the root [`README.md`](../README.md) for installation and startup instructio
 | Build frontend | `npm run build:frontend` |
 | Lint | `npm run lint` |
 | Format | `npm run format` |
-| Run tests | `npm test` |
+| Run unit tests | `npm test` |
+| Run isolated Chrome regressions | start a fresh Vite server on `localhost:3014`, then `npm run test:browser` |
 
 ## Environment variables
 

@@ -23,6 +23,14 @@ describe('Challenge management mock model', () => {
     const adapter = createChallengeAdapter(); adapter.save(sample());
     assert.throws(() => adapter.save({ ...sample(), id: 'case-001' }), /already exists/);
   });
+  it('deletes incomplete legacy previews but protects official challenge records', () => {
+    const publicStorage = { value: JSON.stringify([{ ...sample(), status: 'published' }]), getItem() { return this.value; }, setItem(key, value) { this.value = value; } };
+    const adapter = createChallengeAdapter({ publicStorage });
+    assert.equal(adapter.get('CASE-001'), null);
+    assert.throws(() => adapter.remove('CASE-001', { submissions: [{ challengeId: 'CASE-001' }] }), /official submissions/);
+    adapter.remove('CASE-001');
+    assert.deepEqual(adapter.publicList(), []);
+  });
   it('validates phase-specific assignments and preserves scoring when reassigned', () => {
     const adapter = createChallengeAdapter();
     const challenge = { ...sample(), status: 'published', phase: 'knockout', tournamentStage: 2 };

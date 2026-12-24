@@ -30,8 +30,11 @@ From the repository root:
 | `npm run start:backend` | Start Express |
 | `npm run build:frontend` | Build frontend |
 | `npm run lint` | Lint backend and frontend |
-| `npm test` | Run Node tests |
+| `npm test` | Run Node unit and adapter tests |
+| `npm run test:browser` | Run isolated Chrome regressions against a fresh Vite server on `localhost:3014` (see `tests/browser/README.md`) |
 
-The currently implemented backend endpoint is `GET /api/health`. Preview
-routes and their development-only restrictions are listed in the architecture
-document. Check `git status` before starting to identify local changes.
+The currently implemented backend endpoint is `GET /api/health`. Competition,
+challenge, rules and tournament data in development is browser-local mock state,
+not backend authority. Preview routes and their development-only restrictions
+are listed in the architecture document. Check `git status` before starting to
+identify local changes.

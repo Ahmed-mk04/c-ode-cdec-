@@ -95,12 +95,31 @@ or finished independently of other teams. Preserve the existing approved
 tournament structure and scoring rules.
 
 1. Administrators prepare teams, challenges, settings and rules.
-2. Teams authenticate and enter the Waiting Room.
-3. An administrator triggers the cinematic opening.
-4. Phase One begins: investigation challenges and global ranking.
+2. Enabled teams may log in during Preparation and enter the contextual
+   pre-competition Waiting Room, with permitted TEAM navigation available.
+   Official challenges, Run, Submit and scoring remain locked.
+3. The existing per-login-session logo intro remains automatic; the future
+   PROJECTOR opening film is independent of competition transitions.
+4. ADMIN uses the single Start Phase One action directly from Preparation.
+   The shared countdown starts and the first configured wave unlocks.
 5. Administrators unlock additional challenge waves.
-6. Phase One ends.
-7. Display the Phase One Leader Reveal.
+6. Phase One ends automatically at its configured shared deadline, or early
+   through the existing confirmed ADMIN End Phase One action. ADMIN may set
+   hours and minutes before start only; pause/resume preserves the remaining
+   time. At the deadline, new official Run and Submit requests and wave
+   unlocking close. Submissions accepted for judging before the deadline
+   finish once, with earned scores and records retained. Rankings cannot be
+   confirmed while eligible submissions remain pending.
+7. ADMIN reviews and confirms Phase One rankings; only then may PROJECTOR
+   display the Phase One Leader Reveal. Neither expiry nor confirmation
+   automatically starts the knockout tournament.
+   Official Phase One ranking breaks ties in order: higher total points,
+   more distinct solved challenges, fewer official incorrect submissions,
+   earlier last accepted submission in Phase One, then an auditable equal-chance
+   random draw for teams still completely tied. Free Run attempts are not
+   incorrect submissions. Missing acceptance times tie consistently. The
+   confirmed order and draw are frozen for bracket seeding; provisional ties
+   are not assigned an official draw order.
 8. Seed the knockout tournament from Phase One rankings.
 9. Prepare each match.
 10. Play the VS Battle Intro.
@@ -116,8 +135,15 @@ paths and synchronize matches in seven sequential stages: (1) Winners Round of
 (3) Winners Semifinals and Losers Round 2, six matches; (4) Losers Round 3,
 two matches; (5) Losers Round 4, two matches; (6) Losers Final, one match;
 and (7) Winners Final, one match. All matches assigned to the same stage start
-together and use the configured stage countdown, challenge set, duration and
-match timing; values and detailed timing policy remain unresolved. Starting a
+ together and use the configured stage countdown, challenge set, duration and
+ match timing. The official shared stage clock starts after the VS countdown.
+ It ends automatically at the shared deadline, or early via the existing
+ confirmed ADMIN End Stage action. Pause/Resume preserves the remaining time.
+ New official Run and Submit requests close at the deadline; submissions
+ received before the deadline finish judging once and retain their scores and
+ records. ADMIN cannot confirm any match result in that stage while eligible
+ judging remains pending. Expiry neither decides match winners nor advances
+ another stage. Starting a
 stage affects only its assigned teams; unrelated
 waiting, qualified, awaiting-final, eliminated and finished teams remain
 unaffected. VS animations, countdowns, match challenge access, victory, defeat
@@ -192,11 +218,32 @@ must never reach contestant clients. Preserve auditable score transactions and
 submission history. Test concurrent submissions and first-solve races.
 Client-side mock behavior and filtering are not security boundaries.
 
+## Direct Sudden Death (approved)
+
+Tied knockout matches go directly to Sudden Death; there is no Extra Time.
+ADMIN Arena owns the dedicated Sudden Death challenge category, using the
+existing challenge editor and version 1 JSON import (`phase: "sudden-death"`).
+Competition Control owns the duration (default 5 minutes) and contextual Start,
+Pause and Resume actions. Start all unresolved tied matches simultaneously with
+one shared dedicated challenge per attempt, available only to their participants.
+There are no point rewards, penalties or decay. Preserve original match scores.
+
+The first valid Accepted request wins according to official acceptance order,
+not judgment completion order. Settle earlier pending requests for that match
+before committing exactly once through the existing bracket lifecycle and
+participant presentations. Other tied matches continue independently. On timeout,
+settle pending work first; unresolved matches require ADMIN to start another
+attempt with a different challenge. Never choose a random winner. Block the next
+stage until all ties resolve. Attempts, timers and decisions must survive refresh.
+Show SUDDEN DEATH REQUIRED in Bracket and SUDDEN DEATH on the match scoreboard.
+The current browser-local implementation and simulated judge are not backend
+authority, secure access control, or real code execution.
+
 ## Pending configuration decisions
 
 Do not invent final values or infer them from previews: executable language
 availability and versions; phase and match durations; exact scoring
-amounts; tie-breaker policy; pause and timer behavior; and knockout scoring.
+amounts; regular-stage pause and timer behavior; and knockout scoring.
 Matches within the same stage start together; timing policy beyond that
 approved constraint remains unresolved. Detailed fair-play
 restrictions/penalties and competition duration also require confirmation.

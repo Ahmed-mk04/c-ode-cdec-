@@ -38,8 +38,8 @@ function CaseCard({ challenge, state, status, now, current, onSelect, onEdit }) 
       aria-current={current ? "true" : undefined}
       aria-label={`Case ${challenge.number}: ${challenge.title}, ${challenge.difficulty}, ${statusLabels[status].toLowerCase()}, ${valueLabel}`}
       title={`Case ${challenge.number} · ${challenge.title}${status === "locked" ? " · Locked" : ""}`}
-      disabled={status === "locked"}
-      onClick={() => onSelect(challenge)}
+      disabled={status === "locked" && !onEdit}
+      onClick={() => onEdit ? onEdit(challenge.id) : onSelect(challenge)}
     >
       <span className="ae-dir-card-case">Case</span>
       <span className="ae-dir-card-status"><Icon aria-hidden="true" /></span>
@@ -52,16 +52,27 @@ function CaseCard({ challenge, state, status, now, current, onSelect, onEdit }) 
 }
 
 export default function CaseDirectory({
-  open, onClose, triggerRef, waves, states, selectedId, onSelect, now, admin,
+  open, onClose, triggerRef, waves, states, selectedId, onSelect, now, admin, standalone = false,
 }) {
   const panelRef = useRef(null);
   const closeRef = useRef(null);
-  const [rendered, setRendered] = useState(open);
+  const [rendered, setRendered] = useState(standalone || open);
   const [closing, setClosing] = useState(false);
+  const [phase, setPhase] = useState('phase-one');
+  const [selectedGroups, setSelectedGroups] = useState({});
+  const inPhase = (wave, name) => name === 'sudden-death' ? wave.id === 'sudden-death'
+    : wave.id !== 'sudden-death' && (name === 'phase-one'
+      ? !wave.id.startsWith('stage-') && wave.id !== 'unassigned-stage'
+      : wave.id.startsWith('stage-') || wave.id === 'unassigned-stage');
+  const phaseWaves = waves.filter((wave) => inPhase(wave, phase));
+  const phaseCount = phaseWaves.reduce((sum, wave) => sum + wave.cases.length, 0);
+  const countPhase = (name) => waves.filter((wave) => inPhase(wave, name))
+    .reduce((sum, wave) => sum + wave.cases.length, 0);
+  const selectedGroup = phaseWaves.find((wave) => wave.id === selectedGroups[phase]) || phaseWaves[0];
 
   useEffect(() => {
     let timeout;
-    if (open) {
+    if (standalone || open) {
       setRendered(true);
       setClosing(false);
     } else if (rendered) {
@@ -72,10 +83,10 @@ export default function CaseDirectory({
       }, 150);
     }
     return () => clearTimeout(timeout);
-  }, [open, rendered]);
+  }, [open, rendered, standalone]);
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open || standalone) return undefined;
     const onPointerDown = (event) => {
       if (panelRef.current?.contains(event.target)) return;
       if (triggerRef.current?.contains(event.target)) return;
@@ -93,7 +104,7 @@ export default function CaseDirectory({
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, onClose, triggerRef]);
+  }, [open, onClose, triggerRef, standalone]);
 
   useEffect(() => {
     if (open && rendered) closeRef.current?.focus({ preventScroll: true });
@@ -113,42 +124,53 @@ export default function CaseDirectory({
     <div
       id="case-directory"
       ref={panelRef}
-      className={`ae-directory${closing ? " is-closing" : ""}`}
-      role="dialog"
-      aria-modal="false"
+      className={`ae-directory${standalone ? " ae-directory--standalone" : ""}${closing ? " is-closing" : ""}`}
+      role={standalone ? "region" : "dialog"}
+      aria-modal={standalone ? undefined : "false"}
       aria-label="Case Directory"
       aria-hidden={!open || undefined}
       inert={!open}
     >
       <header className="ae-dir-head">
         <div className="ae-dir-title"><FolderOpen aria-hidden="true" /><h2>Case Directory</h2></div>
-        <button ref={closeRef} type="button" className="ae-dir-close" aria-label="Close Case Directory"
-          title="Close" onClick={() => onClose("close")}><X aria-hidden="true" /></button>
+        {!standalone && <button ref={closeRef} type="button" className="ae-dir-close" aria-label="Close Case Directory"
+          title="Close" onClick={() => onClose("close")}><X aria-hidden="true" /></button>}
       </header>
-      {admin && <div className="ae-admin-toolbar"><button type="button" onClick={admin.onNew}>New Challenge</button><button type="button" onClick={admin.onImport}>Import JSON</button><button type="button" onClick={admin.onNewWave}>New Wave</button></div>}
+      {admin && <div className="ae-admin-toolbar"><button type="button" onClick={() => admin.onNew(phase, selectedGroup?.id)}>New Challenge</button><button type="button" onClick={admin.onImport}>Import JSON</button>{admin.draftCount > 0 && <button type="button" onClick={admin.onPublishImportedBatch}>Publish Imported Batch ({admin.draftCount})</button>}{admin.onRebuildTestRegistry && <button type="button" onClick={admin.onRebuildTestRegistry}>Rebuild 90 Test Challenges</button>}{phase === 'phase-one' && <button type="button" onClick={admin.onNewWave}>New Wave</button>}</div>}
+      {admin && <nav className="ae-phase-tabs" aria-label="Competition phases">
+        <button type="button" aria-pressed={phase === 'phase-one'} onClick={() => setPhase('phase-one')}>Phase One — Global Ranking <small>{countPhase('phase-one')} challenges</small></button>
+        <button type="button" aria-pressed={phase === 'knockout'} onClick={() => setPhase('knockout')}>Phase Two — Knockout Tournament <small>{countPhase('knockout')} challenges</small></button>
+        <button type="button" aria-pressed={phase === 'sudden-death'} onClick={() => setPhase('sudden-death')}>Sudden Death <small>{countPhase('sudden-death')} challenges</small></button>
+      </nav>}
+      {admin && <nav className="ae-phase-tabs ae-group-tabs" aria-label={phase === 'phase-one' ? 'Waves' : 'Tournament stages'}>
+        {phaseWaves.map((wave) => <button key={wave.id} type="button" aria-pressed={selectedGroup?.id === wave.id}
+          onClick={() => setSelectedGroups((current) => ({ ...current, [phase]: wave.id }))}>
+          {wave.label} <small>{wave.cases.length} challenges</small>
+        </button>)}
+      </nav>}
 
       <div className="ae-dir-overview">
         <div className="ae-dir-stats">
-          <div className="ae-dir-stat"><span>Total cases</span><b>{totalCases}</b></div>
+            <div className="ae-dir-stat"><span>Total cases</span><b>{admin ? phaseCount : totalCases}</b></div>
           <div className="ae-dir-stat"><span>Unlocked</span><b>{unlockedCases.length}</b></div>
-          <div className="ae-dir-stat"><span>Solved</span><b>{solvedCases}</b></div>
+          {!standalone && <div className="ae-dir-stat"><span>Solved</span><b>{solvedCases}</b></div>}
         </div>
-        <div className="ae-dir-progress" role="progressbar" aria-label="Solved cases out of unlocked cases"
+        {!standalone && <div className="ae-dir-progress" role="progressbar" aria-label="Solved cases out of unlocked cases"
           aria-valuemin={0} aria-valuemax={Math.max(1, unlockedCases.length)} aria-valuenow={solvedCases}
           aria-valuetext={`${solvedCases} of ${unlockedCases.length} unlocked cases solved`}>
           <span style={{ width: `${progress}%` }} />
-        </div>
+        </div>}
       </div>
 
       <div className="ae-dir-body">
-        {waves.map((wave) => {
+        {(admin ? phaseWaves.filter((wave) => wave.id === selectedGroup?.id) : waves).map((wave) => {
           const waveUnlocked = now >= wave.unlockAt;
           return (
             <section key={wave.id} className="ae-dir-wave" data-locked={!waveUnlocked}
               aria-label={`${wave.label} ${waveUnlocked ? "unlocked" : "classified"}`}>
               <header className="ae-dir-wave-head">
                 {waveUnlocked ? <FolderOpen aria-hidden="true" /> : <LockKeyhole aria-hidden="true" />}
-                <span>{waveUnlocked ? wave.label : "Classified"}</span>
+                <span>{admin || waveUnlocked ? wave.label : "Classified"}</span>
                 <small>{waveUnlocked ? `${wave.label} · ${wave.cases.length} cases open` : `${wave.label} · ${wave.cases.length} cases locked`}</small>
                 {admin && wave.editable && <><button type="button" className="ae-admin-action" onClick={() => admin.onEditWave(wave.id)}>Edit Wave</button>{!waveUnlocked && <button type="button" className="ae-admin-action" disabled={!wave.canUnlock} title={wave.canUnlock ? undefined : "Waves can only unlock during Phase One."} onClick={() => admin.onUnlockWave(wave.id)}>Unlock Wave</button>}</>}
               </header>
@@ -167,7 +189,7 @@ export default function CaseDirectory({
         })}
       </div>
 
-      <footer className="ae-dir-foot">
+      {(!admin || phase === 'phase-one') && <footer className="ae-dir-foot">
         <div className="ae-dir-next">
           <div className="ae-dir-next-title">
             <Clock3 aria-hidden="true" /><span>Next wave</span>
@@ -190,7 +212,7 @@ export default function CaseDirectory({
             <div className="ae-dir-next-meta ae-dir-next-all"><span>All waves unlocked</span></div>
           )}
         </div>
-      </footer>
+      </footer>}
     </div>
   );
 }

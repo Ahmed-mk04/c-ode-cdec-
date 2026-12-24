@@ -4,11 +4,13 @@ import PhaseLeaderReveal from '../../components/phase-leader/PhaseLeaderReveal';
 import ChampionReveal from '../../components/champion-reveal/ChampionReveal';
 import EventDisplayShell from '../live-display/EventDisplayShell';
 import { Standings } from '../live-display/LiveDisplayPreview';
-import { competitionAdapter, teamsAdapter, tournamentAdapter } from '../admin/sharedMock';
+import { challengesAdapter, competitionAdapter, teamsAdapter, tournamentAdapter } from '../admin/sharedMock';
+import { officialPhaseOneLeader } from './phaseOneLeader.js';
 import { CEREMONY_STEPS, moveCeremony } from './ceremony';
 import { teams as demoTeams, snapshots } from '../bracket/previewData';
 import { buildDoubleElimination } from '../bracket/doubleElimination';
 import { demoEnabled, loginDestination, loginRedirect } from './projectorRoutes';
+import { rankActiveTeams } from '../leaderboard-c-ode/sharedStandings';
 import './projector.css';
 
 const links = [
@@ -69,7 +71,11 @@ function Ceremony({ placements }) {
 
 export default function ProjectorApp({ path, navigate }) {
   const [revision, setRevision] = useState(0);
-  useEffect(() => competitionAdapter.subscribe(() => setRevision((value) => value + 1)), []);
+  useEffect(() => {
+    const update = () => setRevision((value) => value + 1);
+    const subscriptions = [competitionAdapter, teamsAdapter, challengesAdapter].map((adapter) => adapter.subscribe(update));
+    return () => subscriptions.forEach((unsubscribe) => unsubscribe());
+  }, []);
   useEffect(() => {
     if (path !== '/projector/login' && !signedIn()) {
       go(loginRedirect(path, demoEnabled(window.location.search, import.meta.env.DEV)));
@@ -80,11 +86,10 @@ export default function ProjectorApp({ path, navigate }) {
   if (!signedIn()) return null;
   const state = competitionAdapter.snapshot();
   const roster = teamsAdapter.list();
-  const entries = state.teams.filter((team) => team.active).sort((a, b) => b.points - a.points).map((team, index) => ({ ...roster.find((item) => item.id === team.id), ...team, rank: index + 1 }));
-  const confirmed = state.confirmedPhaseOneRankings?.find((entry) => entry.rank === 1);
+  const entries = rankActiveTeams(state.teams, state, roster).map((team) => ({ ...roster.find((item) => item.id === team.id), ...team }));
   const demo = demoEnabled(window.location.search, import.meta.env.DEV);
-  const demoLeader = { name: 'Cipher Works', emblem: '/images/phase-leader/cipher-works.svg', members: ['Maya Chen', 'Arjun Patel'], points: 9840, solved: 12 };
-  const leader = demo ? demoLeader : confirmed && { ...roster.find((team) => team.id === confirmed.teamId), ...confirmed };
+  const leader = demo ? null : officialPhaseOneLeader(state, roster);
+  const phaseOneChallenges = challengesAdapter.publicList().filter((challenge) => challenge.status === 'published' && challenge.phase === 'phase-one').length;
   // Only the shared tournament is a source of confirmed competition placements.
   const placements = demo ? buildDoubleElimination(demoTeams, snapshots.Completed).placements : tournamentAdapter.snapshot().bracket?.placements || [];
   const hasPlacements = placements.length >= 3 && placements.slice(0, 3).every(Boolean);
@@ -92,7 +97,7 @@ export default function ProjectorApp({ path, navigate }) {
     <nav className="projector-nav" aria-label="Projector pages"><img src={logo} alt="C-ODE" />{demo && <span>ISOLATED DEMO</span>}{links.map(([href, label]) => <a href={demo ? `${href}?demo=1` : href} key={href} aria-current={path === href ? 'page' : undefined} onClick={(event) => { if (demo && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); go(`${href}?demo=1`); } else if (!demo) navigate(event, href); }}>{label}</a>)}</nav>
     <div className="projector-stage">
       {path === links[0][0] && <EventDisplayShell title="Global" accent="Ranking" demo footer={<span>{entries.length} teams · browser-local mock standings</span>}><Standings entries={entries} gain={null} /></EventDisplayShell>}
-      {path === links[1][0] && (leader?.name ? <PhaseLeaderReveal teamName={leader.name} teamLogo={leader.emblem} members={leader.members} rank={1} points={leader.points} solved={leader.solved} totalChallenges={12} soundEnabled={false} /> : <Waiting text="Waiting for confirmed Phase One rankings." />)}
+      {path === links[1][0] && (leader ? <PhaseLeaderReveal key={`${leader.id}:${leader.points}:${leader.solved}`} teamName={leader.name} teamLogo={leader.emblem} members={leader.members} rank={leader.rank} points={leader.points} solved={leader.solved} totalChallenges={phaseOneChallenges} /> : <Waiting text={demo ? 'Open the official projector page for confirmed Phase One rankings.' : 'Waiting for confirmed Phase One rankings.'} />)}
       {path === links[2][0] && (hasPlacements ? <Ceremony placements={placements.slice(0, 3).map((team) => ({ ...team, logo: team.emblem || team.logo }))} /> : <Waiting text="Waiting for confirmed final placements." />)}
     </div>
   </div>;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Award, History, Pencil, Trophy } from 'lucide-react';
 import { DataTable, Modal, SearchField, Toast } from '../AdminUI';
 import { TeamEmblem } from '../teams/TeamDialogs';
+import { rankActiveTeams } from '../../leaderboard-c-ode/sharedStandings';
 import './leaderboardManagement.css';
 
 const format = (value) => value.toLocaleString('en-US');
@@ -56,7 +57,7 @@ export default function LeaderboardManagement({ adapter, teams, onChange }) {
   const state = adapter.snapshot();
   void revision;
   const roster = new Map(teams.map((team) => [team.id, team]));
-  const ranked = [...state.teams].sort((a, b) => b.points - a.points).map((team, index) => ({ ...team, rank: index + 1, emblem: roster.get(team.id)?.emblem || '' }));
+  const ranked = rankActiveTeams(state.teams, state, teams).map((team) => ({ ...team, emblem: roster.get(team.id)?.emblem || '' }));
   const filtered = ranked.filter((team) => team.name.toLowerCase().includes(query.trim().toLowerCase()));
   const history = state.transactions.filter((record) => record.type === 'adjustment');
   const confirm = async (id, delta, reason, before) => { await adapter.adjust(id, delta, reason, before); setRevision((value) => value + 1); onChange(); setSelected(null); setNotice('Mock score adjustment recorded.'); };
@@ -70,8 +71,8 @@ export default function LeaderboardManagement({ adapter, teams, onChange }) {
     { key: 'edit', label: 'Action', render: (team) => <button type="button" className="adm-button lb-edit" disabled={!team.active} onClick={() => setSelected(team)} aria-label={`Edit points for ${team.name}`}><Pencil size={13} /> Edit Points</button> },
   ];
   return <section className="lb-page"><header className="lb-heading"><div><p>MANAGEMENT // RANKINGS</p><h1>Leaderboard Management</h1><span>Shared scores · local simulation only</span></div><span className="lb-mock">MOCK DATA</span></header>
-    <div className="lb-podium">{[0, 1, 2].map((index) => { const team = ranked[index]; return <article key={index} className={`lb-podium-card lb-podium-card--${index + 1}`}><div className="lb-podium-top"><span><Award size={15} /> {['FIRST PLACE', 'SECOND PLACE', 'THIRD PLACE'][index]}</span><b>#{index + 1}</b></div>{team ? <><div className="lb-podium-team"><TeamEmblem team={team} /><strong>{team.name}</strong></div><div className="lb-podium-score">{format(team.points)} <small>PTS</small></div></> : <p>No team available</p>}</article>; })}</div>
-    <section className="lb-registry"><div className="lb-registry-head"><div><h2><Trophy size={17} /> Team rankings</h2><p>Ties follow input order for display only; official tie-break rules remain unresolved.</p></div><div className="lb-toolbar"><SearchField label="Search teams" value={query} onChange={setQuery} placeholder="Search teams..." /><button type="button" className="adm-button" onClick={() => setHistoryOpen(true)}><History size={15} /> History</button></div></div><DataTable columns={columns} rows={filtered} emptyMessage="Try a different team name." /></section>
+    <div className="lb-podium">{[0, 1, 2].map((index) => { const team = ranked[index]; return <article key={index} className={`lb-podium-card lb-podium-card--${index + 1}`}><div className="lb-podium-top"><span><Award size={15} /> {team?.provisionalTie ? 'PROVISIONAL TIE' : ['FIRST PLACE', 'SECOND PLACE', 'THIRD PLACE'][index]}</span><b>#{team?.rank ?? index + 1}</b></div>{team ? <><div className="lb-podium-team"><TeamEmblem team={team} /><strong>{team.name}</strong></div><div className="lb-podium-score">{format(team.points)} <small>PTS</small></div></> : <p>No team available</p>}</article>; })}</div>
+    <section className="lb-registry"><div className="lb-registry-head"><div><h2><Trophy size={17} /> Team rankings</h2><p>{state.confirmedPhaseOneRankings ? 'Official Phase One order is frozen.' : 'Provisional ties share a rank until the official draw at confirmation.'}</p></div><div className="lb-toolbar"><SearchField label="Search teams" value={query} onChange={setQuery} placeholder="Search teams..." /><button type="button" className="adm-button" onClick={() => setHistoryOpen(true)}><History size={15} /> History</button></div></div><DataTable columns={columns} rows={filtered} emptyMessage="Try a different team name." /></section>
     {selected && <AdjustmentForm team={selected} onClose={closeAdjustment} onConfirm={confirm} />}
     {historyOpen && <AdjustmentHistory records={history} teams={state.teams} onClose={closeHistory} />}
     <Toast message={notice} onDismiss={dismissNotice} />

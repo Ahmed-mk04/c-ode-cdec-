@@ -1,5 +1,5 @@
 // Inputs are in seed order. Each slot keeps its source even before a team qualifies.
-export function buildDoubleElimination(teams, results = {}) {
+export function buildDoubleElimination(teams, results = {}, suddenDeathWinners = {}) {
   if (teams.length !== 16 || new Set(teams.map(team => team.id)).size !== 16) {
     throw new Error("The bracket requires 16 distinct teams.");
   }
@@ -15,11 +15,14 @@ export function buildDoubleElimination(teams, results = {}) {
   function play(id, first, second) {
     const scores = results[id];
     const finished = scores != null;
+    const tieWinner = suddenDeathWinners[id]?.winnerId;
+    const resolvedTie = scores?.[0] === scores?.[1] &&
+      [first.team?.id, second.team?.id].includes(tieWinner) && tieWinner != null;
     if (finished && (!first.team || !second.team || !Array.isArray(scores) ||
-      scores.length !== 2 || !scores.every(Number.isFinite) || scores[0] === scores[1])) {
+      scores.length !== 2 || !scores.every(Number.isFinite) || (scores[0] === scores[1] && !resolvedTie))) {
       throw new Error(`Invalid or premature result for ${id}`);
     }
-    const winner = finished ? (scores[0] > scores[1] ? "home" : "away") : null;
+    const winner = finished ? (resolvedTie ? (first.team.id === tieWinner ? "home" : "away") : (scores[0] > scores[1] ? "home" : "away")) : null;
     const sides = {
       home: { ...first, score: scores?.[0] ?? null },
       away: { ...second, score: scores?.[1] ?? null },

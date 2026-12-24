@@ -163,7 +163,7 @@ function playVictoryAudio(duration, direction) {
 }
 
 /** Winner is selected explicitly by "a", "b", or a matching team id. */
-export default function BattleVictory({ teamA, teamB, winner, scoreA, scoreB, matchId = '04', round = 'QUARTER FINAL', duration = 10000, sharedStart, eliminated = true, soundEnabled = true, onComplete }) {
+export default function BattleVictory({ teamA, teamB, winner, scoreA, scoreB, matchId = '04', round = 'QUARTER FINAL', duration = 10000, sharedStart, eliminated = true, defeatLabel, defeatDetail, soundEnabled = true, onComplete }) {
   const ms = Math.max(4000, Number.isFinite(Number(duration)) ? Number(duration) : 9000);
   const winnerIsB = winner === 'b' || (teamB?.id != null && winner === teamB.id);
   const [muted, setMuted] = useState(false);
@@ -249,7 +249,7 @@ export default function BattleVictory({ teamA, teamB, winner, scoreA, scoreB, ma
                     <i key={i} className={`bv-debris bv-debris--burst-${i % 3} ${i % 3 === 0 ? 'bv-debris--paper' : 'bv-debris--ink'}`} style={{ '--i': i, '--x': `${(i * 37) % 95}%`, '--dx': `${(winnerIsB ? -1 : 1) * (35 + (i * 29) % 150)}px`, '--dy': `${-100 + (i * 53) % 230}px`, '--r': `${i * 67}deg` }} />
                   ))}
                 </div>
-                <div className="bv-eliminated"><small>OFFICIAL VERDICT // CASE {matchId}</small><strong>{eliminated ? 'ELIMINATED' : 'MATCH LOST'}</strong><small>{eliminated ? 'SUBJECT REMOVED FROM INVESTIGATION' : 'MATCH RESULT CONFIRMED'}</small></div>
+                <div className="bv-eliminated"><small>OFFICIAL VERDICT // CASE {matchId}</small><strong>{defeatLabel ?? (eliminated ? 'ELIMINATED' : 'MATCH LOST')}</strong><small>{defeatDetail ?? (eliminated ? 'SUBJECT REMOVED FROM INVESTIGATION' : 'MATCH RESULT CONFIRMED')}</small></div>
               </>}
             </div>
           );

@@ -53,6 +53,17 @@
   margin-left: auto;
 }
 
+html,
+body,
+#root {
+  min-height: 100%;
+  background: #061b24;
+}
+
+body {
+  margin: 0;
+}
+
 .bottom-nav-bar,
 .bottom-nav-bar *,
 .bottom-nav-bar *::before,

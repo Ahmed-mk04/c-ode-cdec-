@@ -82,7 +82,6 @@ test('administrative snapshots share zero-point submissions and source across lo
   const create = () => createCompetitionMock({ teams, storage });
   const control = create();
   const observer = create();
-  control.transition('openWaiting');
   control.recordVerdict({
     teamId: 'A', challengeId: 'C', phase: 'phase-one', verdict: 'wrong-answer', code: 'private draft',
     scoring: { initialPoints: 100, minimumPoints: 10, decayInterval: 60, decayAmount: 10, wrongPenalty: 0 },
@@ -94,5 +93,5 @@ test('administrative snapshots share zero-point submissions and source across lo
   assert.equal(saved.submissions[0].code, 'private draft');
   assert.doesNotMatch(JSON.stringify(saved.transactions), /private draft/);
   assert.doesNotMatch(JSON.stringify(saved.activity), /private draft/);
-  assert.deepEqual(new Set(create().snapshot().activity.map((entry) => entry.action)), new Set(['Competition transition', 'Simulated submission']));
+  assert.deepEqual(new Set(create().snapshot().activity.map((entry) => entry.action)), new Set(['Simulated submission']));
 });

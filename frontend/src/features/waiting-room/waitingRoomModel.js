@@ -22,7 +22,6 @@ export const DEFAULT_PERMISSIONS = Object.freeze({
   viewOfficialChallenges: false,
   runOfficialCode: false,
   submitOfficialSolutions: false,
-  accessPractice: false,
   viewRankings: false,
   viewTeamInformation: false,
   viewCompetitionRules: false,

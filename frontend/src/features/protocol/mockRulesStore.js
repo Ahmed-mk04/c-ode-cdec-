@@ -13,7 +13,16 @@ export function createMockRulesStore({ storage = null, initialDocument = preview
     if (!storage) return;
     try {
       const saved = JSON.parse(storage.getItem(STORAGE_KEY));
-      if (saved?.published?.status === 'published' && Array.isArray(saved.published.sections) && saved.drafts && initialDocument.sections.every((section) => typeof saved.drafts[section.id] === 'string' && saved.published.sections.some((item) => item.id === section.id))) state = saved;
+      if (saved?.published?.status === 'published' && Array.isArray(saved.published.sections) && saved.drafts && initialDocument.sections.every((section) => typeof saved.drafts[section.id] === 'string' && saved.published.sections.some((item) => item.id === section.id))) {
+        state = saved;
+        const tie = saved.published.sections.find((section) => section.id === 'tie');
+        const updated = initialDocument.sections.find((section) => section.id === 'tie');
+        // Offer the approved text as a draft only when the previous section
+        // was untouched. Never overwrite custom text or auto-publish rules.
+        if (tie && updated && !contentOf(tie) && !saved.drafts.tie.trim()) {
+          state = { ...saved, drafts: { ...saved.drafts, tie: contentOf(updated) } };
+        }
+      }
     } catch { /* Unavailable or invalid storage falls back to the in-memory preview. */ }
   };
   const write = (next) => {

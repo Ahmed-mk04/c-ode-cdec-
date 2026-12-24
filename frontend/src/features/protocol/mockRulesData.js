@@ -76,10 +76,16 @@ export const previewDocument = {
     },
     {
       id: 'tie', status: 'published', number: '06', file: 'FILE / TB-06', title: 'Tie Breaker', icon: 'tie', visual: 'tie', visualStatus: 'published',
-      description: 'Tie resolution criteria are subject to official publication.',
+      description: 'Official Phase One rankings resolve ties in strict priority order.',
       visualContent: { caption: 'TIE RESOLUTION', meta: 'OFFICIAL CRITERIA' },
-      regulations: [],
-      configuration: [{ id: 'criteria', label: 'Tie-breaker criteria', sourceKey: 'tieBreaker', status: 'pending', value: null }],
+      regulations: [
+        { id: 'tie-1', status: 'published', text: 'Higher total points rank first.' },
+        { id: 'tie-2', status: 'published', text: 'If points tie, the team with more distinct solved challenges ranks first.' },
+        { id: 'tie-3', status: 'published', text: 'If still tied, the team with fewer official incorrect submissions ranks first. Free Run attempts do not count.' },
+        { id: 'tie-4', status: 'published', text: 'If still tied, the earlier last accepted submission in Phase One ranks first. Teams with no accepted submission share a missing timestamp.' },
+        { id: 'tie-5', status: 'published', text: 'A recorded random draw resolves any complete tie remaining at official ranking confirmation.' },
+      ],
+      configuration: [],
     },
     {
       id: 'fair', status: 'published', number: '07', file: 'FILE / FP-07', title: 'Fair Play', icon: 'fair', visual: 'fair', visualStatus: 'published',

@@ -15,11 +15,21 @@ export function StageEditor({ index, config, onClose, onSave }) {
   </div><footer><button type="button" className="adm-button" onClick={onClose}>Cancel</button><button className="adm-button adm-button--primary" type="submit">Save Changes</button></footer></form></Modal>;
 }
 
-export function MatchInspector({ match, canConfirm, onClose, onConfirm }) {
+export function MatchInspector({ match, canConfirm, onClose, onConfirm, officialScores, scoreError, onAdjust, outcome }) {
   const [home, setHome] = useState('');
   const [away, setAway] = useState('');
   const [error, setError] = useState('');
-  return <Modal title={`Match ${match.id}`} onClose={onClose}><form onSubmit={(event) => { event.preventDefault(); try { onConfirm([home.trim() ? Number(home) : NaN, away.trim() ? Number(away) : NaN]); } catch (err) { setError(err.message); } }}><div className="adm-modal__body"><p>{match.home.team?.name || 'Awaiting qualification'} vs {match.away.team?.name || 'Awaiting qualification'}</p><p>Status: {match.status === 'finished' ? `Confirmed · ${match.home.score} – ${match.away.score}` : 'Upcoming or in progress'}</p>{canConfirm && <div className="tc-fields"><label className="tc-field"><span>HOME SCORE</span><input type="number" value={home} onChange={(event) => setHome(event.target.value)} /></label><label className="tc-field"><span>AWAY SCORE</span><input type="number" value={away} onChange={(event) => setAway(event.target.value)} /></label></div>}{error && <p role="alert" className="tc-error">{error}</p>}</div><footer><button type="button" className="adm-button" onClick={onClose}>Close</button>{canConfirm && <button type="submit" className="adm-button adm-button--primary">Confirm Results</button>}</footer></form></Modal>;
+  const [teamId, setTeamId] = useState(match.home.team?.id || '');
+  const [amount, setAmount] = useState('');
+  const [reason, setReason] = useState('');
+  const [pending, setPending] = useState(false);
+  return <Modal title={`Match ${match.id}`} onClose={onClose}><form onSubmit={(event) => { event.preventDefault(); try { onConfirm([home.trim() ? Number(home) : NaN, away.trim() ? Number(away) : NaN]); } catch (err) { setError(err.message); } }}><div className="adm-modal__body"><p>{match.home.team?.name || 'Awaiting qualification'} vs {match.away.team?.name || 'Awaiting qualification'}</p><p>Status: {match.status === 'finished' ? `Confirmed · ${match.home.score} – ${match.away.score}` : 'Upcoming or in progress'}</p>
+    {officialScores && <p>Official match score: {officialScores[0]} – {officialScores[1]}</p>}
+    {outcome?.status === 'TIE_BREAKER_REQUIRED' && <p role="status">SUDDEN DEATH REQUIRED — no team advances until a valid Accepted submission resolves the tie.</p>}
+    {match.status === 'finished' && <p>Winner: {match.qualified?.name} · Loser: {match.loser?.name}</p>}
+    {scoreError && <p role="alert">{scoreError}</p>}
+    {onAdjust && <div className="tc-fields"><label className="tc-field"><span>TEAM</span><select aria-label="Adjustment team" value={teamId} onChange={(event) => setTeamId(event.target.value)}><option value={match.home.team.id}>{match.home.team.name}</option><option value={match.away.team.id}>{match.away.team.name}</option></select></label><label className="tc-field"><span>POINT ADJUSTMENT</span><input aria-label="Match adjustment points" type="number" value={amount} onChange={(event) => setAmount(event.target.value)} /></label><label className="tc-field"><span>REASON</span><input aria-label="Match adjustment reason" value={reason} onChange={(event) => setReason(event.target.value)} /></label><button type="button" className="adm-button" disabled={pending} onClick={async () => { setPending(true); try { await onAdjust(teamId, Number(amount), reason); setAmount(''); setReason(''); setError(''); } catch (err) { setError(err.message); } finally { setPending(false); } }}>Save match adjustment</button></div>}
+    {canConfirm && <div className="tc-fields"><label className="tc-field"><span>HOME SCORE</span><input type="number" value={home} onChange={(event) => setHome(event.target.value)} /></label><label className="tc-field"><span>AWAY SCORE</span><input type="number" value={away} onChange={(event) => setAway(event.target.value)} /></label></div>}{error && <p role="alert" className="tc-error">{error}</p>}</div><footer><button type="button" className="adm-button" onClick={onClose}>Close</button>{canConfirm && <button type="submit" className="adm-button adm-button--primary">Confirm Results</button>}</footer></form></Modal>;
 }
 
 export default function TournamentControl({ adapter, demoAdapter, competitionAdapter, teams, challenges }) {

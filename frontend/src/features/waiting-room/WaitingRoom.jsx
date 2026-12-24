@@ -1,4 +1,4 @@
-import { Activity, BookOpen, CheckCircle2, ChevronRight, CircleDot, Clock3, FlaskConical, LockKeyhole, Pause, Radio, Shield, ShieldCheck, Swords, Trophy, Users, WifiOff } from 'lucide-react';
+import { Activity, CheckCircle2, CircleDot, Clock3, LockKeyhole, Pause, Radio, Shield, ShieldCheck, Swords, Trophy, Users, WifiOff } from 'lucide-react';
 import logo from '../../assets/logos/c-ode-full-logo.svg';
 import { CONNECTION_STATES, DEFAULT_PERMISSIONS, WAITING_STATES } from './waitingRoomModel';
 import './WaitingRoom.css';
@@ -39,16 +39,10 @@ function Radar({ icon: Icon }) {
   </div>;
 }
 
-function NavigationAction({ icon: Icon, label, onAction }) {
-  return <button className="wr-action" type="button" onClick={onAction} disabled={!onAction}>
-    <span className="wr-action__icon"><Icon size={16} /></span><span>{label}</span><ChevronRight size={15} />
-  </button>;
-}
-
 /**
  * Stateless read-only view. data: {state, connection, team, connectedTeams,
  * totalTeams, context: {operationStatus, detail, items, opponent, showOpponent,
- * officialStartTime}, announcement, permissions}. Pass updated snapshots to
+ * officialStartTime}. Pass updated snapshots to
  * react to future synchronization; callbacks are optional and never navigate
  * by default. Backend authorization must enforce every permission.
  */
@@ -107,22 +101,10 @@ export default function WaitingRoom({ data, actions = {} }) {
             {context.showOpponent && <div className="wr-intel__row"><span>OPPONENT</span><strong className="wr-opponent">{context.opponent?.emblem && <img src={context.opponent.emblem} alt="" />}{context.opponent?.name || 'Awaiting assignment'}</strong></div>}
             {startTime && <div className="wr-intel__row"><span>{timeLabel}</span><strong>{startTime}</strong></div>}
           </section>
-          <section className="wr-card wr-transmission">
-            <div className="wr-card__heading"><span><Radio size={15} /> COMMAND TRANSMISSION</span><span className="wr-card__code">ADMIN MESSAGE</span></div>
-            <div className="wr-transmission__body"><span className="wr-transmission__quote">“</span><p>{data.announcement || 'No new transmissions from operation control.'}</p></div>
-            <div className="wr-transmission__foot"><span><i /> {connected ? 'SECURE CHANNEL' : 'LAST KNOWN MESSAGE'}</span><span>END TRANSMISSION</span></div>
-          </section>
         </aside>
       </div>
 
       <footer className="wr-footer">
-        <div className="wr-footer__label"><span>AVAILABLE RESOURCES</span><small>ACCESS // AS PERMITTED</small></div>
-        <nav className="wr-actions" aria-label="Available resources">
-          {permissions.viewCompetitionRules && <NavigationAction icon={BookOpen} label="Competition Rules" onAction={actions.rules} />}
-          {permissions.viewTeamInformation && <NavigationAction icon={Users} label="My Team" onAction={actions.team} />}
-          {permissions.accessPractice && <NavigationAction icon={FlaskConical} label="Practice" onAction={actions.practice} />}
-          {permissions.viewRankings && <NavigationAction icon={Trophy} label="Rankings" onAction={actions.rankings} />}
-        </nav>
         <div className="wr-footer__note"><Clock3 size={14} /> {footerNote} <CheckCircle2 size={13} /></div>
       </footer>
     </div>

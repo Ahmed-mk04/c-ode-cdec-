@@ -1,29 +1,33 @@
 import { rewardAt } from '../../arena-editor/scoring.js';
+import { submitSolution } from '../../arena-editor/simulation.js';
 import { assignedStageChallenges, MOCK_MATCH_INTRO_SECONDS, TOURNAMENT_STAGES } from '../tournament/tournamentSchedule.js';
 import { resolveWave } from '../challenges/waveAssignment.js';
 import { mockCompetition } from '../../arena-editor/mockConfig.js';
+import { officialPhaseOneOrder, OFFICIAL_RANKING_VERSION } from '../../leaderboard-c-ode/sharedStandings.js';
+import { knockoutMatchScores } from '../tournament/knockoutMatchScores.js';
+import { suddenDeathContext, suddenDeathOpen, SUDDEN_DEATH_SCORING } from '../tournament/suddenDeath.js';
 
 // Development-only state. This is not an authorization or scoring boundary.
 const transitions = {
-  preparation: { openWaiting: 'waiting' },
-  waiting: { playOpening: 'opening' },
-  opening: { completeOpening: 'opening-complete', returnToWaiting: 'waiting' },
-  'opening-complete': { startPhaseOne: 'phase-one', returnToWaiting: 'waiting' },
+  preparation: { startPhaseOne: 'phase-one' },
+  waiting: {},
+  opening: {},
+  'opening-complete': {},
   'phase-one': { pause: 'phase-one-paused', endPhaseOne: 'phase-one-ended' },
-  'phase-one-paused': { resume: 'phase-one' },
+  'phase-one-paused': { resume: 'phase-one', endPhaseOne: 'phase-one-ended' },
   'phase-one-ended': { beginKnockout: 'knockout' },
   knockout: { endCompetition: 'completed' },
   completed: {},
 };
 export const TRANSITION_LABELS = {
-  openWaiting: 'Open Waiting Room', playOpening: 'Play Cinematic Opening', completeOpening: 'Mark opening complete', startPhaseOne: 'Start Phase One',
+  startPhaseOne: 'Start Phase One',
   pause: 'Pause Phase One', resume: 'Resume Phase One',
   endPhaseOne: 'End Phase One', beginKnockout: 'Transition to knockout',
   endCompetition: 'End competition',
 };
 const penalized = new Set(['wrong-answer', 'compilation-error', 'runtime-error', 'time-limit-exceeded', 'memory-limit-exceeded']);
 const clone = (value) => structuredClone(value);
-const contextActions = new Set(['Competition transition', 'Announcement', 'Participant music', 'Practice mode', 'Create wave', 'Rename wave', 'Reorder wave', 'Delete wave', 'Unlock wave']);
+const contextActions = new Set(['Competition transition', 'Participant music', 'Create wave', 'Rename wave', 'Reorder wave', 'Delete wave', 'Unlock wave']);
 const teamAuditActions = new Set(['Create team', 'Edit team identity', 'Reset team password', 'Enable team account', 'Disable team account', 'Disconnect team session', 'Update participant music', 'Confirm credential distribution', 'Delete team']);
 const teamAuditValue = (value) => value === null || value === undefined ? null : clone(value);
 export const PARTICIPANT_OPENING_MS = 10_000;
@@ -68,17 +72,18 @@ export function filterSubmissions(submissions, { query = '', verdict = 'all', la
       : String(a[sort] ?? '').localeCompare(String(b[sort] ?? ''), undefined, { numeric: true }));
 }
 
-export function createCompetitionMock({ teams = [], now = () => Date.now(), actor = 'Preview administrator', tournament = null, demoTournament = null, storage = null, storageKey = 'code-competition-scores-v1', tournamentMode = 'demo' } = {}) {
+export function createCompetitionMock({ teams = [], now = () => Date.now(), actor = 'Preview administrator', tournament = null, demoTournament = null, resetTournament = null, resetDrafts = () => {}, getChallenges = () => [], getEligibleTeamIds = () => teams.filter((team) => team.account !== 'Disabled').map((team) => team.id), storage = null, storageKey = 'code-competition-scores-v1', contextStorageKey = 'code-competition-context-v1', tournamentMode = 'demo', random = Math.random, competitionId = 'competition' } = {}) {
   let state = {
-    phase: 'preparation', phaseOneClock: null, participantOpeningAt: null, participantMusicMuted: true, practiceEnabled: false, announcement: '', scoring: null, profiles: [],
-    tournamentMode, confirmedPhaseOneRankings: null, presentation: { kind: null, completed: false, stageIndex: null, audioMuted: false, program: null, matchId: null, black: false, ceremonyStage: 'standby', sequence: 0, ready: true },
+    phase: 'preparation', phaseOneDurationMinutes: 120, phaseOneClock: null, participantOpeningAt: null, participantMusicMuted: true, scoring: null, profiles: [],
+    tournamentMode, competitionId, confirmedPhaseOneRankings: null, phaseOneDraws: [], presentation: { kind: null, completed: false, stageIndex: null, audioMuted: false, program: null, matchId: null, black: false, ceremonyStage: 'standby', sequence: 0, ready: true },
     teams: teams.map(({ id, name, points, solved, submissions }) => ({ id, name, active: true, points: Number.isSafeInteger(points) ? points : 0, solved: Number.isSafeInteger(solved) ? solved : 0, submissions: Number.isSafeInteger(submissions) ? submissions : 0, penalties: 0 })),
-    waves: [], transactions: [], submissions: [], firstAccepted: {}, awarded: {}, activity: [],
+    waves: [], transactions: [], submissions: [], pendingSubmissions: [], firstAccepted: {}, awarded: {}, activity: [],
   };
   let serial = 0;
-  let stored = null;
+    let stored = null;
+  let reconciliationDirty = false;
   let contextStored = null;
-  const contextKey = 'code-competition-context-v1';
+  const contextKey = contextStorageKey;
   const loadContext = () => {
     if (!storage) return;
     const raw = storage.getItem(contextKey);
@@ -86,14 +91,14 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
     const data = raw === null ? { phase: 'preparation', waves: [] } : JSON.parse(raw);
     if (!Object.hasOwn(transitions, data.phase) || !Array.isArray(data.waves)) throw new Error('Invalid local competition context.');
     state.phase = data.phase;
-    state.announcement = data.announcement ?? '';
     state.participantOpeningAt = data.participantOpeningAt ?? null;
     state.participantMusicMuted = data.participantMusicMuted ?? true;
-    state.practiceEnabled = data.practiceEnabled ?? false;
     if (raw === null || Array.isArray(data.activity)) {
       state.activity = newestActivity([...state.activity.filter((entry) => !isContextActivity(entry)), ...(data.activity ?? [])]);
     }
     state.phaseOneClock = data.phaseOneClock ?? null;
+    state.phaseOneDurationMinutes = Number.isSafeInteger(data.phaseOneDurationMinutes) && data.phaseOneDurationMinutes > 0 ? data.phaseOneDurationMinutes : 120;
+    state.competitionId = data.competitionId ?? competitionId;
     state.waves = data.waves;
     if (Number.isSafeInteger(data.serial)) serial = Math.max(serial, data.serial);
     contextStored = raw;
@@ -111,9 +116,17 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
     const sourceById = new Map(state.submissions.map(({ id, code }) => [id, code]));
     const submissions = data.submissions ?? data.transactions.filter((entry) => entry.type === 'award' || entry.type === 'penalty');
     state.submissions = submissions.map((entry) => ({ ...entry, code: entry.code ?? sourceById.get(entry.id) ?? '' }));
+    reconciliationDirty = false;
+    state.pendingSubmissions = (data.pendingSubmissions ?? []).map((item) => {
+      if (Number.isSafeInteger(item.acceptanceSequence) && Number.isFinite(item.at) &&
+          (item.judged || (Array.isArray(item.problem?.publicTests) && item.scoring && typeof item.code === 'string' && item.language))) return item;
+      if (item.status !== 'requires-reconciliation') reconciliationDirty = true;
+      return { ...item, status: 'requires-reconciliation' };
+    });
     state.firstAccepted = data.firstAccepted || {};
     state.awarded = data.awarded || {};
     state.confirmedPhaseOneRankings = data.confirmedPhaseOneRankings ?? null;
+    state.phaseOneDraws = data.phaseOneDraws ?? [];
     serial = Math.max(serial, data.serial);
     stored = raw;
   };
@@ -129,14 +142,63 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
     return team;
   };
   const activeTournament = () => state.tournamentMode === 'demo' ? demoTournament : tournament;
+  const matchContext = (id) => {
+    const schedule = tournament?.snapshot();
+    const index = TOURNAMENT_STAGES.findIndex((stage) => stage.matches.includes(id));
+    const session = schedule?.sessions.find((item) => item.index === index);
+    const match = schedule?.bracket && [...schedule.bracket.upper, ...schedule.bracket.lower]
+      .flatMap((round) => round.matches).find((item) => item.id === id);
+    if (index < 0 || !session || !match?.home?.team || !match?.away?.team) throw new Error('Match or stage is unavailable.');
+    return { match, session, index };
+  };
   const listeners = new Set();
   const adapter = {
+    matchScores(id) {
+      const { match, session, index } = matchContext(id);
+      const participants = [match.home.team.id, match.away.team.id];
+      for (const record of state.transactions) {
+        if (record.phase !== 'knockout' || !['award', 'penalty'].includes(record.type) || !participants.includes(record.teamId)) continue;
+        if (!record.matchId && session.challengeIds.includes(record.challengeId)) throw new Error('An official transaction is missing its match reference.');
+        if (record.matchId === id && Number.isInteger(record.stageIndex) && record.stageIndex !== index) throw new Error('An official transaction has an invalid stage reference.');
+      }
+      return knockoutMatchScores({ match, session, transactions: state.transactions });
+    },
+    adjustMatch(id, teamId, amount, reason) {
+      const { match, session, index } = matchContext(id);
+      if (match.status === 'finished' || session.status === 'ended' || session.index !== tournament.snapshot().sessions.at(-1)?.index) throw new Error('Only the current unconfirmed match before stage closure can be adjusted.');
+      if (![match.home.team.id, match.away.team.id].includes(teamId)) throw new Error('Team does not participate in this match.');
+      if (!Number.isSafeInteger(amount) || amount === 0 || typeof reason !== 'string' || !reason.trim()) throw new Error('Enter a non-zero whole number and a reason.');
+      const scores = adapter.matchScores(id);
+      const before = scores[match.home.team.id === teamId ? 0 : 1];
+      if (!Number.isSafeInteger(before + amount)) throw new Error('Resulting match score is outside the supported range.');
+      const record = { id: `TX-${++serial}`, time: stamp(), actor, teamId, matchId: id, stageIndex: index, phase: 'knockout', amount, reason: reason.trim(), type: 'match-adjustment' };
+      state.transactions.unshift(record);
+      audit('Match score adjustment', id, before, before + amount, record.reason);
+      return clone(record);
+    },
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     refreshScores() { loadScores(); loadContext(); listeners.forEach((listener) => listener()); },
-    confirmPhaseOneRankings() {
-      if (state.phase !== 'phase-one-ended') throw new Error('End Phase One before confirming rankings.');
-      state.confirmedPhaseOneRankings = state.teams.filter((team) => team.active).sort((a, b) => b.points - a.points || String(a.id).localeCompare(String(b.id))).map((team, index) => ({ teamId: team.id, rank: index + 1, points: team.points, solved: team.solved }));
-      audit('Confirm Phase One rankings', 'competition', null, clone(state.confirmedPhaseOneRankings));
+    // Retained as non-UI compatibility no-ops for older lifecycle callers.
+    announce() {},
+    setPracticeEnabled() {},
+    confirmPhaseOneRankings({ reconfirmLegacy = false } = {}) {
+      const existing = state.confirmedPhaseOneRankings;
+      const eligibleCount = getEligibleTeamIds().length;
+      const stale = !Array.isArray(existing) || existing.length !== eligibleCount ||
+        existing.some((entry) => entry.rankingVersion !== OFFICIAL_RANKING_VERSION);
+      if (existing && (!reconfirmLegacy || !stale)) {
+        throw new Error('Rankings are already confirmed.');
+      }
+      if (state.phase !== 'phase-one-ended' && !(reconfirmLegacy && existing && stale && state.phase === 'knockout')) throw new Error('End Phase One before confirming rankings.');
+      if (reconfirmLegacy && (!existing || tournament?.snapshot().bracket)) throw new Error('Existing rankings can only be re-confirmed before generating the shared bracket.');
+      if (state.pendingSubmissions.some((entry) => entry.phase === 'phase-one')) throw new Error('Wait for pending Phase One submissions before confirming rankings.');
+      const previous = clone(existing);
+      const eligible = new Set(getEligibleTeamIds());
+      const { order, draws } = officialPhaseOneOrder(state.teams.filter((team) => eligible.has(team.id)), state.submissions, random);
+      state.confirmedPhaseOneRankings = order;
+      state.phaseOneDraws = draws;
+      audit(reconfirmLegacy ? 'Reconfirm Phase One rankings' : 'Confirm Phase One rankings', 'competition', previous, clone(order));
+      for (const draw of draws) audit('Official Phase One draw', 'competition', draw.teamIds, { startRank: draw.startRank, order: draw.order });
     },
     snapshot: () => ({ ...clone(state), tournament: activeTournament()?.snapshot() ?? null }),
     setTournamentMode(mode) {
@@ -151,10 +213,7 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
       if (state.presentation.kind && !state.presentation.completed) throw new Error('Complete the current simulated presentation first.');
       const tournamentState = activeTournament()?.snapshot();
       const index = tournamentState?.sessions.length ?? 0;
-      if (kind === 'opening') {
-        if (state.phase !== 'waiting') throw new Error('Opening is available in the waiting room.');
-        this.transition('playOpening');
-      }
+      if (kind === 'opening') throw new Error('The projector opening is independent of competition start.');
       if (kind === 'vs' && (state.phase !== 'knockout' || !tournamentState?.bracket || !tournamentState.configs[index])) throw new Error('Configure the next tournament stage first.');
       if (kind === 'countdown' && (state.presentation.kind !== 'vs' || !state.presentation.completed || state.presentation.stageIndex !== index)) throw new Error('Complete the simulated VS intro first.');
       if (kind === 'championship') {
@@ -167,7 +226,6 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
     completePresentation() {
       const { kind, completed } = state.presentation;
       if (!kind || completed) throw new Error('No presentation is awaiting completion.');
-      if (kind === 'opening') this.transition('completeOpening');
       state.presentation.completed = true;
     },
     setPresentationMuted(muted) { state.presentation.audioMuted = Boolean(muted); },
@@ -204,8 +262,7 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
           if (state.presentation.ceremonyStage !== scene) throw new Error(scene === 'podium' ? 'Advance the ceremony in order before showing the final podium.' : 'Advance the ceremony in order before showing Case Closed.');
         }
       } else {
-        if (scene === 'opening' && state.phase === 'waiting') this.present('opening');
-        else if (scene === 'opening' && !['opening', 'opening-complete', 'phase-one', 'phase-one-paused', 'phase-one-ended', 'knockout', 'completed'].includes(state.phase)) throw new Error('Open the waiting room before presenting the opening.');
+        // Projector opening scenes never change the shared competition phase.
         if (scene === 'vs') {
           const nextStage = TOURNAMENT_STAGES[(tournamentState?.sessions || []).length];
           const readyForGate = !pending.kind || pending.completed;
@@ -248,16 +305,31 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
       const schedule = shared ? tournament : activeTournament();
       const snapshot = schedule?.snapshot();
       const index = snapshot?.sessions.length;
-      const config = snapshot?.configs[index];
-      if (state.phase !== 'knockout' || !config) throw new Error('Configure the next stage during the knockout phase.');
+      const config = snapshot?.configs[index] || {};
+      const duration = snapshot?.knockoutRoundDurationMinutes;
+      if (state.phase !== 'knockout' || !duration) throw new Error('Choose a shared Knockout Round Duration in Competition Control before starting a stage.');
       const challengeIds = assignedStageChallenges(index, challenges, config).map((challenge) => challenge.id);
       const countdownSeconds = shared || state.tournamentMode === 'shared' ? MOCK_MATCH_INTRO_SECONDS : 0;
-      schedule.startStage(index, { countdownSeconds, durationSeconds: config.durationMinutes * 60, challengeIds }, challenges);
+      schedule.startStage(index, { countdownSeconds, durationSeconds: duration * 60, challengeIds }, challenges);
       if (!shared) state.presentation = { ...state.presentation, kind: null, completed: false, stageIndex: null, ready: true };
     },
     pauseTournamentStage(shared = false) { (shared ? tournament : activeTournament()).pauseStage(); },
+    startSuddenDeath(challengeId) {
+      if (state.phase !== 'knockout') throw new Error('Sudden Death is available only during Knockout.');
+      const challenge = getChallenges().find((item) => item.id === challengeId);
+      tournament.startSuddenDeath(challenge);
+    },
+    pauseSuddenDeath() { tournament.pauseSuddenDeath(); },
+    resumeSuddenDeath() { tournament.resumeSuddenDeath(); },
     resumeTournamentStage(shared = false) { (shared ? tournament : activeTournament()).resumeStage(); },
-    endTournamentStage(shared = false) { (shared ? tournament : activeTournament()).endStage(); },
+    endTournamentStage(shared = false, expectedExpiryIndex = null) {
+      const schedule = shared ? tournament : activeTournament();
+      if (expectedExpiryIndex !== null) {
+        const session = schedule?.snapshot().sessions.at(-1);
+        if (!session || session.index !== expectedExpiryIndex || session.status !== 'running' || now() < session.endsAt) return;
+      }
+      schedule.endStage();
+    },
     allowed: () => Object.keys(transitions[state.phase]),
     syncTeams(teams) {
       const active = teams.map(({ id, name }) => {
@@ -268,23 +340,31 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
       state.teams = [...active, ...removed];
     },
     transition(action, { shared = false, participantOpening = false } = {}) {
-      const openingReady = state.phase === 'opening' && action === 'startPhaseOne' && participantOpeningReady(state, now());
-      const next = openingReady ? 'phase-one' : transitions[state.phase]?.[action];
+      const next = transitions[state.phase]?.[action];
       if (!next) throw new Error('This transition is not available in the current state.');
-      if (action === 'returnToWaiting' && !Number.isFinite(state.participantOpeningAt)) throw new Error('Only the participant opening can return to Waiting Room here.');
       if (action === 'endCompetition' && (shared || state.tournamentMode === 'shared') && !canFinishCompetition((shared ? tournament : activeTournament())?.snapshot())) {
         throw new Error('Confirm all tournament results and final placements before finishing.');
       }
-      if (action === 'playOpening' && participantOpening) state.participantOpeningAt = now();
-      if (action === 'returnToWaiting' || action === 'startPhaseOne') state.participantOpeningAt = null;
+      if (action === 'startPhaseOne') state.participantOpeningAt = null;
       const clock = state.phaseOneClock;
+      if (action === 'pause' && clock?.endsAt <= now()) throw new Error('Phase One has expired.');
+      if (action === 'resume' && clock?.remainingMs <= 0) throw new Error('Phase One has expired.');
       if (action === 'startPhaseOne') {
-        const durationMs = mockCompetition.durationSeconds * 1000;
+        const durationMs = state.phaseOneDurationMinutes * 60 * 1000;
         state.phaseOneClock = { durationMs, endsAt: now() + durationMs, remainingMs: null };
+        const firstWave = state.waves.find((wave) => getChallenges().some((challenge) =>
+          challenge.status === 'published' && challenge.phase !== 'knockout' && resolveWave(challenge, state.waves).wave?.id === wave.id));
+        if (firstWave && !firstWave.unlocked) {
+          firstWave.unlocked = true;
+          audit('Unlock wave', firstWave.id, 'locked', 'unlocked automatically at Phase One start');
+        }
       } else if (action === 'pause' && clock) {
         state.phaseOneClock = { ...clock, endsAt: null, remainingMs: Math.max(0, clock.endsAt - now()) };
+        state.phaseOneClock.pausedAt = now();
       } else if (action === 'resume' && clock) {
-        state.phaseOneClock = { ...clock, endsAt: now() + clock.remainingMs, remainingMs: null };
+        state.phaseOneClock = { ...clock, endsAt: now() + clock.remainingMs, remainingMs: null,
+          pausedDurationMs: (clock.pausedDurationMs ?? 0) + Math.max(0, now() - (clock.pausedAt ?? now())) };
+        delete state.phaseOneClock.pausedAt;
       } else if (action === 'endPhaseOne') {
         state.phaseOneClock = null;
       }
@@ -292,20 +372,36 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
       audit('Competition transition', 'competition', previous, next);
       return clone(state);
     },
-    announce(text) {
-      if (typeof text !== 'string' || !text.trim()) throw new Error('Enter an announcement.');
-      const previous = state.announcement; state.announcement = text.trim();
-      audit('Announcement', 'competition', previous, state.announcement);
-    },
     setParticipantMusicMuted(muted) {
       const previous = state.participantMusicMuted;
       state.participantMusicMuted = Boolean(muted);
       audit('Participant music', 'competition', previous, state.participantMusicMuted);
     },
-    setPracticeEnabled(enabled) {
-      const previous = state.practiceEnabled;
-      state.practiceEnabled = Boolean(enabled);
-      audit('Practice mode', 'competition', previous, state.practiceEnabled);
+    resetCompetition() {
+      const preservedTeams = state.teams.map(({ id, name, active }) => ({ id, name, active: active !== false, points: 0, solved: 0, submissions: 0, penalties: 0 }));
+      state.phase = 'preparation';
+      state.phaseOneClock = null;
+      state.participantOpeningAt = null;
+      state.teams = preservedTeams;
+      state.transactions = [];
+      state.submissions = [];
+      state.pendingSubmissions = [];
+      state.firstAccepted = {};
+      state.awarded = {};
+      state.confirmedPhaseOneRankings = null;
+      state.phaseOneDraws = [];
+      state.presentation = { ...state.presentation, kind: null, completed: false, stageIndex: null, program: null, matchId: null, black: false, ceremonyStage: 'standby', ready: true, sequence: (state.presentation.sequence || 0) + 1 };
+      state.waves = state.waves.map((wave) => ({ ...wave, unlocked: false }));
+      resetTournament?.();
+      resetDrafts();
+      audit('Reset competition', 'competition', null, 'Preparation; progress erased; definitions and configuration preserved.');
+    },
+    setPhaseOneDuration(hours, minutes) {
+      if (state.phase !== 'preparation') throw new Error('Phase One duration can only be changed before Phase One starts.');
+      if (!Number.isSafeInteger(hours) || hours < 0 || !Number.isSafeInteger(minutes) || minutes < 0 || minutes > 59 || (hours === 0 && minutes === 0)) {
+        throw new Error('Enter a positive Phase One duration in hours and minutes.');
+      }
+      state.phaseOneDurationMinutes = hours * 60 + minutes;
     },
     setScoring(config) {
       validateScoring(config);
@@ -383,29 +479,143 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
       audit('Delete wave', id, wave.name, null);
     },
     unlockWave(id) {
-      if (state.phase !== 'phase-one') throw new Error('Waves can only unlock during Phase One.');
+      if (state.phase !== 'phase-one' || state.phaseOneClock?.endsAt <= now()) throw new Error('Waves can only unlock during Phase One.');
       const wave = state.waves.find((item) => item.id === id);
       if (!wave || wave.unlocked) throw new Error('Wave is unavailable or already unlocked.');
       wave.unlocked = true; audit('Unlock wave', wave.id, 'locked', 'unlocked');
     },
+    acceptSubmission({ id, teamId, challengeId, phase, matchId = null, attemptId = null, at = now(), code, language, customInput, context }) {
+      const session = tournament?.snapshot().sessions.at(-1);
+      const pendingRequest = state.pendingSubmissions.some((entry) => entry.id === id &&
+        entry.teamId === teamId && entry.challengeId === challengeId && entry.matchId === matchId && entry.at === at);
+      const completedRequest = state.submissions.some((entry) => entry.requestId === id &&
+        entry.teamId === teamId && entry.challengeId === challengeId && entry.matchId === matchId && entry.at === at);
+      const normalWindowOpen = phase === 'knockout' && session?.status === 'running' &&
+        at >= session.matchStart && (now() < session.endsAt || pendingRequest || completedRequest) && at < session.endsAt &&
+        session.challengeIds.includes(challengeId);
+      const phaseAllowed = state.phase === 'knockout';
+      const death = phase === 'sudden-death' ? suddenDeathContext(tournament?.snapshot(), teamId, matchId) : null;
+      const deathAllowed = phaseAllowed && death && death.matchId === matchId && death.attempt.id === attemptId &&
+        getEligibleTeamIds().includes(teamId) &&
+        death.attempt.challengeId === challengeId && suddenDeathOpen(death, now()) &&
+        at >= death.attempt.matchStart && at < death.attempt.endsAt;
+      if (!id || !teamId || !challengeId || !Number.isFinite(at) || (at > now() && !pendingRequest && !completedRequest) ||
+          (phase === 'phase-one'
+             ? state.phase !== 'phase-one' || now() >= state.phaseOneClock?.endsAt || at >= state.phaseOneClock?.endsAt
+             : phase === 'sudden-death' ? !deathAllowed
+             : phase !== 'knockout' || !phaseAllowed || !normalWindowOpen ||
+               !TOURNAMENT_STAGES[session.index].matches.includes(matchId) ||
+              ![...tournament.snapshot().bracket.upper, ...tournament.snapshot().bracket.lower]
+                .flatMap((round) => round.matches).some((match) => match.id === matchId &&
+                  [match.home.team?.id, match.away.team?.id].includes(teamId)))) {
+        throw new Error('Official submissions are closed for this stage.');
+      }
+      if (state.pendingSubmissions.some((entry) => entry.id === id) || state.submissions.some((entry) => entry.requestId === id)) return;
+      getTeam(teamId);
+      const completeInputs = typeof code === 'string' && typeof language === 'string' && language.length > 0;
+      if (context) {
+        validateScoring(context.scoring);
+        if (!completeInputs || !Array.isArray(context.problem?.publicTests)) throw new Error('Missing judge inputs.');
+      }
+      state.pendingSubmissions.push({ id, teamId, challengeId, phase, matchId, attemptId,
+        stageIndex: ['knockout', 'sudden-death'].includes(phase) ? session.index : null, at,
+        ...(context ? clone({ problem: context.problem, scoring: context.scoring, stage: context.stage,
+          teamName: context.teamName, challengeTitle: context.challengeTitle }) : {}),
+        ...(phase === 'sudden-death' ? { scoring: { ...SUDDEN_DEATH_SCORING } } : {}),
+        acceptanceSequence: ++serial, status: completeInputs ? 'pending' : 'requires-reconciliation',
+        ...(typeof code === 'string' ? { code } : {}), ...(typeof language === 'string' ? { language } : {}),
+        ...(customInput !== undefined ? { customInput } : {}) });
+    },
+    needsRecovery: () => reconciliationDirty || state.pendingSubmissions.some((item) =>
+      item.problem && item.status === 'pending'),
+    recoverSubmissions() {
+      for (const pending of [...state.pendingSubmissions].sort((a, b) => a.acceptanceSequence - b.acceptanceSequence)) {
+        if (pending.status === 'requires-reconciliation' || pending.judged) continue;
+        if (pending.problem && pending.scoring) judge(pending);
+      }
+      drain();
+    },
+    finishSubmission(id, submission) {
+      const pending = state.pendingSubmissions.find((entry) => entry.id === id);
+      if (!pending) {
+        const previous = state.submissions.find((entry) => entry.requestId === id);
+        if (previous) return clone(previous);
+        throw new Error('Submission was not accepted for judging.');
+      }
+      if (!submission && pending.problem && pending.status !== 'requires-reconciliation') {
+        judge(pending);
+      } else {
+        if (!submission || pending.teamId !== submission.teamId || pending.challengeId !== submission.challengeId ||
+            pending.phase !== submission.phase) throw new Error('Submission identity changed during judging.');
+        if ((pending.code !== undefined && pending.code !== submission.code) ||
+            (pending.language !== undefined && pending.language !== submission.language)) throw new Error('Submission inputs changed during judging.');
+        if (['knockout', 'sudden-death'].includes(pending.phase) && (pending.matchId !== submission.matchId ||
+             pending.stageIndex !== tournament?.snapshot().sessions.at(-1)?.index)) throw new Error('Submission stage changed during judging.');
+        if (pending.phase === 'sudden-death' && pending.attemptId !== submission.attemptId) throw new Error('Sudden Death attempt changed during judging.');
+        if (!Number.isSafeInteger(pending.acceptanceSequence) || !Number.isFinite(pending.at) || submission.practice) throw new Error('Submission requires reconciliation.');
+        validateScoring(submission.scoring);
+        pending.judged ??= clone(submission);
+        pending.status = 'judged';
+      }
+      drain();
+      return clone(state.submissions.find((entry) => entry.requestId === id) ?? { status: 'pending', requestId: id });
+    },
     // Simulation-only integration point for future judging events.
-    recordVerdict({ teamId, challengeId, phase, verdict, scoring, language = '', code = '', duration = null, memory = null, publicTests = null, hiddenTests = null, passed = null, total = null, stage = null, matchId = null, teamName = '', challengeTitle = '', practice = false, at = now() }) {
+    recordVerdict({ teamId, challengeId, phase, verdict, scoring, language = '', code = '', stderr, customInput, stageIndex, duration = null, memory = null, publicTests = null, hiddenTests = null, passed = null, total = null, stage = null, matchId = null, attemptId = null, teamName = '', challengeTitle = '', practice = false, at = now(), requestId = null }) {
       const team = getTeam(teamId);
+      if (requestId && state.submissions.some((entry) => entry.requestId === requestId)) return clone(state.submissions.find((entry) => entry.requestId === requestId));
+      const suddenDeath = phase === 'sudden-death';
+      if (suddenDeath && !practice && !state.pendingSubmissions.some((entry) =>
+        entry.id === requestId && entry.phase === phase && entry.teamId === teamId &&
+        entry.matchId === matchId && entry.attemptId === attemptId && entry.challengeId === challengeId && entry.at === at)) {
+        throw new Error('Sudden Death requires an officially accepted request.');
+      }
+      if (phase === 'phase-one' && !practice && (state.phase === 'phase-one-ended'
+        ? !state.pendingSubmissions.some((entry) => entry.id === requestId && entry.at === at)
+        : state.phaseOneClock && (state.phase !== 'phase-one' || at >= state.phaseOneClock.endsAt ||
+          now() >= state.phaseOneClock.endsAt && !state.pendingSubmissions.some((entry) => entry.id === requestId)))) {
+        throw new Error('Phase One is closed to new submissions.');
+      }
+      if (phase === 'knockout' && !practice && tournament?.snapshot().sessions.length) {
+        const session = tournament.snapshot().sessions.at(-1);
+        const pending = state.pendingSubmissions.find((entry) => entry.id === requestId && entry.phase === phase &&
+          entry.teamId === teamId && entry.challengeId === challengeId && entry.matchId === matchId && entry.at === at);
+        if (!pending && (state.phase !== 'knockout' || session.status !== 'running' ||
+            at < session.matchStart || at >= session.endsAt || now() >= session.endsAt)) {
+          throw new Error('Official submissions are closed for this stage.');
+        }
+      }
       if (!team.active) throw new Error('This team is no longer active.');
       validateScoring(scoring);
       if (!challengeId || !phase || !Number.isFinite(at) || !Number.isFinite(new Date(at).getTime())) throw new Error('Challenge, scoring phase and valid timestamp are required.');
       if (!['accepted', ...penalized, 'internal-error'].includes(verdict)) throw new Error('Unknown verdict.');
       if (practice) return { amount: 0, practice: true };
-      const challengeKey = JSON.stringify([phase, challengeId]);
-      const awardKey = JSON.stringify([phase, challengeId, teamId]);
+      const decayMatchId = phase === 'knockout' ? matchId : null;
+      if (phase === 'knockout' && !decayMatchId && verdict === 'accepted') throw new Error('A match ID is required for knockout challenge scoring.');
+      const challengeKey = phase === 'knockout' && decayMatchId
+        ? JSON.stringify([phase, state.competitionId, decayMatchId, challengeId])
+        : JSON.stringify([phase, state.competitionId, challengeId]);
+      const awardKey = phase === 'knockout'
+        ? JSON.stringify([phase, decayMatchId, challengeId, teamId])
+        : JSON.stringify([phase, challengeId, teamId]);
       const before = team.points;
       let amount = 0;
-      const newlyAccepted = verdict === 'accepted' && !state.awarded[awardKey];
-      const penalizedVerdict = penalized.has(verdict);
+      const alreadyAwarded = state.awarded[awardKey] ||
+        state.submissions.some((entry) => entry.teamId === teamId && entry.challengeId === challengeId &&
+          entry.phase === phase && (phase !== 'knockout' || entry.matchId === decayMatchId) && entry.verdict === 'accepted') ||
+        state.transactions.some((entry) => entry.teamId === teamId && entry.challengeId === challengeId &&
+          entry.phase === phase && (phase !== 'knockout' || entry.matchId === decayMatchId) && entry.type === 'award');
+      const newlyAccepted = !suddenDeath && verdict === 'accepted' && !alreadyAwarded;
+      const session = phase === 'knockout' && decayMatchId ? tournament?.snapshot().sessions.at(-1) : null;
+      const pausedDurationMs = phase === 'knockout'
+        ? (session?.pausedDurationMs ?? 0) + (session?.status === 'paused' ? Math.max(0, now() - (session.pausedAt ?? now())) : 0)
+        : (state.phaseOneClock?.pausedDurationMs ?? 0) +
+          (state.phase === 'phase-one-paused' ? Math.max(0, now() - (state.phaseOneClock?.pausedAt ?? now())) : 0);
+      const penalizedVerdict = !suddenDeath && penalized.has(verdict);
       if (newlyAccepted) {
         const firstAcceptedAt = state.firstAccepted[challengeKey] ?? null;
         if (firstAcceptedAt !== null && at < firstAcceptedAt) throw new Error('Submission timestamp precedes the recorded first acceptance.');
-        amount = rewardAt({ ...scoring, decayIntervalSeconds: scoring.decayInterval, firstAcceptedAt }, at).points;
+        amount = rewardAt({ ...scoring, decayIntervalSeconds: scoring.decayInterval, firstAcceptedAt, pausedDurationMs }, at).points;
       } else if (penalizedVerdict) {
         amount = -scoring.wrongPenalty;
       }
@@ -423,27 +633,72 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
         ? { passed: hiddenTests.passed, total: hiddenTests.total }
         : null;
       const record = {
+        ...(stderr !== undefined ? { stderr } : {}),
+        ...(customInput !== undefined ? { customInput } : {}),
+        ...(stageIndex != null ? { stageIndex } : {}),
         id: `SUB-${++serial}`, time: new Date(at).toISOString(), teamId, teamName: String(teamName || team.name || ''), challengeId,
         challengeTitle: String(challengeTitle || ''), phase, stage: typeof stage === 'string' && stage ? stage : null,
         matchId: typeof matchId === 'string' && matchId ? matchId : null, verdict, amount, before, after: team.points,
+        ...(suddenDeath ? { attemptId } : {}),
         language: String(language), code: String(code), duration: Number.isFinite(duration) ? duration : null,
         memory: Number.isFinite(memory) ? memory : null, publicTests: publicSummary, hiddenTests: hiddenSummary,
-        passed: nonnegativeInteger(passed) ? passed : null, total: nonnegativeInteger(total) ? total : null, simulated: true,
+         passed: nonnegativeInteger(passed) ? passed : null, total: nonnegativeInteger(total) ? total : null, requestId,
+         ...(requestId && state.pendingSubmissions.find((entry) => entry.id === requestId)?.acceptanceSequence !== undefined
+           ? { acceptanceSequence: state.pendingSubmissions.find((entry) => entry.id === requestId).acceptanceSequence } : {}),
+         simulated: true,
       };
       state.submissions.unshift(record);
       if (amount !== 0) {
-        const { code: _code, publicTests: _publicTests, hiddenTests: _hiddenTests, passed: _passed, total: _total, stage: _stage, matchId: _matchId, teamName: _teamName, challengeTitle: _challengeTitle, ...transaction } = record;
+        const { code: _code, publicTests: _publicTests, hiddenTests: _hiddenTests, passed: _passed, total: _total, stage: _stage, teamName: _teamName, challengeTitle: _challengeTitle, ...transaction } = record;
+        if (phase === 'knockout' && requestId) transaction.stageIndex = state.pendingSubmissions.find((entry) => entry.id === requestId)?.stageIndex;
         state.transactions.unshift({ ...transaction, actor, type: verdict === 'accepted' ? 'award' : 'penalty' });
       }
       audit('Simulated submission', challengeId, before, team.points, verdict);
       return clone(record);
     },
   };
+  const applyVerdict = adapter.recordVerdict;
+  adapter.recordVerdict = (submission) => {
+    if (!submission.practice && state.pendingSubmissions.some((item) =>
+      item.phase === submission.phase && item.challengeId === submission.challengeId)) {
+      throw new Error('Settle accepted requests in order through finishSubmission.');
+    }
+    return applyVerdict(submission);
+  };
+  function judge(item) {
+    if (item.judged) return;
+    const result = submitSolution(item);
+    const publicTests = result.publicTests.map(({ name, passed }) => ({ name, passed }));
+    const total = result.total - publicTests.length;
+    item.judged = { ...result, publicTests, hiddenTests: total ? {
+      total, passed: result.passed - publicTests.filter((test) => test.passed).length,
+    } : null };
+    item.status = 'judged';
+  }
+  function drain() {
+    // The first solve clock is shared across all matches for this challenge.
+    const blocked = new Set();
+    const queue = [...state.pendingSubmissions].sort((a, b) => (a.acceptanceSequence ?? 0) - (b.acceptanceSequence ?? 0));
+    for (const item of queue) {
+      const key = item.phase === 'sudden-death'
+        ? JSON.stringify([item.phase, item.attemptId, item.matchId])
+        : JSON.stringify([item.phase, item.challengeId]);
+      if (!item.judged || item.status === 'requires-reconciliation') blocked.add(key);
+      if (blocked.has(key)) continue;
+      if (item.phase === 'knockout' && item.stageIndex !== tournament?.snapshot().sessions.at(-1)?.index) {
+        item.status = 'requires-reconciliation';
+        blocked.add(key);
+        continue;
+      }
+      applyVerdict({ ...item.judged, ...item, requestId: item.id, practice: false });
+      state.pendingSubmissions.splice(state.pendingSubmissions.indexOf(item), 1);
+    }
+  }
   for (const [name, method] of Object.entries(adapter)) {
-    if (['snapshot', 'subscribe', 'allowed', 'refreshScores'].includes(name)) continue;
+    if (['snapshot', 'subscribe', 'allowed', 'refreshScores', 'matchScores', 'needsRecovery'].includes(name)) continue;
     adapter[name] = function (...args) {
-      const persistent = storage && ['adjust', 'recordVerdict', 'confirmPhaseOneRankings', 'recordTeamAudit'].includes(name);
-      const persistContext = storage && ['transition', 'announce', 'setParticipantMusicMuted', 'setPracticeEnabled', 'addWave', 'renameWave', 'moveWave', 'removeWave', 'unlockWave'].includes(name);
+         const persistent = storage && ['adjust', 'adjustMatch', 'recordVerdict', 'acceptSubmission', 'finishSubmission', 'recoverSubmissions', 'confirmPhaseOneRankings', 'recordTeamAudit', 'resetCompetition'].includes(name);
+        const persistContext = storage && ['transition', 'setParticipantMusicMuted', 'setPhaseOneDuration', 'resetCompetition', 'addWave', 'renameWave', 'moveWave', 'removeWave', 'unlockWave'].includes(name);
       if (persistent && storage.getItem(storageKey) !== stored) throw new Error('Local standings changed in another tab. Refresh and try again.');
       if (persistContext && storage.getItem(contextKey) !== contextStored) throw new Error('Competition context changed in another tab. Refresh and try again.');
       const previous = persistent || persistContext ? clone(state) : null;
@@ -452,12 +707,13 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
       try {
         result = method.apply(adapter, args);
         if (persistent) {
-          const raw = JSON.stringify({ teams: state.teams, transactions: state.transactions, submissions: state.submissions, activity: state.activity.filter((entry) => !isContextActivity(entry)), firstAccepted: state.firstAccepted, awarded: state.awarded, confirmedPhaseOneRankings: state.confirmedPhaseOneRankings, serial });
+           const raw = JSON.stringify({ teams: state.teams, transactions: state.transactions, submissions: state.submissions, pendingSubmissions: state.pendingSubmissions, activity: state.activity.filter((entry) => !isContextActivity(entry)), firstAccepted: state.firstAccepted, awarded: state.awarded, confirmedPhaseOneRankings: state.confirmedPhaseOneRankings, phaseOneDraws: state.phaseOneDraws, serial });
           storage.setItem(storageKey, raw);
           stored = raw;
+          reconciliationDirty = false;
         }
         if (persistContext) {
-          const raw = JSON.stringify({ phase: state.phase, phaseOneClock: state.phaseOneClock, participantOpeningAt: state.participantOpeningAt, participantMusicMuted: state.participantMusicMuted, practiceEnabled: state.practiceEnabled, announcement: state.announcement, waves: state.waves, activity: state.activity.filter(isContextActivity), serial });
+       const raw = JSON.stringify({ phase: state.phase, competitionId: state.competitionId, phaseOneDurationMinutes: state.phaseOneDurationMinutes, phaseOneClock: state.phaseOneClock, participantOpeningAt: state.participantOpeningAt, participantMusicMuted: state.participantMusicMuted, waves: state.waves, activity: state.activity.filter(isContextActivity), serial });
           storage.setItem(contextKey, raw);
           contextStored = raw;
         }

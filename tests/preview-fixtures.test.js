@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { demoRankings, confirmedSeeds } from '../frontend/src/features/admin/tournament/tournamentDemo.js';
 import { demoSubmissions } from '../frontend/src/features/admin/competition/submissionsDemo.js';
 import { createCompetitionMock, filterSubmissions } from '../frontend/src/features/admin/competition/competitionMock.js';
+import { OFFICIAL_RANKING_VERSION } from '../frontend/src/features/leaderboard-c-ode/sharedStandings.js';
 
 test('demo tournament ranks are isolated and shared seeds require explicit confirmed eligible ranks', () => {
   assert.equal(demoRankings.length, 16);
@@ -12,8 +13,10 @@ test('demo tournament ranks are isolated and shared seeds require explicit confi
   const before = adapter.snapshot();
   assert.deepEqual(confirmedSeeds(before, roster), []);
   const rankings = roster.map((team, i) => ({ teamId: team.id, rank: i + 1, points: team.points }));
-  assert.equal(confirmedSeeds({ confirmedPhaseOneRankings: rankings }, roster).length, 16);
-  assert.deepEqual(confirmedSeeds({ confirmedPhaseOneRankings: rankings }, roster.slice(1)), []);
+  assert.deepEqual(confirmedSeeds({ confirmedPhaseOneRankings: rankings }, roster), []);
+  const official = rankings.map((entry) => ({ ...entry, rankingVersion: OFFICIAL_RANKING_VERSION }));
+  assert.equal(confirmedSeeds({ confirmedPhaseOneRankings: official }, roster).length, 16);
+  assert.deepEqual(confirmedSeeds({ confirmedPhaseOneRankings: official }, roster.slice(1)), []);
   assert.deepEqual(adapter.snapshot(), before);
 });
 

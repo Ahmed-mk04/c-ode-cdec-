@@ -1,0 +1,442 @@
+import { useMemo, useState } from 'react';
+import { ConfirmDialog } from '../AdminUI';
+import { buildDoubleElimination } from '../../bracket/doubleElimination';
+import { teams as previewTeams } from '../../bracket/previewData';
+import { createCompetitionMock } from '../competition/competitionMock';
+import { createTournamentSchedule, TOURNAMENT_STAGES } from './tournamentSchedule';
+import { planStageFinalization } from './planStageFinalization';
+import './tournamentControl.css';
+
+const STORAGE_KEY = 'code-dev-tournament-simulator-v1';
+const SCORE_KEY = 'code-dev-tournament-simulator-v1:scores';
+const CONTEXT_KEY = 'code-dev-tournament-simulator-v1:context';
+const SCHEDULE_KEY = 'code-dev-tournament-simulator-v1:schedule';
+const NOW_KEY = 'code-dev-tournament-simulator-v1:clock';
+const SCORING = { initialPoints: 100, decayInterval: 30, decayAmount: 10, minimumPoints: 10, wrongPenalty: 10 };
+const syntheticTeams = previewTeams.map((team, index) => ({
+  id: `SIM-${String(index + 1).padStart(2, '0')}`,
+  name: `TEST ${team.name}`,
+}));
+const clone = (value) => structuredClone(value);
+const isolatedStorage = {
+  getItem(key) { return localStorage.getItem(key); },
+  setItem(key, value) { localStorage.setItem(key, value); },
+};
+const simulatorNow = () => {
+  const value = Number(localStorage.getItem(NOW_KEY));
+  return Number.isSafeInteger(value) ? Math.max(value, Date.now()) : Date.now();
+};
+
+function loadFixture() {
+  try {
+    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    return value?.label === 'ISOLATED TEST DATA ONLY' ? value : null;
+  } catch { return null; }
+}
+
+function createFixture() {
+  localStorage.setItem(NOW_KEY, String(Date.now()));
+  const tournament = createTournamentSchedule({ storage: isolatedStorage, storageKey: SCHEDULE_KEY, now: simulatorNow });
+  tournament.seed(clone(syntheticTeams));
+  const competition = createCompetitionMock({
+    teams: clone(syntheticTeams),
+    now: simulatorNow,
+    tournament,
+    storage: isolatedStorage,
+    storageKey: SCORE_KEY,
+    contextStorageKey: CONTEXT_KEY,
+    tournamentMode: 'shared',
+    competitionId: 'dev-tournament-simulator',
+  });
+  competition.refreshScores();
+  competition.transition('startPhaseOne');
+  competition.refreshScores();
+  competition.transition('endPhaseOne');
+  competition.refreshScores();
+  competition.transition('beginKnockout');
+  const created = {
+    label: 'ISOLATED TEST DATA ONLY',
+    createdAt: Date.now(),
+    mode: 'manual',
+    scenario: 'normal',
+    events: [],
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(created));
+  return { created, tournament, competition };
+}
+
+function createAdapters() {
+  const tournament = createTournamentSchedule({ storage: isolatedStorage, storageKey: SCHEDULE_KEY, now: simulatorNow });
+  const data = JSON.parse(localStorage.getItem(SCHEDULE_KEY) || 'null');
+  if (!data?.teams?.length) throw new Error('Isolated tournament data is unavailable. Create the test fixture again.');
+  const competition = createCompetitionMock({
+    teams: clone(data.teams),
+    now: simulatorNow,
+    tournament,
+    storage: isolatedStorage,
+    storageKey: SCORE_KEY,
+    contextStorageKey: CONTEXT_KEY,
+    tournamentMode: 'shared',
+    competitionId: 'dev-tournament-simulator',
+  });
+  competition.refreshScores();
+  tournament.refresh();
+  return { tournament, competition };
+}
+const refreshAdapters = (competition, tournament) => {
+  competition?.refreshScores();
+  tournament?.refresh();
+};
+
+function stageChallengeIds(stageIndex) {
+  return TOURNAMENT_STAGES[stageIndex].matches.map((matchId) => `SIM-S${stageIndex + 1}-${matchId}`);
+}
+
+function verifySubmission(competition, requestId) {
+  competition.refreshScores();
+  const snapshot = competition.snapshot();
+  const record = snapshot.submissions.find((entry) => entry.requestId === requestId);
+  if (!record || snapshot.pendingSubmissions.some((entry) => entry.id === requestId)) {
+    throw new Error(`Submission ${requestId} is not durably settled.`);
+  }
+  const transactions = snapshot.transactions.filter((entry) => entry.id === record.id);
+  if (record.amount !== 0 && transactions.length !== 1) {
+    throw new Error(`Submission ${requestId} does not have exactly one persisted score transaction.`);
+  }
+  return record;
+}
+
+function submitSimulatedAction(competition, { team, challengeId, matchId, stageIndex, verdict, acceptedAt, requestId }) {
+  const request = {
+    id: requestId,
+    teamId: team.id,
+    challengeId,
+    phase: 'knockout',
+    matchId,
+    at: acceptedAt,
+    code: `// SIMULATED ${verdict}\n`,
+    language: 'javascript',
+  };
+  competition.refreshScores();
+  competition.acceptSubmission(request);
+  const judged = {
+    ...request,
+    verdict,
+    scoring: SCORING,
+    publicTests: [{ name: 'SIMULATED PUBLIC TEST', passed: verdict === 'accepted' }],
+    hiddenTests: { passed: verdict === 'accepted' ? 1 : 0, total: 1 },
+    teamName: team.name,
+    challengeTitle: `SIMULATED ${challengeId}`,
+  };
+  competition.refreshScores();
+  competition.refreshScores();
+  const result = competition.finishSubmission(requestId, judged);
+  if (result?.status === 'pending') throw new Error(`Submission ${requestId} is waiting for an earlier accepted request.`);
+  return verifySubmission(competition, requestId);
+}
+
+export default function DevelopmentTournamentSimulator() {
+  const authorized = import.meta.env.DEV && new URLSearchParams(window.location.search).get('role') === 'admin';
+  const [fixture, setFixture] = useState(loadFixture);
+  const [confirm, setConfirm] = useState(false);
+  const [error, setError] = useState('');
+  const [revision, setRevision] = useState(0);
+  const [outcome, setOutcome] = useState('home');
+  const [scenario, setScenario] = useState('manual');
+  const refresh = () => setRevision((value) => value + 1);
+  const adapters = useMemo(() => {
+    if (!fixture) return null;
+    try { return createAdapters(); } catch (caught) { return { error: caught.message }; }
+  }, [fixture?.createdAt, revision]);
+  const schedule = adapters?.tournament;
+  const competition = adapters?.competition;
+  const snapshot = schedule?.snapshot();
+  const bracket = snapshot?.bracket;
+  const matches = bracket ? [...bracket.upper, ...bracket.lower].flatMap((round) => round.matches) : [];
+  const session = snapshot?.sessions.at(-1);
+const scoreSnapshot = competition?.snapshot();
+  const saveFixture = (next) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    setFixture(next);
+    refresh();
+  };
+  const addEvent = (text) => {
+    const current = loadFixture();
+    if (!current) return;
+    current.events.unshift(`${new Date(simulatorNow()).toISOString()} · ${text}`);
+    saveFixture(current);
+  };
+
+  const beginFixture = () => {
+    try {
+      const { created } = createFixture();
+      setFixture(created);
+      setOutcome('home');
+      setScenario('manual');
+      setConfirm(false);
+      setError('');
+      refresh();
+    } catch (caught) { setError(caught.message); }
+  };
+
+  const startStage = (index) => {
+    try {
+      refreshAdapters(competition, schedule);
+      const currentSnapshot = schedule?.snapshot();
+      if (!schedule || !competition || !currentSnapshot || index !== currentSnapshot.sessions.length) throw new Error('Stages must start in order.');
+      if (currentSnapshot.sessions.at(-1)?.lifecycle !== 'COMPLETED' && currentSnapshot.sessions.length) {
+        throw new Error('Previous stage must reach COMPLETED before the next stage starts.');
+      }
+      const challengeIds = stageChallengeIds(index);
+      const challenges = challengeIds.map((id) => ({ id, status: 'published', phase: 'knockout', tournamentStage: index }));
+      const currentPhase = competition.snapshot().phase;
+      if (currentPhase !== 'knockout') throw new Error('Isolated competition context is not in Knockout.');
+      schedule.setKnockoutRoundDuration(1, 0);
+      refreshAdapters(competition, schedule);
+      competition.startTournamentStage(challenges, true);
+      refreshAdapters(competition, schedule);
+      addEvent(`Stage ${index + 1} started through the competition and tournament adapters.`);
+    } catch (caught) { setError(caught.message); }
+  };
+
+  const simulateMatch = (match, selectedOutcome = outcome) => {
+    try {
+      localStorage.setItem(NOW_KEY, String(Date.now()));
+      refreshAdapters(competition, schedule);
+      const currentSnapshot = schedule?.snapshot();
+      const currentSession = currentSnapshot?.sessions.at(-1);
+      if (!schedule || !competition || !currentSession || currentSession.status !== 'running') throw new Error('Start an active stage first.');
+      if (!match.home.team || !match.away.team) throw new Error('Both match participants must be resolved.');
+      const latest = schedule.snapshot();
+      const activeSession = latest.sessions.at(-1);
+      const stageIndex = activeSession.index;
+      if (!TOURNAMENT_STAGES[stageIndex].matches.includes(match.id) || latest.results[match.id]) {
+        throw new Error('This match is not an unresolved match in the active stage.');
+      }
+      const challengeId = `SIM-S${stageIndex + 1}-${match.id}`;
+      if (!activeSession.challengeIds.includes(challengeId)) {
+        throw new Error('Simulator challenge is not assigned to the current stage.');
+      }
+      const participants = [match.home.team, match.away.team];
+      const scoreContext = competition.snapshot();
+      if (participants.some((team) => !scoreContext.teams.some((entry) => entry.id === team.id))) {
+        throw new Error('Simulator participant is missing from the isolated score roster.');
+      }
+      const mode = selectedOutcome;
+      if (mode === 'decay') {
+        throw new Error('Point-decay must use the challenge scoring adapter and cannot be safely verified with fabricated simulator values.');
+      }
+      if (mode === 'draw') throw new Error('The official Extra Time and Sudden Death lifecycle is unavailable; tied result is not finalized.');
+      if (simulatorNow() >= activeSession.endsAt) throw new Error('The shared stage timer has ended.');
+      if (simulatorNow() < activeSession.matchStart) throw new Error('The shared stage countdown has not completed.');
+      const winnerSide = mode === 'away' ? 1 : 0;
+      const base = mode === 'both-wrong' || mode === 'no-submit' ? [0, 0] :
+        winnerSide === 0 ? [100, 0] : [0, 100];
+      participants.forEach((team, side) => {
+        if (mode === 'no-submit' && side === 0) return;
+        refreshAdapters(competition, schedule);
+        if (mode === 'both-wrong') {
+          const requestId = `SIM-${match.id}-${simulatorNow()}-${side}-wrong-${Math.random().toString(36).slice(2, 7)}`;
+          submitSimulatedAction(competition, {
+            team, challengeId, matchId: match.id, stageIndex,
+            verdict: 'wrong-answer', acceptedAt: simulatorNow(), requestId,
+          });
+          return;
+        }
+        if (base[side] <= 0) return;
+      const requestId = `SIM-${match.id}-${simulatorNow()}-${side}-${Math.random().toString(36).slice(2, 7)}`;
+        const acceptedAt = simulatorNow();
+        if (acceptedAt >= activeSession.endsAt) throw new Error('Submission offset exceeds the remaining shared stage time.');
+        submitSimulatedAction(competition, {
+          team, challengeId, matchId: match.id, stageIndex,
+          verdict: 'accepted', acceptedAt, requestId,
+        });
+      });
+      refreshAdapters(competition, schedule);
+      const totals = competition.matchScores(match.id);
+      addEvent(`${match.id}: ${mode}; official match projection ${totals.join('–')}. Verdicts are simulated only.`);
+      refresh();
+    } catch (caught) { setError(caught.message); }
+  };
+
+  const closeStage = () => {
+    try {
+      localStorage.setItem(NOW_KEY, String(Date.now()));
+      refreshAdapters(competition, schedule);
+      const beforeClose = schedule?.snapshot();
+      const closingSession = beforeClose?.sessions.at(-1);
+      if (!competition || !schedule || !closingSession) throw new Error('No stage is running.');
+      refreshAdapters(competition, schedule);
+      competition.endTournamentStage(true);
+      let current = schedule.snapshot().sessions.at(-1);
+      if (current.lifecycle === 'CLOSING') {
+        schedule.advanceClosure('CLOSING', 'SETTLING');
+        current = schedule.snapshot().sessions.at(-1);
+      }
+      refreshAdapters(competition, schedule);
+      competition.recoverSubmissions();
+      const pending = competition.snapshot().pendingSubmissions.some((item) =>
+        item.phase === 'knockout' && (item.stageIndex == null || item.stageIndex === current.index));
+      if (pending) throw new Error('Stage closure is waiting for ordered submission settlement.');
+      schedule.refresh();
+      const closed = schedule.snapshot().sessions.at(-1);
+      if (closed.lifecycle === 'SETTLING') {
+        schedule.advanceClosure('SETTLING', 'READY_TO_FINALIZE');
+      }
+      competition.refreshScores();
+      schedule.refresh();
+      const plan = planStageFinalization({
+        tournament: schedule.snapshot(),
+        competition: competition.snapshot(),
+        matchScores: (id) => competition.matchScores(id),
+      });
+      if (plan.status === 'TIE_BREAKER_REQUIRED') {
+        throw new Error('Stage closure blocked: official Extra Time/Sudden Death lifecycle is not implemented.');
+      }
+      schedule.commitStage(plan);
+      const persisted = schedule.snapshot();
+      const latest = persisted.sessions.at(-1);
+      const results = latest.matchOutcomes || {};
+      const progression = Object.entries(results).map(([id, result]) => ({
+        id,
+        status: result.status,
+        scores: result.scores,
+        persistedScore: persisted.results[id] || null,
+      }));
+      const prior = JSON.parse(localStorage.getItem(SCHEDULE_KEY) || 'null');
+      if (prior?.results) {
+        for (const [id, score] of Object.entries(prior.results)) {
+          if (JSON.stringify(persisted.results[id]) !== JSON.stringify(score)) {
+            throw new Error(`Result ${id} changed during commit verification.`);
+          }
+        }
+      }
+      const requiredIds = TOURNAMENT_STAGES[latest.index].matches;
+      if (requiredIds.some((id) => !Object.hasOwn(persisted.results, id))) {
+        throw new Error('Stage cannot complete: one or more matches have no committed result.');
+      }
+      const matchesNow = [...persisted.bracket.upper, ...persisted.bracket.lower].flatMap((round) => round.matches);
+      for (const item of progression) {
+        const match = matchesNow.find((entry) => entry.id === item.id);
+        if (!match || match.status !== 'finished' || !match.qualified || !match.loser) {
+          throw new Error(`Bracket destination verification failed for ${item.id}.`);
+        }
+        item.winnerId = match.qualified.id;
+        item.loserId = match.loser.id;
+        const target = match.advanceTo || match.dropTo || (['W15', 'L13'].includes(item.id) ? 'placements' : null);
+        if (!target) throw new Error(`No persisted bracket destination was derived for ${item.id}.`);
+        item.destination = target;
+      }
+      if (!progression.length || latest.lifecycle !== 'COMPLETED' ||
+          progression.some((entry) => !entry.persistedScore || entry.status !== 'FINALIZED' ||
+            JSON.stringify(entry.scores) !== JSON.stringify(entry.persistedScore))) {
+        throw new Error('Persisted result verification failed.');
+      }
+      addEvent(`${latest.index + 1} stage result commitment verified: ${progression.length} records; lifecycle COMPLETED.`);
+      refresh();
+    } catch (caught) { setError(caught.message); }
+  };
+  const simulateFullStage = () => {
+    try {
+      refreshAdapters(competition, schedule);
+      const current = schedule?.snapshot();
+      const currentSession = current?.sessions.at(-1);
+      const currentMatches = current?.bracket ? [...current.bracket.upper, ...current.bracket.lower].flatMap((round) => round.matches) : [];
+      if (!currentSession || currentSession.status !== 'running') throw new Error('Start a stage before running the deterministic scenario.');
+      const active = currentMatches.filter((match) => TOURNAMENT_STAGES[currentSession.index].matches.includes(match.id) && match.home.team && match.away.team);
+      for (const match of active) {
+        if (current.results[match.id]) continue;
+        simulateMatch(match, 'home');
+        refreshAdapters(competition, schedule);
+      }
+      addEvent(`Deterministic full-stage scenario invoked for ${active.length} matches.`);
+    } catch (caught) { setError(caught.message); }
+  };
+
+  const clearFixture = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(SCORE_KEY);
+    localStorage.removeItem(CONTEXT_KEY);
+    localStorage.removeItem(SCHEDULE_KEY);
+    localStorage.removeItem(NOW_KEY);
+    setFixture(null);
+    setConfirm(false);
+    setError('');
+    refresh();
+  };
+
+  if (!authorized) return <main>Development tournament simulator unavailable for this role.</main>;
+  return <section className="tc-page">
+    <header className="tc-head"><div><p>ADMIN // DEVELOPMENT ONLY</p><h1>Development Tournament Simulator</h1><span>Test judge only · no simulated verdict is real code execution</span></div><b>ISOLATED TEST DATA</b></header>
+    <div className="tc-panel">
+      {!fixture ? <>
+        <h2>Isolated 16-team tournament</h2>
+        <p>Dedicated score, competition-context, timer and bracket storage. Synthetic teams only; no actual accounts or competition records are loaded.</p>
+        {(error || adapters?.error) && <p role="alert" className="tc-error">{error || adapters.error}</p>}
+        <button className="adm-button adm-button--primary" onClick={() => setConfirm(true)}>Create isolated simulation</button>
+      </> : <>
+        <h2>Stage {session ? session.index + 1 : snapshot?.sessions.length || 1} · {TOURNAMENT_STAGES[Math.min(6, session?.index ?? 0)].name}</h2>
+        <p>TEST DATA ONLY · {snapshot?.teams.length ?? 16} synthetic teams · phase {scoreSnapshot?.phase || 'unavailable'} · lifecycle {session?.lifecycle || 'NOT STARTED'}</p>
+        {error && <p role="alert" className="tc-error">{error}</p>}
+        {snapshot && <><div className="tc-fields">
+      {TOURNAMENT_STAGES.map((item, index) => <div key={item.name}>
+            <b>{index + 1}. {item.name}</b>
+            <button className="adm-button" disabled={index !== snapshot?.sessions.length} onClick={() => startStage(index)}>Start stage</button>
+          </div>)}
+        </div>
+        <label className="tc-field"><span>SIMULATION MODE</span>
+          <select value={scenario} onChange={(event) => setScenario(event.target.value)}>
+            <option value="manual">Manual match outcomes</option>
+            <option value="full">Full-stage deterministic</option>
+            <option value="edge">Edge-case checks</option>
+          </select>
+        </label>
+        <label className="tc-field"><span>DETERMINISTIC MATCH SCENARIO</span>
+          <select value={outcome} onChange={(event) => setOutcome(event.target.value)}>
+            <option value="home">Team A wins</option><option value="away">Team B wins</option>
+            <option value="draw">Zero-score draw</option><option value="both-wrong">Both submit incorrect</option>
+            <option value="no-submit">Team A does not submit</option><option value="decay">Point decay (requires elapsed time)</option>
+          </select>
+        </label>
+        <button className="adm-button" disabled={!session || session.status !== 'running' || scenario !== 'full'} onClick={simulateFullStage}>Run deterministic full stage</button>
+        <div className="tc-seeds">{matches.filter((match) => TOURNAMENT_STAGES[session?.index ?? 0].matches.includes(match.id)).map((match) => <div key={match.id}>
+          <b>{match.id}</b><span>{match.home.team?.name || 'TBD'} vs {match.away.team?.name || 'TBD'}</span>
+          <button className="adm-button" disabled={!session || session.status !== 'running'} onClick={() => simulateMatch(match, scenario === 'full' ? 'home' : scenario === 'edge' ? 'both-wrong' : outcome)}>Simulate match</button>
+        </div>)}</div>
+        <div className="tc-fields">
+          <button className="adm-button" disabled={!session || session.status !== 'running'} onClick={() => {
+            try { schedule.pauseStage(); addEvent('Stage paused through tournament schedule adapter.'); refresh(); } catch (caught) { setError(caught.message); }
+          }}>Pause stage</button>
+          <button className="adm-button" disabled={session?.status !== 'paused'} onClick={() => {
+            try { schedule.resumeStage(); addEvent('Stage resumed through tournament schedule adapter.'); refresh(); } catch (caught) { setError(caught.message); }
+          }}>Resume stage</button>
+          <button className="adm-button adm-button--primary" disabled={!session || session.lifecycle === 'COMPLETED'} onClick={closeStage}>Close stage & verify commitment</button>
+          <button className="adm-button" onClick={() => { try { competition.recoverSubmissions(); refresh(); } catch (caught) { setError(caught.message); } }}>Recover pending settlement</button>
+        </div>
+        <h3>Persisted official adapter records</h3>
+        <p>Only records from the isolated simulator keys are shown. Verdicts are simulated; no contestant code is executed.</p>
+        <pre className="tc-sim-json">{JSON.stringify({
+          tournament: snapshot,
+          competition: scoreSnapshot && {
+            phase: scoreSnapshot.phase,
+            teams: scoreSnapshot.teams,
+            submissions: scoreSnapshot.submissions,
+            pendingSubmissions: scoreSnapshot.pendingSubmissions,
+            transactions: scoreSnapshot.transactions,
+          },
+          simulatorEvents: loadFixture()?.events,
+        }, null, 2)}</pre>
+        <button className="adm-button" onClick={() => setConfirm(true)}>Clear/recreate isolated simulation</button>
+        </>}
+      </>}
+    </div>
+    {confirm && <ConfirmDialog
+      title={fixture ? 'Clear and recreate isolated simulation?' : 'Create isolated simulation?'}
+      description="Only the simulator namespace is created or cleared. Normal competition, team, account, submission and score keys are untouched."
+      note="Synthetic TEST teams only · simulated judge verdicts are not real code execution."
+      confirmLabel={fixture ? 'Clear and recreate' : 'Create test tournament'}
+      onClose={() => setConfirm(false)}
+      onConfirm={() => { if (fixture) clearFixture(); beginFixture(); }}
+    />}
+  </section>;
+}

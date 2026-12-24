@@ -11,6 +11,27 @@
   min-width: 0;
 }
 
+.participant-music {
+  position: fixed;
+  z-index: 40;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 4px 10px;
+  border: 1px solid rgb(197 208 214 / 16%);
+  border-radius: 999px;
+  color: #c5d0d6;
+  background: #142d3a;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 22%);
+}
+.participant-music button { display: grid; place-items: center; border: 0; padding: 4px; color: inherit; background: transparent; cursor: pointer; }
+.participant-music button:disabled { opacity: .55; cursor: not-allowed; }
+.participant-music input { width: 74px; accent-color: #f4e542; }
+.participant-music-status { font: 600 10px Inter, sans-serif; }
+
 .code-nav.bottom-nav-bar--sticky {
   bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
 }

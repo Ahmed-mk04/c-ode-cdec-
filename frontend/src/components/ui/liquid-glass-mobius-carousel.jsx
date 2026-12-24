@@ -352,6 +352,7 @@ function CardReveal({ image, index, cards, layout, still, onReturn }) {
 function DeckPlayer({
   images, label = "Photo gallery", choreography, side = "left", direction = 1, duration = 16, autoPlay = true,
   onComplete, wheelNavigation = false, closeAtEnd = false, presentation = "cycle", portrait = false,
+  activated = true,
 }) {
   const root = useRef(null);
   const scene = useRef(null);
@@ -372,7 +373,7 @@ function DeckPlayer({
   const [active, setActive] = useState(0);
   const [revealed, setRevealed] = useState(null);
   const inspecting = revealed !== null;
-  const [mode, setMode] = useState(browse ? "opening" : autoPlay ? "playing" : "ready");
+  const [mode, setMode] = useState(activated ? (browse ? "opening" : autoPlay ? "playing" : "ready") : "opening");
   const [inView, setInView] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
   const [coverReady, setCoverReady] = useState(false);
@@ -382,7 +383,12 @@ function DeckPlayer({
   const [size, setSize] = useState({width: 0, height: 0});
   const layout = useMemo(() => getDeckLayout(size.width, size.height, count, presentation, portrait), [size, count, presentation, portrait]);
   useLayoutEffect(() => { complete.current = onComplete; }, [onComplete]);
-
+  useEffect(() => {
+    if (!activated) return;
+    completionSent.current = false;
+    elapsed.current = 0;
+    setMode(browse ? "opening" : autoPlay ? "playing" : "ready");
+  }, [activated, autoPlay, browse]);
   const finish = useCallback(() => {
     closingFrom.current = null;
     setMode("complete");
@@ -391,6 +397,10 @@ function DeckPlayer({
       complete.current?.();
     }
   }, []);
+
+  useEffect(() => {
+    if (!activated && mode !== "ready") setMode("ready");
+  }, [activated, mode]);
 
   useLayoutEffect(() => {
     const stage = scene.current;
@@ -471,11 +481,11 @@ function DeckPlayer({
   }, [paint, still, finish]);
 
   useEffect(() => {
-    if (inspecting) return;
+    if (inspecting || !activated) return;
     const opening = mode === "opening";
     if (opening && still) {
       elapsed.current = openStop;
-      setMode(autoPlay ? "playing" : "ready");
+      setMode(browse ? "playing" : autoPlay ? "playing" : "ready");
       return;
     }
     if ((!opening && mode !== "playing") || still || !inView || !pageVisible || !coverReady || !size.width) return;
@@ -491,8 +501,8 @@ function DeckPlayer({
         paint(elapsed.current);
         if (elapsed.current === openStop) {
           held += delta;
-          if (!autoPlay || held >= 680) {
-            setMode(autoPlay ? "playing" : "ready");
+          if ((!autoPlay && browse) || held >= 680) {
+            setMode(browse ? "playing" : autoPlay ? "playing" : "ready");
             return;
           }
         }
@@ -511,7 +521,7 @@ function DeckPlayer({
     }
     request = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(request);
-  }, [inspecting, mode, still, inView, pageVisible, coverReady, size.width, duration, paint, finish, autoPlay, browse, openStop]);
+  }, [inspecting, activated, mode, still, inView, pageVisible, coverReady, size.width, duration, paint, finish, autoPlay, browse, openStop]);
 
   useEffect(() => {
     if (inspecting || !browse || !still || mode !== "playing" || !inView || !pageVisible || !coverReady) return;
@@ -608,7 +618,7 @@ function DeckPlayer({
   }
 
   const photo = images[active];
-  useCarouselWheel(scene, !inspecting && wheelNavigation && count > 1, step);
+  useCarouselWheel(scene, activated && !inspecting && wheelNavigation && count > 1, step);
   const transport = (still && !browse) || mode === "ready" ? {name: "Play animation", icon: "play"}
     : mode === "complete" ? {name: "Replay animation", icon: "replay"}
     : mode === "playing" || mode === "opening" ? {name: "Pause animation", icon: "pause"}
@@ -855,10 +865,13 @@ function GalleryPair({ galleries, duration, className, style, portrait = false, 
   const focusPlayer = useRef(true);
   const releasedDeck = useRef(null);
   const quietUntil = useRef(0);
+  const returnFrame = useRef(0);
   const heading = useId();
 
   function start(index, intent) {
     if (!decks[index]) return;
+    // A click during the opening transition must not restart or duplicate it.
+    if (session) return;
     releasedDeck.current = null;
     restoreFocus.current = null;
     focusPlayer.current = true;
@@ -883,6 +896,46 @@ function GalleryPair({ galleries, duration, className, style, portrait = false, 
     quietUntil.current = 0;
     if (ownedFocus) restoreFocus.current = session.index;
     setSession(null);
+  }
+
+  function returnHomeDeck() {
+    const carousel = root.current?.querySelector(".lgmobius-dc-carousel");
+    if (!carousel) {
+      setSession(null);
+      return;
+    }
+    if (returnFrame.current) cancelAnimationFrame(returnFrame.current);
+    const cards = [...carousel.querySelectorAll(".lgmobius-dc-card")];
+    const begins = cards.map((card) => ({
+      transform: card.style.transform,
+      opacity: Number(card.style.opacity || 1),
+    }));
+    carousel.dataset.mode = "paused";
+    const previousInline = carousel.style.pointerEvents;
+    const previousProgress = Number(carousel.dataset.progress || 0);
+    carousel.style.pointerEvents = "none";
+    const durationMs = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 560;
+    const started = performance.now();
+    const tick = (now) => {
+      const t = durationMs ? Math.min(1, (now - started) / durationMs) : 1;
+      const eased = t * t * (3 - 2 * t);
+      carousel.dataset.progress = String(previousProgress * (1 - eased));
+      cards.forEach((card, index) => {
+        const end = `translate3d(0,${index * 4}px,0) rotateX(16deg) rotateZ(${-4 + index * 2}deg)`;
+        card.style.transform = t === 1 ? end : begins[index].transform;
+        card.style.opacity = String(begins[index].opacity + (1 - begins[index].opacity) * eased);
+      });
+      if (t < 1) returnFrame.current = requestAnimationFrame(tick);
+      else {
+        returnFrame.current = 0;
+        carousel.dataset.mode = "ready";
+        carousel.dataset.progress = "0.00000";
+        carousel.dataset.phase = "Resting";
+        carousel.style.pointerEvents = previousInline;
+        setSession(null);
+      }
+    };
+    returnFrame.current = requestAnimationFrame(tick);
   }
 
   // Show the landed deck, then travel down the real scroll surface to the next pile.
@@ -932,13 +985,17 @@ function GalleryPair({ galleries, duration, className, style, portrait = false, 
         close(false);
       }
     }}>
-    {deck && session &&
+    {embedded && <div className="lgmobius-gp-inline" aria-hidden={!deck}>
+      <MobiusCarousel images={decks[0].images} label={decks[0].label} side="left"
+        portrait={portrait} presentation="browse" autoPlay={false} activated={Boolean(deck)} />
+      {deck && <button className="lgmobius-gp-back" type="button" onClick={returnHomeDeck}>
+        <span aria-hidden="true">←</span> Back to deck
+      </button>}
+    </div>}
+    {!embedded && deck && session &&
         <div key={session.index} ref={view} className="lgmobius-gp-view">
           <MobiusCarousel duration={duration} images={deck.images} label={deck.label} side={session.index % 2 === 0 ? "left" : "right"}
             portrait={portrait} presentation="browse" autoPlay={session.intent === "tour"} wheelNavigation={!embedded} closeAtEnd onComplete={() => close(true)} />
-          <button className="lgmobius-gp-back" type="button" onClick={() => close(false)}>
-            <span aria-hidden="true">←</span> {portrait ? "Back to deck" : "Back to decks"}
-          </button>
         </div>}
     <div ref={table} className="lgmobius-gp-scroll" aria-hidden={deck ? true : undefined}>
         <div className="lgmobius-gp-table">
@@ -1155,7 +1212,8 @@ const galleryStyles = `
   font: 400 16px/1.35 "Helvetica Neue", Arial, sans-serif;
   color-scheme: dark;
 }
-.lgmobius-gp-pair[data-style="mobius"] { --lgmobius-gp-air: #573b50; --lgmobius-gp-dark: #211622; --lgmobius-gp-soft: #dbc4d8; }
+.lgmobius-gp-pair[data-style="mobius"] { --lgmobius-gp-air: #1d414a; --lgmobius-gp-dark: #071c22; --lgmobius-gp-soft: #b7d2d0; }
+.lgmobius-gp-pair[data-embedded] { --lgmobius-gp-air: #1d414a; --lgmobius-gp-dark: #071c22; --lgmobius-gp-soft: #b7d2d0; }
 .lgmobius-gp-pair *, .lgmobius-gp-pair *::before, .lgmobius-gp-pair *::after { box-sizing: border-box; }
 .lgmobius-gp-scroll, .lgmobius-gp-view { position: absolute; inset: 0; }
 .lgmobius-gp-scroll {
@@ -1166,6 +1224,35 @@ const galleryStyles = `
 .lgmobius-gp-scroll::-webkit-scrollbar { display: none; }
 .lgmobius-gp-scroll[aria-hidden="true"] { visibility: hidden; }
 .lgmobius-gp-view { z-index: 1; }
+.lgmobius-gp-inline { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 180ms ease; }
+.lgmobius-gp-pair[data-sequence="open"] .lgmobius-gp-inline { pointer-events: auto; opacity: 1; }
+.lgmobius-gp-pair[data-sequence="open"] .lgmobius-gp-scroll { visibility: visible; }
+.lgmobius-gp-pair[data-sequence="open"] .lgmobius-gp-scroll { pointer-events: none; }
+.lgmobius-gp-back {
+  position: absolute;
+  z-index: 3;
+  top: clamp(12px, 3.4cqw, 42px);
+  right: clamp(12px, 3.4cqw, 42px);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1px solid #ebf5ff5c;
+  border-radius: 999px;
+  background: #0b1119a6;
+  backdrop-filter: blur(12px);
+  color: #f4f6f8;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+.lgmobius-gp-back:hover { background: #18232bea; color: var(--deck-accent, #f4e542); }
+.lgmobius-gp-back span { font-size: 18px; }
+.lgmobius-gp-back:focus-visible { outline: 2px solid #d3f6ff; outline-offset: 3px; }
 .lgmobius-gp-table {
   position: relative;
   display: flex;
@@ -1219,6 +1306,11 @@ const galleryStyles = `
   perspective: 1000px;
   pointer-events: none;
 }
+.lgmobius-gp-pair[data-embedded] .lgmobius-gp-stack { width: min(88%, 430px, 68cqh); aspect-ratio: 2 / 3; }
+.lgmobius-gp-pair[data-embedded] .lgmobius-gp-choices { flex: none; align-items: center; justify-content: center; }
+.lgmobius-gp-pair[data-embedded] .lgmobius-gp-choice { --tilt: -4deg; --splay: 2deg; flex: none; align-self: center; width: min(62cqw, 36cqh, 320px); padding: 0; }
+.lgmobius-gp-pair[data-embedded] .lgmobius-gp-print { transform: translateY(calc(var(--sheet) * 4px)) rotateX(16deg) rotateZ(calc(var(--tilt) + var(--sheet) * var(--splay))); }
+.lgmobius-gp-pair[data-embedded] .lgmobius-gp-legend { width: max(100%, 180px); margin-top: clamp(40px, 7cqh, 64px); }
 .lgmobius-gp-stack::before {
   content: "";
   position: absolute;
@@ -1255,6 +1347,7 @@ const galleryStyles = `
     transform: translateY(calc(var(--sheet) * 4px - 5px)) rotate(var(--tilt)) rotateX(36deg) rotateZ(calc(var(--sheet) * var(--splay)));
   }
 }
+.lgmobius-gp-pair[data-embedded] .lgmobius-gp-stack::before { background: #030509; opacity: .52; filter: blur(14px); }
 .lgmobius-gp-legend {
   display: grid;
   grid-template-columns: 1fr auto;

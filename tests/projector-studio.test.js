@@ -7,9 +7,6 @@ import { teams } from '../frontend/src/features/bracket/previewData.js';
 const challenges = [{ id: 'C1', status: 'published' }];
 
 const reachKnockout = (mock) => {
-  mock.transition('openWaiting');
-  mock.present('opening');
-  mock.completePresentation();
   mock.transition('startPhaseOne');
   mock.transition('endPhaseOne');
   mock.transition('beginKnockout');
@@ -118,25 +115,15 @@ test('studio replays do not restart competition timing', () => {
   assert.equal(tournament.snapshot().sessions.length, 1);
 });
 
-test('opening completion is controlled by presentation state and replays keep the phase', () => {
+test('projector opening is independent of the competition phase', () => {
   const mock = createCompetitionMock({ demoTournament: createTournamentSchedule() });
-  assert.throws(() => mock.showProjectorScene('opening'), /waiting room/);
-  mock.transition('openWaiting');
   mock.showProjectorScene('opening');
-  assert.equal(mock.snapshot().phase, 'opening');
-  assert.equal(mock.snapshot().presentation.kind, 'opening');
-  assert.equal(mock.snapshot().presentation.completed, false);
+  assert.equal(mock.snapshot().phase, 'preparation');
+  assert.equal(mock.snapshot().presentation.program, 'opening');
   assert.equal(mock.snapshot().presentation.ready, true);
   const sequence = mock.snapshot().presentation.sequence;
-  assert.throws(() => mock.showProjectorScene('rankings'), /opening/);
   mock.showProjectorScene('opening');
   assert.equal(mock.snapshot().presentation.sequence, sequence + 1);
-  assert.equal(mock.snapshot().phase, 'opening');
-  mock.completePresentation();
-  assert.equal(mock.snapshot().phase, 'opening-complete');
-  assert.equal(mock.snapshot().presentation.completed, true);
-  mock.showProjectorScene('opening');
-  assert.equal(mock.snapshot().phase, 'opening-complete');
-  assert.equal(mock.snapshot().presentation.completed, true);
-  assert.equal(mock.snapshot().presentation.sequence, sequence + 2);
+  mock.transition('startPhaseOne');
+  assert.equal(mock.snapshot().phase, 'phase-one');
 });

@@ -22,7 +22,7 @@ export function matchPresentation({ competition, tournament, team, now }) {
   return null;
 }
 
-export function sharedWaitingData({ competition, tournament, team, roster, practice, now }) {
+export function sharedWaitingData({ competition, tournament, team, roster, now }) {
   const enabled = team.account === 'Enabled';
   const { statusLabel: status, statusNote, record, position } = teamTournamentRecord(team.id, enabled, competition.phase, tournament, roster, now);
   const { next, session } = position;
@@ -47,10 +47,8 @@ export function sharedWaitingData({ competition, tournament, team, roster, pract
     connection: { Connected: 'connected', Reconnecting: 'reconnecting', Offline: 'disconnected' }[team.connection] ?? 'disconnected',
     connectedTeams: roster.filter(({ connection }) => connection === 'Connected').length,
     totalTeams: roster.length,
-    announcement: competition.announcement,
     permissions: {
       viewOfficialChallenges: officialAccess, runOfficialCode: officialAccess, submitOfficialSolutions: officialAccess,
-      viewRankings: true, viewTeamInformation: true, viewCompetitionRules: true, accessPractice: practice,
     },
     context: {
       detail: statusNote,

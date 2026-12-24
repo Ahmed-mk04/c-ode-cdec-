@@ -5,33 +5,22 @@ import { TOURNAMENT_STAGES } from '../admin/tournament/tournamentSchedule';
 import { teamMatchContext } from '../admin/tournament/teamMatchContext';
 import { resolveWave } from '../admin/challenges/waveAssignment';
 import { isChallengeUnlocked } from './scoring';
-import { participantMusicAllowed } from '../admin/competition/competitionMock';
-import { matchPresentation } from '../waiting-room/sharedWaitingData';
 import TeamMatchPresentation from '../waiting-room/TeamMatchPresentation';
 import { SharedWaitingView } from '../waiting-room/SharedWaitingRoom';
 import { challengesAdapter, competitionAdapter, teamsAdapter, tournamentAdapter, mockStorageError } from '../admin/sharedMock';
 import { Editor, Importer, WaveEditor } from '../admin/challenges/ChallengesManagement';
-import { emptyChallenge } from '../admin/challenges/challengeModel';
+import { buildTestChallengeRegistry, emptyChallenge } from '../admin/challenges/challengeModel';
 import { ConfirmDialog, Modal, Toast } from '../admin/AdminUI';
+import CaseDirectory from './CaseDirectory';
+import { buildMatchScoreboard } from './matchScoreboard';
+import LiveMatchScoreboard from './LiveMatchScoreboard';
+import { suddenDeathContext, suddenDeathOpen, SUDDEN_DEATH_SCORING } from '../admin/tournament/suddenDeath';
 import { isMockRulesAdmin } from '../protocol/rulesRole';
 import '../admin/Admin.css';
 
-async function recordArenaVerdict(teamId, data, result, language, isCurrent, code) {
-  const publicTests = Array.isArray(result.publicTests)
-    ? result.publicTests.map(({ name, passed }) => ({ name, passed: Boolean(passed) }))
-    : null;
-  const publicCount = publicTests?.length ?? 0;
-  const hiddenTotal = Math.max(0, (Number.isSafeInteger(result.total) ? result.total : 0) - publicCount);
-  const hiddenPassed = Math.max(0, Math.min(hiddenTotal, (Number.isSafeInteger(result.passed) ? result.passed : 0) -
-    (publicTests?.filter((test) => test.passed).length ?? 0)));
-  const hiddenTests = hiddenTotal > 0 ? { passed: hiddenPassed, total: hiddenTotal } : null;
-  const submission = await competitionAdapter.recordVerdict({
-    teamId, challengeId: data.id, phase: data.phase, verdict: result.verdict,
-    language, code, duration: result.duration, memory: result.memory, publicTests, hiddenTests,
-    passed: Number.isSafeInteger(result.passed) ? result.passed : null,
-    total: Number.isSafeInteger(result.total) ? result.total : null,
-  }, (request) => {
-    if (!isCurrent()) throw new Error('The submission was canceled when you left the case.');
+async function recordArenaVerdict(teamId, data, language, code) {
+  const request = { id: crypto.randomUUID(), teamId, challengeId: data.id, phase: data.phase, language, code, attemptId: data.attemptId ?? null };
+  const prepare = (submission) => {
     challengesAdapter.refresh();
     tournamentAdapter.refresh();
     const records = challengesAdapter.publicList();
@@ -39,6 +28,10 @@ async function recordArenaVerdict(teamId, data, result, language, isCurrent, cod
     const team = teamsAdapter.list().find((item) => item.id === teamId);
     const tournament = tournamentAdapter.snapshot();
     const competition = competitionAdapter.snapshot();
+    if (competition.phase === 'knockout-paused' || tournament.sessions.at(-1)?.status === 'paused') {
+      const pausedAt = tournament.sessions.at(-1)?.pausedAt;
+      if (Number.isFinite(pausedAt)) tournamentAdapter.addPausedDuration(Date.now() - pausedAt);
+    }
     const waves = buildSharedArenaWaves({
       records, competition, tournament,
       teamId, teamEnabled: team?.account === 'Enabled',
@@ -47,25 +40,32 @@ async function recordArenaVerdict(teamId, data, result, language, isCurrent, cod
     if (!current || current.phase !== data.phase || !isChallengeUnlocked(current, Date.now())) {
       throw new Error('This case is no longer available to your mock team.');
     }
-    if (JSON.stringify(current.publicTests) !== JSON.stringify(data.publicTests) ||
-        current.starterCode[language].declaration !== data.starterCode[language].declaration) {
+    if (!record || (current && (JSON.stringify(current.publicTests) !== JSON.stringify(data.publicTests) ||
+        current.starterCode[language].declaration !== data.starterCode[language].declaration))) {
       throw new Error('The published case changed. Review it and submit again.');
     }
-    const knockout = current.phase === 'knockout';
+    const death = data.phase === 'sudden-death';
+    const knockout = data.phase === 'knockout';
     const stageIndex = record.tournamentStage;
-    const stage = knockout
+    const stage = death ? 'Sudden Death' : knockout
       ? `Stage ${stageIndex + 1} · ${TOURNAMENT_STAGES[stageIndex].name}`
       : resolveWave(record, competition.waves).wave?.name;
-    const match = knockout ? teamMatchContext(tournament, teamId).next : null;
+    const match = knockout || death ? teamMatchContext(tournament, teamId).next : null;
+    const decayKey = knockout
+      ? JSON.stringify(['knockout', competition.competitionId ?? 'competition', match?.id, data.id])
+      : JSON.stringify(['phase-one', competition.competitionId ?? 'competition', data.id]);
     return {
-      ...request, scoring: record.scoring,
-      teamName: team?.name ?? '', challengeTitle: record?.title ?? '',
-      stage, matchId: match?.id ?? null,
+      ...submission, matchId: match?.id ?? null,
+      context: { scoring: death ? SUDDEN_DEATH_SCORING : record.scoring, problem: { publicTests: current.publicTests },
+        teamName: team.name, challengeTitle: record.title, stage, decayKey },
     };
-  });
+  };
+  const submission = await competitionAdapter.submitOfficial(request, prepare);
   const award = competitionAdapter.snapshot().transactions.find((entry) =>
     entry.type === 'award' && entry.teamId === teamId && entry.phase === data.phase && entry.challengeId === data.id);
-  return { delta: submission.amount, earned: award?.amount ?? 0, at: Date.parse(submission.time) };
+  const { verdict, publicTests, passed, total, duration, memory, stderr } = submission;
+  return { result: { verdict, publicTests, passed, total, duration, memory, stderr },
+    delta: submission.amount, earned: award?.amount ?? 0, at: Date.parse(submission.time) };
 }
 
 export default function SharedArena() {
@@ -74,9 +74,10 @@ export default function SharedArena() {
   const [dialog, setDialog] = useState(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [scoreTick, setScoreTick] = useState(0);
   const close = useCallback(() => setDialog(null), []);
   useEffect(() => {
-    const update = () => refresh((value) => value + 1);
+    const update = () => { refresh((value) => value + 1); setScoreTick((value) => value + 1); };
     const unsub = [challengesAdapter, competitionAdapter, teamsAdapter, tournamentAdapter].map((adapter) => adapter.subscribe(update));
     const timer = window.setInterval(update, 1000);
     const sync = () => setSearch(window.location.search);
@@ -90,37 +91,88 @@ export default function SharedArena() {
   const team = roster.find((item) => item.id === requested) || (!requested ? roster[0] : null);
   const progressTeam = admin ? 'admin-preview' : (team?.id || 'none');
   const competition = competitionAdapter.snapshot();
-  const allRecords = admin ? challengesAdapter.list() : challengesAdapter.publicList();
+  // Published projection order is the shared canonical order. ADMIN may append
+  // private drafts, but must never let them reorder published TEAM cases.
+  const publishedRecords = challengesAdapter.publicList();
+  const allRecords = admin
+    ? [...publishedRecords, ...challengesAdapter.list().filter((item) => item.status !== 'published' && !publishedRecords.some((published) => published.id === item.id))]
+    : publishedRecords;
   const tournament = tournamentAdapter.snapshot();
+  let matchScoreboard = null;
+  if (!admin) {
+    try {
+      matchScoreboard = buildMatchScoreboard({
+        team, competition, tournament, scores: (id) => competitionAdapter.matchScores(id),
+      });
+    } catch (cause) {
+      matchScoreboard = { error: cause.message || 'Match score data unavailable.' };
+    }
+  }
+  void scoreTick;
   const now = Date.now();
-  const practice = competition.practiceEnabled;
-  const presentation = admin ? null : matchPresentation({ competition, tournament, team, now });
   const waves = buildSharedArenaWaves({ records: allRecords, competition, tournament, teamId: team?.id, teamEnabled: team?.account === 'Enabled', admin });
-  const showWorkspace = admin || waves.some((wave) => wave.cases.some((entry) => isChallengeUnlocked(entry, now)));
+  const showWorkspace = waves.some((wave) => wave.cases.some((entry) => isChallengeUnlocked(entry, now)));
   const notify = (message) => { setError(''); setNotice(message); };
   const controls = admin ? {
-    onNew: () => setDialog({ type: 'edit', item: emptyChallenge() }),
+    onNew: (phase, group) => {
+      const wave = competition.waves.find((item) => item.id === group);
+      const stage = /^stage-(\d+)$/.exec(group || '');
+      setDialog({ type: 'edit', item: { ...emptyChallenge(), phase,
+        waveId: phase === 'phase-one' ? wave?.id ?? null : null,
+        wave: phase === 'phase-one' ? wave?.name ?? '' : '',
+        tournamentStage: phase === 'knockout' && stage ? Number(stage[1]) : null } });
+    },
     onImport: () => setDialog({ type: 'import' }),
+    draftCount: allRecords.filter((item) => item.status === 'draft').length,
+    onPublishImportedBatch: () => setDialog({ type: 'publish-imported-batch' }),
+    onRebuildTestRegistry: () => setDialog({ type: 'rebuild-test-registry' }),
     onNewWave: () => setDialog({ type: 'wave', wave: {} }),
     onEdit: (id) => {
       const item = challengesAdapter.get(id);
-      if (!item) { setError('The full mock challenge is available only in the administrator tab that created it.'); return; }
+      if (!item) {
+        const orphan = challengesAdapter.publicList().find((record) => record.id === id);
+        if (!orphan) { setError('Challenge record not found.'); return; }
+        setDialog({ type: 'delete-challenge', id, orphan });
+        return;
+      }
       setDialog({ type: 'edit', item: { ...item, _originalId: item.id } });
     },
+    onDelete: (id) => setDialog({ type: 'delete-challenge', id }),
     onEditWave: (id) => setDialog({ type: 'wave', wave: competition.waves.find((wave) => wave.id === id) }),
     onUnlockWave: (id) => setDialog({ type: 'unlock', id }),
   } : null;
   return <>
-    <TeamMatchPresentation key={progressTeam} presentation={presentation} competition={!admin && team ? competition : undefined} now={now} roster={roster}>
-      {showWorkspace ? <ArenaEditor sharedWaves={waves} sharedCompetition={{ ...competition, tournament }} teamKey={progressTeam} admin={controls}
-        onSimulatedVerdict={!admin && team ? (...args) => recordArenaVerdict(team.id, ...args) : undefined} />
-        : <SharedWaitingView inArena {...{ team, roster, competition, tournament, practice, now }} />}
-    </TeamMatchPresentation>
-    {showWorkspace && <div className="shared-arena-notice">DEVELOPMENT MOCK · {admin ? 'ADMIN' : `TEAM ${team?.id || 'UNAVAILABLE'}`} · SIMULATED PROGRESS{!admin && ` · MUSIC ${participantMusicAllowed(competition, team) ? 'ALLOWED' : 'MUTED'}`}</div>}
+    {!showWorkspace && <LiveMatchScoreboard data={matchScoreboard} />}
+    {admin
+      ? <main className="ae-admin-case-page">
+        <CaseDirectory open standalone waves={waves} states={{}} now={now} admin={controls} />
+      </main>
+       : <TeamMatchPresentation key={progressTeam} competition={team ? competition : undefined} now={now}>
+        {showWorkspace ? <ArenaEditor sharedWaves={waves} sharedCompetition={{ ...competition, tournament }} teamKey={progressTeam} matchScoreboard={matchScoreboard}
+           onSimulatedVerdict={team ? (...args) => recordArenaVerdict(team.id, ...args) : undefined}
+            onOfficialRequestOpen={team ? (data) => {
+              if (data.phase === 'sudden-death') {
+                const context = suddenDeathContext(tournamentAdapter.snapshot(), team.id, data.matchId);
+                return context?.attempt.id === data.attemptId && context?.attempt.challengeId === data.id && suddenDeathOpen(context, Date.now());
+              }
+             const session = tournamentAdapter.snapshot().sessions.at(-1);
+             const match = teamMatchContext(tournamentAdapter.snapshot(), team.id).next;
+             return competitionAdapter.snapshot().phase === 'knockout' && session?.status === 'running' &&
+               Date.now() >= session.matchStart && Date.now() < session.endsAt &&
+               session.challengeIds.includes(data.id) && TOURNAMENT_STAGES[session.index].matches.includes(match?.id);
+           } : undefined}
+           />
+          : <SharedWaitingView inArena {...{ team, roster, competition, tournament, now }} />}
+      </TeamMatchPresentation>}
+     {!admin && showWorkspace && <div className="shared-arena-notice">DEVELOPMENT MOCK · TEAM {team?.id || 'UNAVAILABLE'} · SIMULATED PROGRESS</div>}
     {(error || mockStorageError) && <div className="shared-arena-error" role="alert">{error || mockStorageError}</div>}
-    {admin && dialog?.type === 'edit' && <div className="shared-arena-dialog"><Modal title="Challenge editor · mock" onClose={close}><Editor initial={dialog.item} records={challengesAdapter.list()} waves={competition.waves} onCancel={close} onSave={(item, originalId) => { challengesAdapter.save(item, originalId); close(); notify('Mock challenge saved.'); }} /></Modal></div>}
-    {admin && dialog?.type === 'import' && <div className="shared-arena-dialog"><Modal title="Import challenges · mock" onClose={close}><Importer records={challengesAdapter.list()} waves={competition.waves} onCancel={close} onImport={(items) => { try { challengesAdapter.importDrafts(items); close(); notify('Mock drafts imported.'); } catch (err) { setError(err.message); } }} /></Modal></div>}
-    {admin && dialog?.type === 'wave' && <WaveEditor wave={dialog.wave} onClose={close} onSave={(name) => { if (dialog.wave.id) competitionAdapter.renameWave(dialog.wave.id, name, challengesAdapter); else competitionAdapter.addWave(name); close(); notify('Mock wave saved.'); }} />}
+     {admin && dialog?.type === 'edit' && <div className="shared-arena-dialog"><Modal title="Challenge editor · mock" onClose={close}><Editor initial={dialog.item} records={challengesAdapter.list()} waves={competition.waves} onCancel={close} onDelete={(id) => setDialog({ type: 'delete-challenge', id })} onSave={(item, originalId) => { challengesAdapter.save(item, originalId); close(); notify('Mock challenge saved.'); }} /></Modal></div>}
+      {admin && dialog?.type === 'import' && <div className="shared-arena-dialog"><Modal title="Import challenges · mock" onClose={close}><Importer records={challengesAdapter.list()} waves={competition.waves} onCancel={close} onImport={(items, status) => { try { challengesAdapter.importChallenges(items, status); close(); notify(status === 'published' ? 'Challenges imported and published.' : 'Mock drafts imported.'); } catch (err) { setError(err.message); } }} /></Modal></div>}
+      {admin && dialog?.type === 'publish-imported-batch' && <ConfirmDialog title="Publish imported batch?" description={`Validate and publish all ${admin.draftCount} imported draft challenges as one atomic batch. No records will be overwritten.`} confirmLabel="Publish imported batch" onClose={close} onConfirm={() => { try { challengesAdapter.publishDraftBatch(); close(); notify('Imported challenge batch published.'); } catch (err) { close(); setError(err.message); } }} />}
+      {admin && import.meta.env.DEV && dialog?.type === 'rebuild-test-registry' && <ConfirmDialog title="Rebuild 90 test challenges?" description="This development-only operation first resets competition progress, then replaces every challenge with 90 published test challenges. Teams, waves, rules and settings are preserved." note="This explicitly confirmed development operation changes this browser profile." confirmLabel="Reset and rebuild 90" onClose={close} onConfirm={() => { try { const next = buildTestChallengeRegistry(competition.waves); competitionAdapter.resetCompetition(); challengesAdapter.replaceAllPublished(next); close(); notify('90 test challenges rebuilt and published.'); } catch (err) { close(); setError(err.message); } }} />}
+     {admin && dialog?.type === 'wave' && <WaveEditor wave={dialog.wave} onClose={close} onDelete={(id) => setDialog({ type: 'delete-wave', id })} onSave={(name) => { if (dialog.wave.id) competitionAdapter.renameWave(dialog.wave.id, name, challengesAdapter); else competitionAdapter.addWave(name); close(); notify('Mock wave saved.'); }} />}
+      {admin && dialog?.type === 'delete-challenge' && <ConfirmDialog title="Delete challenge?" description={dialog.orphan ? `The full administrator record for "${dialog.orphan.title}" is missing. This removes its orphaned published projection. Existing submission and result safeguards still apply.` : 'This permanently removes the mock challenge. Challenges with official submissions or results cannot be deleted.'} confirmLabel="Delete challenge" onClose={close} onConfirm={() => { try { challengesAdapter.remove(dialog.id, competitionAdapter.snapshot()); close(); notify('Mock challenge deleted.'); } catch (err) { setError(err.message); close(); } }} />}
+     {admin && dialog?.type === 'delete-wave' && <ConfirmDialog title="Delete wave?" description="Only an empty wave can be deleted. Remove or reassign its challenges first." confirmLabel="Delete wave" onClose={close} onConfirm={() => { try { competitionAdapter.removeWave(dialog.id, challengesAdapter.list()); close(); notify('Mock wave deleted.'); } catch (err) { setError(err.message); close(); } }} />}
     {admin && dialog?.type === 'unlock' && <ConfirmDialog title="Unlock wave?" description="This affects only the local development mock." confirmLabel="Unlock Wave" onClose={close} onConfirm={() => { try { competitionAdapter.unlockWave(dialog.id); close(); notify('Mock wave unlocked.'); } catch (err) { close(); setError(err.message); } }} />}
     <Toast message={notice} onDismiss={() => setNotice('')} />
   </>;

@@ -8,3 +8,10 @@ export const routes = [
   { path: '/rules', label: 'Rules', icon: BookOpen },
   { path: '/team', label: 'My Team', icon: Users },
 ];
+
+export const adminRoutes = [
+  { path: '/arena', label: 'Arena', icon: Code },
+  { path: '/brackets', label: 'Bracket', icon: Swords },
+  { path: '/leaderboard', label: 'Leaderboard', icon: Trophy },
+  { path: '/rules', label: 'Rules', icon: BookOpen },
+];

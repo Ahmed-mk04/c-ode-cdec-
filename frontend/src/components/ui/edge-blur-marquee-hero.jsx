@@ -340,6 +340,7 @@ export function EdgeBlurMarqueeHero({
   subheadline = "Three endless rows of pictures, each drifting its own way. Grab any row and drag it.",
   buttonText = "Start building",
   buttonHref,
+  buttonOnClick,
   buttonNewTab = false,
   contentWidth = 640,
   phoneTextScale = 60,
@@ -928,7 +929,10 @@ export function EdgeBlurMarqueeHero({
                     href={buttonHref || "#"}
                     target={buttonHref && buttonNewTab ? "_blank" : undefined}
                     rel={buttonHref && buttonNewTab ? "noopener noreferrer" : undefined}
-                    onClick={buttonHref ? undefined : (e) => e.preventDefault()}
+                    onClick={(event) => {
+                      if (buttonOnClick) buttonOnClick(event)
+                      else if (!buttonHref) event.preventDefault()
+                    }}
                     className={
                       "ebm-button " +
                       (small ? "ebm-small" : "")

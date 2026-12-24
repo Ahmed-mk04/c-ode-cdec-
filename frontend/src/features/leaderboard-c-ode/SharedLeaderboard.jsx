@@ -29,7 +29,7 @@ export default function SharedLeaderboard() {
   const admin = isMockRulesAdmin(search, true);
   const state = competitionAdapter.snapshot();
   const roster = teamsAdapter.list();
-  const entries = rankActiveTeams(state.teams).map((team) => ({ ...roster.find((item) => item.id === team.id), ...team }));
+  const entries = rankActiveTeams(state.teams, state, roster).map((team) => ({ ...roster.find((item) => item.id === team.id), ...team }));
   const confirm = async (id, delta, reason, before) => {
     await competitionAdapter.adjust(id, delta, reason, before);
     setSelected(null);

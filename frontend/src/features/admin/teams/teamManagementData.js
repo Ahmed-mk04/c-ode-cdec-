@@ -14,7 +14,7 @@ const teamRecord = (competition, teamId) => {
 // Reads official competition data without copying it into team storage.
 export function officialTeamData({ team, roster, competition, tournament, now = Date.now() }) {
   const record = (competition?.teams || []).find((item) => item.id === team.id);
-  const ranked = rankActiveTeams(competition?.teams || []).find((item) => item.id === team.id);
+  const ranked = rankActiveTeams(competition?.teams || [], competition, roster).find((item) => item.id === team.id);
   const seeded = tournament?.teams?.length
     ? teamTournamentRecord(team.id, team.account === 'Enabled', competition?.phase || 'preparation', tournament, roster, now)
     : null;

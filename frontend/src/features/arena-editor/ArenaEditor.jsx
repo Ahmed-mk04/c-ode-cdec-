@@ -15,6 +15,7 @@ import ProblemFile from "./ProblemFile";
 import { ResultsPanel } from "./Results";
 import CodeEditor from "./CodeEditor";
 import CaseDirectory from "./CaseDirectory";
+import LiveMatchScoreboard from "./LiveMatchScoreboard";
 import { runPublicTests, solutionCommand, submitSolution } from "./simulation";
 import { competitionClock } from "../admin/competition/competitionClock";
 import "../arena-layout/arena.css";
@@ -59,7 +60,7 @@ function submitEntries(result) {
   ];
 }
 
-function SolutionWorkspace({ data, teamKey, caseState, onCaseChange, fontSize, setFontSize, workspace, now, submissionGate, submitting, cooldownUntil, onSubmissionState, onSimulatedVerdict }) {
+function SolutionWorkspace({ data, teamKey, caseState, onCaseChange, fontSize, setFontSize, workspace, now, submissionGate, submitting, cooldownUntil, onSubmissionState, onSimulatedVerdict, submissionOpen }) {
   const { layout, change, reveal } = workspace;
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
     Object.entries(data.starterCode).map(([id, text]) => [id, loadDraft(data.id, id, text, teamKey)])
@@ -129,7 +130,7 @@ function SolutionWorkspace({ data, teamKey, caseState, onCaseChange, fontSize, s
   }
 
   async function run() {
-    if (busy || !isChallengeUnlocked(data, Date.now())) return;
+    if (busy || !submissionOpen(data) || !isChallengeUnlocked(data, Date.now())) return;
     const code = draft.code;
     const command = solutionCommand(language);
     setView("terminal");
@@ -182,7 +183,7 @@ function SolutionWorkspace({ data, teamKey, caseState, onCaseChange, fontSize, s
   }
 
   async function submit() {
-    if (busy || submissionGate.current.pending || Date.now() < submissionGate.current.until || !isChallengeUnlocked(data, Date.now())) return;
+    if (busy || !submissionOpen(data) || submissionGate.current.pending || Date.now() < submissionGate.current.until || !isChallengeUnlocked(data, Date.now())) return;
     submissionGate.current.pending = true;
     submissionGate.current.until = Date.now() + 3000;
     onSubmissionState(true, submissionGate.current.until);
@@ -194,11 +195,9 @@ function SolutionWorkspace({ data, teamKey, caseState, onCaseChange, fontSize, s
     append([{ kind: "command", text: `submit ${solutionCommand(language)} --case ${data.number}` }]);
     setPhase("Compiling and evaluating tests…");
     try {
-      await wait(650);
-      if (token.current !== submitId) return;
-      const result = submitSolution({ problem: data, language, code });
-      const scoring = await onSimulatedVerdict?.(data, result, language, () => token.current === submitId, code);
-      recordSubmission(result, scoring);
+      const scoring = await onSimulatedVerdict?.(data, language, code);
+      const result = scoring?.result ?? submitSolution({ problem: data, language, code });
+      if (token.current === submitId) recordSubmission(result, scoring);
     } catch (error) {
       if (token.current === submitId) setSubmitError(error.message);
     } finally {
@@ -230,7 +229,7 @@ function SolutionWorkspace({ data, teamKey, caseState, onCaseChange, fontSize, s
           disabled={phase !== null} onClick={running ? stop : run}>
           {running ? <Square /> : <Play />}{running ? "Stop" : "Run"}
         </button>
-        <button type="button" disabled={busy || submitting || now < cooldownUntil} onClick={submit}>
+        <button type="button" disabled={caseState.status === "solved" || busy || submitting || now < cooldownUntil} onClick={submit}>
           <Send />{submitting ? "Judging…" : now < cooldownUntil ? `Submit (${Math.ceil((cooldownUntil - now) / 1000)}s)` : "Submit"}
         </button>
       </footer>
@@ -248,7 +247,7 @@ function SolutionWorkspace({ data, teamKey, caseState, onCaseChange, fontSize, s
   );
 }
 
-export default function ArenaEditor({ sharedWaves = null, sharedCompetition, teamKey = null, admin = null, onSimulatedVerdict, practice = false }) {
+export default function ArenaEditor({ sharedWaves = null, sharedCompetition, teamKey = null, admin = null, onSimulatedVerdict, onOfficialRequestOpen, matchScoreboard = null, practice = false }) {
   const workspace = useWorkspaceLayout();
   const [fontSize, setFontSize] = useState(14);
   const currentWaves = sharedWaves ?? waves;
@@ -315,6 +314,9 @@ export default function ArenaEditor({ sharedWaves = null, sharedCompetition, tea
     ...wave,
     cases: wave.cases.map((item) => ({
       ...item, firstAcceptedAt: onSimulatedVerdict ? item.firstAcceptedAt : states[item.id]?.firstAcceptedAt ?? null,
+      pausedDurationMs: item.phase === 'knockout'
+        ? sharedCompetition?.tournament?.sessions?.at(-1)?.pausedDurationMs ?? 0
+        : sharedCompetition?.phaseOneClock?.pausedDurationMs ?? 0,
     })),
   }));
   const scoredChallenges = scoredWaves.flatMap((wave) => wave.cases);
@@ -323,12 +325,27 @@ export default function ArenaEditor({ sharedWaves = null, sharedCompetition, tea
   const currentIndex = unlocked.findIndex((item) => item.id === selected?.id);
   const previous = currentIndex > 0 ? unlocked[currentIndex - 1] : null;
   const next = currentIndex >= 0 && currentIndex < unlocked.length - 1 ? unlocked[currentIndex + 1] : null;
-  const selectedState = Object.hasOwn(states, selected?.id) ? states[selected.id] : createChallengeState();
+  const localState = Object.hasOwn(states, selected?.id) ? states[selected.id] : createChallengeState();
+  // Local editor progress is only a cache. Persisted accepted settlements own
+  // solved status and the originally earned amount, including zero-point awards.
+  const accepted = sharedCompetition?.submissions?.filter((entry) =>
+    entry.teamId === teamKey && entry.challengeId === selected?.id &&
+    entry.phase === selected?.phase && entry.verdict === 'accepted' &&
+    (!['knockout', 'sudden-death'].includes(entry.phase) || entry.matchId === selected?.matchId) &&
+    (entry.phase !== 'sudden-death' || entry.attemptId === selected?.attemptId))
+    .sort((a, b) => Date.parse(a.time) - Date.parse(b.time))[0];
+  const selectedState = accepted
+    ? { ...localState, status: 'solved', earnedPoints: accepted.amount, acceptedAt: Date.parse(accepted.time) }
+    : selected?.phase === 'sudden-death' ? { ...localState, status: 'unsolved' } : localState;
   const solved = selectedState.status === "solved";
   const currentValue = selected ? rewardAt(selected, now).points : 0;
   const displayPoints = selected && solved ? earnedPointsAt(selected, selectedState, now) : currentValue;
   const problem = selected ? { ...selected, points: displayPoints, earnedPoints: solved ? displayPoints : null } : null;
   const clock = sharedWaves ? competitionClock(sharedCompetition, now) : { remainingMs: competitionRemainingMs(competition, now) };
+  const submissionOpen = (entry) => (!sharedWaves || !sharedCompetition ||
+    (entry.phase === 'phase-one'
+      ? sharedCompetition.phase === 'phase-one' && sharedCompetition.phaseOneClock?.endsAt > Date.now()
+      : !['knockout', 'sudden-death'].includes(entry.phase) || onOfficialRequestOpen?.(entry) === true));
   const competitionTimer = clock ? formatClock(clock.remainingMs) : "--:--:--";
 
   const selectChallenge = useCallback((challenge) => {
@@ -344,7 +361,7 @@ export default function ArenaEditor({ sharedWaves = null, sharedCompetition, tea
   }, []);
 
   return (
-    <main className={`arena ae${sharedWaves || practice ? ' ae-shared' : ''}`}>
+    <main className={`arena ae${sharedWaves || practice ? ' ae-shared' : ''}${matchScoreboard?.visible ? ' ae-has-match-scoreboard' : ''}`}>
       <header className="arena-bar flex items-center justify-between">
         <div className="flex items-center ae-bar-left">
           <img src={logo} alt="C-ODE" />
@@ -373,11 +390,13 @@ export default function ArenaEditor({ sharedWaves = null, sharedCompetition, tea
           aria-label={!clock ? "Competition countdown inactive" : clock.paused ? "Competition countdown paused" : "Competition countdown"}><Clock3 />{competitionTimer}</span>
         <span className="flex items-center gap-2"><Gem />{problem?.points ?? 0} PTS</span>
       </header>
+      {matchScoreboard?.error && <div role="status">Live match scoreboard unavailable. Arena remains available.</div>}
+      <LiveMatchScoreboard data={matchScoreboard} />
       {problem && <SolutionWorkspace key={JSON.stringify([problem.id, Object.values(problem.starterCode).map(({ declaration }) => declaration)])} data={problem} teamKey={teamKey} caseState={selectedState}
         onCaseChange={(patch) => updateCase(problem.id, patch)} fontSize={fontSize}
         setFontSize={setFontSize} workspace={workspace} now={now}
         submissionGate={submissionGate} submitting={submissionState.pending}
-        cooldownUntil={submissionState.until} onSubmissionState={onSubmissionState} onSimulatedVerdict={onSimulatedVerdict} />}
+         cooldownUntil={submissionState.until} onSubmissionState={onSubmissionState} onSimulatedVerdict={onSimulatedVerdict} submissionOpen={submissionOpen} />}
       {!problem && <div className="ae-empty-shared">No cases are open in this development preview. Open Case Directory to view waves.</div>}
     </main>
   );

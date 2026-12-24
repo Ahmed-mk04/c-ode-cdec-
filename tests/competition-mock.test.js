@@ -7,16 +7,12 @@ const config = { initialPoints: 100, decayInterval: 60, decayAmount: 10, minimum
 const make = () => createCompetitionMock({ teams: [{ id: 'A', name: 'A' }, { id: 'B', name: 'B' }], now: () => 1_000 });
 describe('Phase 03 competition mock foundation', () => {
   it('rejects invalid transitions without changing state', () => {
-    const mock = make();
-    assert.throws(() => mock.transition('startPhaseOne'), /not available/);
+    const mock = createCompetitionMock({ teams: ['A', 'B', 'C', 'D', 'E', 'F'].map((id) => ({ id, name: id })), now: () => 1_000 });
     assert.equal(mock.snapshot().phase, 'preparation');
-    mock.transition('openWaiting');
-    assert.throws(() => mock.transition('startPhaseOne'), /not available/);
-    mock.transition('playOpening');
-    assert.throws(() => mock.transition('startPhaseOne'), /not available/);
-    mock.transition('completeOpening'); mock.transition('startPhaseOne'); mock.transition('pause');
-    assert.throws(() => mock.transition('endPhaseOne'), /not available/);
-    mock.transition('resume'); mock.transition('endPhaseOne'); mock.transition('beginKnockout'); mock.transition('endCompetition');
+    assert.throws(() => mock.transition('openWaiting'), /not available/);
+    assert.throws(() => mock.transition('playOpening'), /not available/);
+    mock.transition('startPhaseOne'); mock.transition('pause');
+    mock.transition('endPhaseOne'); mock.transition('beginKnockout'); mock.transition('endCompetition');
     assert.equal(mock.snapshot().phase, 'completed');
   });
   it('validates scoring configuration', () => {
@@ -43,6 +39,38 @@ describe('Phase 03 competition mock foundation', () => {
     assert.equal(verdict('B', 'two', 'accepted', 240_000).amount, 100);
     assert.equal(mock.snapshot().teams.find((team) => team.id === 'A').points, 70);
   });
+  it('scopes knockout challenge decay independently to each head-to-head match', () => {
+    const mock = createCompetitionMock({ teams: ['A', 'B', 'C', 'D', 'E', 'F'].map((id) => ({ id, name: id })), now: () => 1_000 });
+    const accept = (teamId, matchId, at) => mock.recordVerdict({
+      teamId, challengeId: 'shared-case', phase: 'knockout', matchId, verdict: 'accepted', scoring: config, at,
+    });
+    assert.equal(accept('A', 'M1', 10_000).amount, 100);
+    assert.equal(accept('C', 'M2', 20_000).amount, 100);
+    assert.equal(accept('E', 'M3', 30_000).amount, 100);
+    assert.equal(accept('B', 'M1', 70_000).amount, 90);
+    assert.equal(accept('D', 'M2', 140_000).amount, 80);
+    const snapshot = mock.snapshot();
+    assert.equal(snapshot.firstAccepted[JSON.stringify(['knockout', 'competition', 'M1', 'shared-case'])], 10_000);
+    assert.equal(snapshot.firstAccepted[JSON.stringify(['knockout', 'competition', 'M2', 'shared-case'])], 20_000);
+    assert.equal(snapshot.firstAccepted[JSON.stringify(['knockout', 'competition', 'M3', 'shared-case'])], 30_000);
+  });
+  it('retains one reward through twenty persisted reloads even if the legacy awarded index is missing', () => {
+    const values = new Map();
+    const storage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+    const create = () => createCompetitionMock({ storage, teams: [{ id: 'A', name: 'A' }], now: () => 1000 });
+    const request = { teamId: 'A', challengeId: 'persisted', phase: 'phase-one', verdict: 'accepted', scoring: config, at: 1000 };
+    assert.equal(create().recordVerdict(request).amount, 100);
+    for (let index = 0; index < 20; index += 1) {
+      const data = JSON.parse(storage.getItem('code-competition-scores-v1'));
+      data.awarded = {};
+      storage.setItem('code-competition-scores-v1', JSON.stringify(data));
+      const restored = create();
+      assert.equal(restored.recordVerdict(request).amount, 0);
+      assert.equal(restored.snapshot().teams[0].points, 100);
+      assert.equal(restored.snapshot().transactions.filter((item) => item.type === 'award').length, 1);
+      assert.equal(restored.snapshot().firstAccepted[JSON.stringify(['phase-one', 'competition', 'persisted'])], 1000);
+    }
+  });
   it('allows negative scores, repeated penalties and no penalty for infrastructure errors or practice', () => {
     const mock = make();
     const submit = (verdict, practice = false) => mock.recordVerdict({ teamId: 'A', challengeId: 'one', phase: 'phase-one', verdict, scoring: config, practice });
@@ -56,10 +84,22 @@ describe('Phase 03 competition mock foundation', () => {
     mock.adjust('A', -15, 'Correction');
     const wave = mock.addWave('Wave A');
     assert.throws(() => mock.unlockWave(wave.id), /Phase One/);
-    mock.transition('openWaiting'); mock.transition('playOpening'); mock.transition('completeOpening'); mock.transition('startPhaseOne'); mock.unlockWave(wave.id);
+    mock.transition('startPhaseOne'); mock.unlockWave(wave.id);
     assert.deepEqual(mock.snapshot().firstAccepted, {});
     assert.equal(mock.snapshot().teams[0].points, -15);
     assert.equal(mock.snapshot().activity.find((entry) => entry.action === 'Score adjustment').reason, 'Correction');
+  });
+  it('automatically unlocks only the first wave with published Phase One challenges', () => {
+    const challenges = createChallengeAdapter();
+    const mock = createCompetitionMock({ ...make(), getChallenges: () => challenges.list() });
+    const first = mock.addWave('Wave 1');
+    const second = mock.addWave('Wave 2');
+    const item = { ...structuredClone(importTemplate.challenges[0]), waveId: first.id, wave: first.name, status: 'published' };
+    challenges.save(item);
+    mock.transition('startPhaseOne');
+    const waves = mock.snapshot().waves;
+    assert.equal(waves.find((wave) => wave.id === first.id).unlocked, true);
+    assert.equal(waves.find((wave) => wave.id === second.id).unlocked, false);
   });
   it('renames and reorders waves without losing assignments and prevents deletion of nonempty waves', () => {
     const mock = make(); const challenges = createChallengeAdapter();

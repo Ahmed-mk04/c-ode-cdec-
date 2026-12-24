@@ -30,15 +30,12 @@ test('Shared match introductions and eligibility target only assigned teams and 
   assert.equal(matchPresentation(data(eliminated, 4_000)), null);
   assert.equal(sharedWaitingData(data(teams[0], 4_000)).context.items[1].value, 'Awaiting Final');
   assert.equal(sharedWaitingData(data(eliminated, 4_000)).state, 'ELIMINATED');
-  assert.equal(sharedWaitingData(data(eliminated, 4_000)).permissions.accessPractice, true);
   assert.equal(sharedWaitingData(data(participant, 4_000)).permissions.runOfficialCode, false);
   assert.equal(sharedWaitingData(data(participant, 11_000)).permissions.submitOfficialSolutions, true);
   session.status = 'paused';
   assert.equal(sharedWaitingData(data(participant, 12_000)).state, 'COMPETITION_PAUSED');
   assert.equal(sharedWaitingData(data(participant, 12_000)).permissions.runOfficialCode, false);
-  assert.equal(sharedWaitingData(data(teams[0], 12_000)).permissions.viewRankings, true);
   assert.deepEqual(buildSharedArenaWaves({ records: [challenge], competition, tournament, teamId: teams[0].id, teamEnabled: true }), []);
-  assert.equal(sharedWaitingData(data(participant, 12_000)).announcement, competition.announcement);
 });
 
 test('Shared result presentation uses its persisted confirmation time and never labels an upper-bracket loss elimination', () => {
@@ -65,8 +62,8 @@ test('Competition announcements synchronize through the existing persisted compe
   const waiting = createCompetitionMock({ storage });
   control.announce('  Inspect the match assignment.  ');
   waiting.refreshScores();
-  assert.equal(waiting.snapshot().announcement, 'Inspect the match assignment.');
-  assert.equal(createCompetitionMock({ storage }).snapshot().announcement, waiting.snapshot().announcement);
+  assert.equal(waiting.snapshot().announcement, undefined);
+  assert.equal(createCompetitionMock({ storage }).snapshot().announcement, undefined);
 });
 
 test('Competition Control gives a shared stage one persisted countdown before eligibility opens', () => {
@@ -78,7 +75,7 @@ test('Competition Control gives a shared stage one persisted countdown before el
   schedule.seed(teams);
   schedule.configureStage(0, { durationMinutes: 1 });
   const control = createCompetitionMock({ tournament: schedule, tournamentMode: 'shared', now: () => now });
-  for (const action of ['openWaiting', 'playOpening', 'completeOpening', 'startPhaseOne', 'endPhaseOne', 'beginKnockout']) control.transition(action);
+  for (const action of ['startPhaseOne', 'endPhaseOne', 'beginKnockout']) control.transition(action);
   control.startTournamentStage([{ ...challenge, tournamentStage: 0 }]);
   const start = schedule.snapshot().sessions[0];
   assert.equal(start.matchStart, 11_000);
@@ -87,26 +84,22 @@ test('Competition Control gives a shared stage one persisted countdown before el
   assert.deepEqual(createSchedule().snapshot().sessions[0], start);
 });
 
-test('Participant opening, music and practice persist without resetting competition records', () => {
+test('Pre-competition waiting, music and practice persist without resetting competition records', () => {
   let now = 1;
   const data = new Map();
   const storage = { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
   const create = () => createCompetitionMock({ storage, tournamentMode: 'shared', now: () => now });
   const control = create();
   control.addWave('Preserved');
-  control.transition('openWaiting');
-  control.transition('playOpening', { participantOpening: true });
-  assert.equal(create().snapshot().participantOpeningAt, now);
-  assert.throws(() => control.transition('startPhaseOne'), /not available/);
-  control.transition('returnToWaiting');
+  assert.equal(create().snapshot().phase, 'preparation');
+  assert.equal(create().snapshot().participantOpeningAt, null);
+  assert.throws(() => control.transition('returnToWaiting'), /not available/);
   assert.equal(create().snapshot().waves[0].name, 'Preserved');
-  control.transition('playOpening', { participantOpening: true });
-  now += 10_000;
   control.transition('startPhaseOne');
   assert.throws(() => control.transition('returnToWaiting'), /not available/);
   control.setParticipantMusicMuted(false);
   control.setPracticeEnabled(true);
-  assert.equal(create().snapshot().practiceEnabled, true);
+  assert.equal(create().snapshot().practiceEnabled, undefined);
   assert.equal(participantMusicAllowed(create().snapshot(), { musicMuted: true }), false);
   assert.equal(participantMusicAllowed(create().snapshot(), { musicMuted: false }), true);
   control.transition('endPhaseOne');
@@ -120,8 +113,6 @@ test('Unified Competition Control pauses, resumes and ends the shared bracket st
   schedule.seed(teams);
   schedule.configureStage(0, { durationMinutes: 1 });
   const control = createCompetitionMock({ tournament: schedule, tournamentMode: 'shared', now: () => time });
-  control.transition('openWaiting');
-  control.transition('playOpening', { participantOpening: true });
   time = 11_000;
   for (const action of ['startPhaseOne', 'endPhaseOne', 'beginKnockout']) control.transition(action);
   control.startTournamentStage([{ ...challenge, tournamentStage: 0 }], true);
