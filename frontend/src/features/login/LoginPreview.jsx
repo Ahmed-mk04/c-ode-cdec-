@@ -7,12 +7,12 @@ import './LoginPreview.css';
  * `TeamLogin` calls the mock adapter; a future integration can supply a real
  * `onAuthenticated` destination (normally the Waiting Room) from here.
  */
-export default function LoginPreview() {
+export default function LoginPreview({ onAuthenticated }) {
   return (
     <main className="codelogin" data-testid="login-preview">
       <InvestigationBackground />
       <div className="codelogin__layout">
-        <TeamLogin />
+        <TeamLogin onAuthenticated={onAuthenticated} />
       </div>
     </main>
   );

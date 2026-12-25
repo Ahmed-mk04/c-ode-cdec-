@@ -10,6 +10,8 @@ import { isMockRulesAdmin } from './features/protocol/rulesRole';
 import ParticipantMusic from './features/music/ParticipantMusic.jsx';
 import TeamVSIntro from './features/waiting-room/TeamVSIntro.jsx';
 import TeamMatchResult from './features/waiting-room/TeamMatchResult.jsx';
+import { AVAILABLE, LIVE } from './live/mode.js';
+import { openHome } from './live/client.js';
 
 const BottomNavBar = lazy(() => import('./components/ui/bottom-nav-bar'));
 const COdeNavBar = lazy(() => import('./components/COdeNavBar'));
@@ -33,16 +35,16 @@ const ProjectorApp = lazy(() => import('./features/projector/ProjectorApp'));
 const MyTeamPreview = import.meta.env.DEV
   ? lazy(() => import('./features/my-team/MyTeamPreview'))
   : null;
-const SharedMyTeam = import.meta.env.DEV
+const SharedMyTeam = AVAILABLE
   ? lazy(() => import('./features/my-team/SharedMyTeam'))
   : null;
 const WaitingRoomPreview = import.meta.env.DEV
   ? lazy(() => import('./features/waiting-room/WaitingRoomPreview'))
   : null;
-const SharedWaitingRoom = import.meta.env.DEV
+const SharedWaitingRoom = AVAILABLE
   ? lazy(() => import('./features/waiting-room/SharedWaitingRoom'))
   : null;
-const UnifiedAdminSettings = import.meta.env.DEV
+const UnifiedAdminSettings = AVAILABLE
   ? lazy(() => import('./features/admin/UnifiedAdminSettings'))
   : null;
 const PublicRules = lazy(() => import('./features/protocol/PublicRules'));
@@ -65,7 +67,7 @@ function AppRoutes() {
   const isCOdePreview = path === '/preview/c-ode';
   const isNavbarPreview = path === '/preview/navbar';
   const [introDone, setIntroDone] = useState(hasPlayedTeamIntro);
-  const admin = import.meta.env.DEV && isMockRulesAdmin(window.location.search, true);
+  const admin = AVAILABLE && isMockRulesAdmin(window.location.search, true);
 
 
   useEffect(() => {
@@ -146,6 +148,10 @@ function AppRoutes() {
     return <Suspense fallback={null}><LoginPreview /></Suspense>;
   }
 
+  if (LIVE && path === '/login') {
+    return <Suspense fallback={null}><LoginPreview onAuthenticated={openHome} /></Suspense>;
+  }
+
   if (['/projector/login', '/projector/live-ranking', '/projector/phase-one-leader', '/projector/championship'].includes(path)) {
     return <Suspense fallback={null}><ProjectorApp path={path} navigate={navigate} /></Suspense>;
   }
@@ -161,20 +167,20 @@ function AppRoutes() {
   if (path === '/arena') return <><Suspense fallback={null}><SharedArena /></Suspense><Suspense fallback={null}><COdeNavBar path="/arena" onNavigate={navigate} stickyBottom /></Suspense></>;
   if (path === '/waiting-room') {
     return <>
-      {import.meta.env.DEV ? <Suspense fallback={null}><SharedWaitingRoom /></Suspense> : <main>Waiting Room unavailable.</main>}
+      {AVAILABLE ? <Suspense fallback={null}><SharedWaitingRoom /></Suspense> : <main>Waiting Room unavailable.</main>}
       <Suspense fallback={null}><COdeNavBar path={path} onNavigate={navigate} stickyBottom /></Suspense>
     </>;
   }
   if (path === '/brackets') return <><Suspense fallback={null}><SharedBracket /></Suspense><Suspense fallback={null}><COdeNavBar path="/brackets" onNavigate={navigate} stickyBottom /></Suspense></>;
   if (path === '/leaderboard') return <><Suspense fallback={null}><SharedLeaderboard /></Suspense><Suspense fallback={null}><COdeNavBar path="/leaderboard" onNavigate={navigate} stickyBottom /></Suspense></>;
   if (path === '/settings') return <>
-    {import.meta.env.DEV ? <Suspense fallback={null}><UnifiedAdminSettings /></Suspense> : <main>Administrative settings unavailable.</main>}
+    {AVAILABLE ? <Suspense fallback={null}><UnifiedAdminSettings /></Suspense> : <main>Administrative settings unavailable.</main>}
     <Suspense fallback={null}><COdeNavBar path="/settings" onNavigate={navigate} stickyBottom /></Suspense>
   </>;
   if (path === '/team') return <>
     {admin
       ? <main>My Team is available only to contestant teams.</main>
-      : import.meta.env.DEV
+      : AVAILABLE
         ? <Suspense fallback={null}><SharedMyTeam /></Suspense>
         : <main>My Team unavailable until an authorized service is connected.</main>}
     <Suspense fallback={null}><COdeNavBar path="/team" onNavigate={navigate} stickyBottom /></Suspense>
@@ -325,8 +331,8 @@ export default function App() {
   const participant = Boolean(teamId && teamRoute && !isMockRulesAdmin(url.search, import.meta.env.DEV));
   return <>
     {participant && <ParticipantMusic teamId={teamId} cinematicPaused={vsActive || resultActive} />}
-    {participant && import.meta.env.DEV && <TeamVSIntro teamId={teamId} onActiveChange={setVSActive} />}
-    {participant && import.meta.env.DEV && <TeamMatchResult teamId={teamId} onActiveChange={setResultActive} />}
+    {participant && AVAILABLE && <TeamVSIntro teamId={teamId} onActiveChange={setVSActive} />}
+    {participant && AVAILABLE && <TeamMatchResult teamId={teamId} onActiveChange={setResultActive} />}
     <AppRoutes />
   </>;
 }

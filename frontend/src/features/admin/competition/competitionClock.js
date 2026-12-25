@@ -15,11 +15,11 @@ export function competitionClock(state, now, tournament = state.tournament) {
   const session = attempt && ['running', 'paused'].includes(attempt.status) ? attempt : regular;
   if (!session || !['running', 'paused'].includes(session.status)) return null;
   const paused = session.status === 'paused';
-  const countingDown = !paused && now < session.matchStart;
+  const countingDown = paused ? session.introRemainingMs != null : now < session.matchStart;
   const end = countingDown ? session.matchStart : session.endsAt;
   return {
     durationMs: (countingDown ? session.countdownSeconds : session.durationSeconds) * 1000,
-    remainingMs: paused ? session.remainingMs : Math.max(0, end - now),
+    remainingMs: paused ? session.introRemainingMs ?? session.remainingMs : Math.max(0, end - now),
     paused,
   };
 }

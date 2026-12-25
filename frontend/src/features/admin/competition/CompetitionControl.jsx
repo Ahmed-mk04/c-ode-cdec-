@@ -10,6 +10,7 @@ import { formatClock } from '../../arena-editor/scoring';
 import { OFFICIAL_RANKING_VERSION } from '../../leaderboard-c-ode/sharedStandings';
 import { tournamentAdapter } from '../sharedMock';
 import { unresolvedTies } from '../tournament/suddenDeath';
+import { wording } from '../../../live/mode.js';
 
 const stages = [
   ['preparation', 'Preparation'],
@@ -59,7 +60,8 @@ export default function CompetitionControl({ adapter, teams, challenges, tournam
     !tournament?.bracket;
   const configuredHours = Math.floor((state.phaseOneDurationMinutes || 120) / 60);
   const configuredMinutes = (state.phaseOneDurationMinutes || 120) % 60;
-  const runningMatch = state.phase === 'knockout' && active && (session.status === 'paused' || now >= session.matchStart);
+  const activeMatch = state.phase === 'knockout' && active;
+  const runningMatch = activeMatch && session.introRemainingMs == null && (session.status === 'paused' || now >= session.matchStart);
   const nextStage = TOURNAMENT_STAGES[nextIndex];
   const stageConfig = nextStage ? tournament?.configs[nextIndex] : null;
   const stageChallenges = nextStage
@@ -77,11 +79,11 @@ export default function CompetitionControl({ adapter, teams, challenges, tournam
     try { await action(); setRevision((value) => value + 1); onChange(); setError(''); setNotice(message); setDialog(null); }
     catch (err) { setError(err.message); setDialog(null); }
   };
-  const transition = (action, title, description) => setDialog({ title, description, action: () => adapter.transition(action, { shared: unified, participantOpening: unified }), confirmLabel: 'Confirm mock action' });
+  const transition = (action, title, description) => setDialog({ title, description, action: () => adapter.transition(action, { shared: unified, participantOpening: unified }), confirmLabel: wording('Confirm mock action', 'Confirm') });
   const primary = (text, action, disabled = false) => <button type="button" className="adm-button adm-button--primary cc-primary" disabled={disabled} onClick={action}>{text}<ArrowRight size={15} /></button>;
-  const confirm = (title, action) => setDialog({ title, description: 'This changes only the shared development mock.', action, confirmLabel: 'Confirm mock action' });
+  const confirm = (title, action) => setDialog({ title, description: wording('This changes only the shared development mock.', 'This applies immediately to every team.'), action, confirmLabel: wording('Confirm mock action', 'Confirm') });
   return <section className="cc-page">
-    <header className="cc-heading"><div><p>COMMAND // COMPETITION</p><h1>Competition Control</h1><span>Mission command · session-only simulation</span></div><span className="cc-mock"><span /> MOCK SYSTEM</span></header>
+    <header className="cc-heading"><div><p>COMMAND // COMPETITION</p><h1>Competition Control</h1><span>Mission command · {wording('session-only simulation', 'live competition')}</span></div><span className="cc-mock"><span /> {wording('MOCK SYSTEM', 'LIVE SYSTEM')}</span></header>
     {!unified && <div className="cc-command-actions" role="group" aria-label="Tournament mock source">
       <button type="button" className="adm-button" aria-pressed={state.tournamentMode === 'shared'} onClick={() => perform(() => adapter.setTournamentMode('shared'))}>Shared tournament</button>
       <button type="button" className="adm-button" aria-pressed={state.tournamentMode === 'demo'} onClick={() => perform(() => adapter.setTournamentMode('demo'))}>Isolated demo tournament</button>
@@ -93,7 +95,7 @@ export default function CompetitionControl({ adapter, teams, challenges, tournam
         title: 'Reset competition?',
         description: 'This permanently erases competition progress: scores, submissions, adjustments, solved states, wave unlocks, brackets, results, timers, presentations and contestant code drafts. Teams, challenges, tests, duration settings, scoring configuration, rules and audit history are preserved.',
         confirmLabel: 'Reset competition',
-        action: () => adapter.resetCompetition(),
+        action: async () => { await adapter.resetCompetition(); },
       })}>Reset Competition</button>
     </div>}
     {unified && <section className="cc-panel cc-duration-panel" aria-label="Phase One duration">
@@ -121,7 +123,7 @@ export default function CompetitionControl({ adapter, teams, challenges, tournam
         <label>Sudden Death Duration (minutes) <input type="number" min="1" step="1" value={deathMinutes === '' ? tournament?.suddenDeathDurationMinutes ?? 5 : deathMinutes} disabled={Boolean(deathActive)} onChange={(event) => setDeathMinutes(event.target.value)} /></label>
         <button type="button" className="adm-button" disabled={Boolean(deathActive)} onClick={() => perform(() => tournamentAdapter.setSuddenDeathDuration(Number(deathMinutes === '' ? tournament?.suddenDeathDurationMinutes ?? 5 : deathMinutes)), 'Sudden Death duration saved.')}>Save Sudden Death duration</button>
       </div>
-      <p>First Accepted in official acceptance order wins. No points, penalties or decay. Verdicts use the existing simulated judge.</p>
+      <p>First Accepted in official acceptance order wins. No points, penalties or decay. Verdicts use the {wording('existing simulated', 'official')} judge.</p>
       {tiedMatches.length > 0 && <p>SUDDEN DEATH REQUIRED · {tiedMatches.join(', ')}</p>}
       {deathActive ? <div className="cc-command-actions">
         <span role="timer">{formatClock(deathAttempt.status === 'paused' ? deathAttempt.remainingMs : Math.max(0, deathAttempt.endsAt - now))}</span>
@@ -136,23 +138,23 @@ export default function CompetitionControl({ adapter, teams, challenges, tournam
     </section>}
     <div className="cc-overview">
       <section className="cc-hero">
-        <div className="cc-hero-top"><span><Radio size={15} /> COMPETITION STATUS</span><span className={`cc-phase-tag ${state.phase === 'phase-one' ? 'is-active' : ''}`}><i /> {state.phase === 'phase-one' ? 'ACTIVE · MOCK' : 'SIMULATION'}</span></div>
+        <div className="cc-hero-top"><span><Radio size={15} /> COMPETITION STATUS</span><span className={`cc-phase-tag ${state.phase === 'phase-one' ? 'is-active' : ''}`}><i /> {state.phase === 'phase-one' ? wording('ACTIVE · MOCK', 'ACTIVE') : wording('SIMULATION', 'OFFICIAL')}</span></div>
         <h2>{phaseLabel(state.phase)}</h2>
         {unified && state.phase === 'knockout' && <p>{session ? `Stage ${session.index + 1} · ${TOURNAMENT_STAGES[session.index].name}` : 'No active tournament stage'}</p>}
-        <p>Shared local mock state · no live commands</p>
+        <p>{wording('Shared local mock state · no live commands', 'Shared competition state · live commands')}</p>
         <div className="cc-countdown">{clock ? <div><span>COMPETITION COUNTDOWN</span><strong role="timer" aria-label={clock.paused ? 'Competition countdown paused' : 'Competition countdown'}>{formatClock(clock.remainingMs)}</strong></div> : <div><span>COMPETITION COUNTDOWN</span></div>}
-          {unified && (state.phase === 'phase-one' || state.phase === 'phase-one-paused' || runningMatch)
-            ? <button type="button" className="adm-button" onClick={() => runningMatch
+          {unified && (state.phase === 'phase-one' || state.phase === 'phase-one-paused' || activeMatch)
+            ? <button type="button" className="adm-button" onClick={() => activeMatch
               ? confirm(clock.paused ? 'Resume stage?' : 'Pause stage?', () => clock.paused ? adapter.resumeTournamentStage(true) : adapter.pauseTournamentStage(true))
-              : transition(state.phase === 'phase-one-paused' ? 'resume' : 'pause', state.phase === 'phase-one-paused' ? 'Resume Phase One?' : 'Pause Phase One?', 'This updates the shared mock countdown.')}>{clock?.paused || state.phase === 'phase-one-paused' ? 'Resume' : 'Pause'}</button>
+              : transition(state.phase === 'phase-one-paused' ? 'resume' : 'pause', state.phase === 'phase-one-paused' ? 'Resume Phase One?' : 'Pause Phase One?', wording('This updates the shared mock countdown.', 'This updates the shared countdown.'))}>{clock?.paused || state.phase === 'phase-one-paused' ? 'Resume' : 'Pause'}</button>
             : <Clock3 size={27} />}</div>
         <div className="cc-progress-heading"><span>TIME PROGRESS</span><span>{clock ? `${elapsedPercent}%${clock.paused ? ' · PAUSED' : ''}` : 'INACTIVE'}</span></div>
         <div className="cc-progress" aria-label={clock ? `Elapsed time: ${elapsedPercent}%` : 'Time progress unavailable'}><span style={{ width: `${elapsedPercent}%` }} /></div>
-        <p className="cc-time-note">Mock timing only. Competition Control owns the phase transitions.</p>
+        <p className="cc-time-note">{wording('Mock timing only. ', '')}Competition Control owns the phase transitions.</p>
       </section>
       <section className="cc-command"><div className="cc-section-title"><span><ShieldCheck size={17} /></span><div><h2>Mission controls</h2><p>Available for the current state</p></div></div>
         {unified ? <div className="cc-command-content">
-          {state.phase === 'preparation' && primary('Start Phase One', () => transition('startPhaseOne', 'Start Phase One?', 'Start the shared mock countdown.'))}
+          {state.phase === 'preparation' && primary('Start Phase One', () => transition('startPhaseOne', 'Start Phase One?', wording('Start the shared mock countdown.', 'Start the shared countdown.')))}
           {(state.phase === 'phase-one' || state.phase === 'phase-one-paused') && primary('End Phase One', () => transition('endPhaseOne', 'End Phase One?', 'Close Phase One case access.'))}
           {state.phase === 'phase-one-ended' && <div className="cc-command-actions">
             {!state.confirmedPhaseOneRankings && primary('Confirm Phase One rankings', () => confirm('Confirm Phase One rankings?', () => adapter.confirmPhaseOneRankings()))}
@@ -193,6 +195,6 @@ export default function CompetitionControl({ adapter, teams, challenges, tournam
         </div><p>Music policy: {state.participantMusicMuted ? 'Muted globally' : 'Allowed, subject to team mute'}. Participant soundtrack: Detective Conan theme (`/audio/conan-theme.mp3`).</p>
       </section> : <section className="cc-panel"><div className="cc-panel-head"><div><p>MISSION SEQUENCE</p><h2>Competition lifecycle</h2></div><span>SIMULATED</span></div><ol className="cc-timeline">{stages.map(([id, name], index) => <li key={id} className={index === currentStage ? 'is-current' : index < currentStage ? 'is-complete' : ''}><span className="cc-step-dot">{index < currentStage ? '✓' : String(index + 1).padStart(2, '0')}</span><div><strong>{name}</strong><small>{index === currentStage ? 'CURRENT PHASE' : index < currentStage ? 'COMPLETED' : 'UPCOMING'}</small></div></li>)}</ol></section>}
     </div>
-    {dialog && <ConfirmDialog title={dialog.title} description={dialog.description} confirmLabel={dialog.confirmLabel} note="Local simulation only. No commands are sent to devices." onClose={() => setDialog(null)} onConfirm={() => perform(dialog.action)} />}
+    {dialog && <ConfirmDialog title={dialog.title} description={dialog.description} confirmLabel={dialog.confirmLabel} note={wording('Local simulation only. No commands are sent to devices.', 'This action applies immediately to the competition.')} onClose={() => setDialog(null)} onConfirm={() => perform(dialog.action)} />}
   </section>;
 }

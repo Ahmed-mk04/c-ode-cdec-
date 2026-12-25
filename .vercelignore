@@ -1,0 +1,13 @@
+# Never upload secrets, local data or documents to the hosting service.
+.env
+.env.*
+**/.env
+**/.env.*
+**/node_modules
+backend/.data
+docs
+tests
+archive
+C-ODE_Intro_Kit
+C-ODE_Leaderboard_Kit
+judge

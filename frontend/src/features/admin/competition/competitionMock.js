@@ -1,4 +1,4 @@
-import { rewardAt } from '../../arena-editor/scoring.js';
+import { pausedBetween, rewardAt } from '../../arena-editor/scoring.js';
 import { submitSolution } from '../../arena-editor/simulation.js';
 import { assignedStageChallenges, MOCK_MATCH_INTRO_SECONDS, TOURNAMENT_STAGES } from '../tournament/tournamentSchedule.js';
 import { resolveWave } from '../challenges/waveAssignment.js';
@@ -72,7 +72,9 @@ export function filterSubmissions(submissions, { query = '', verdict = 'all', la
       : String(a[sort] ?? '').localeCompare(String(b[sort] ?? ''), undefined, { numeric: true }));
 }
 
-export function createCompetitionMock({ teams = [], now = () => Date.now(), actor = 'Preview administrator', tournament = null, demoTournament = null, resetTournament = null, resetDrafts = () => {}, getChallenges = () => [], getEligibleTeamIds = () => teams.filter((team) => team.account !== 'Disabled').map((team) => team.id), storage = null, storageKey = 'code-competition-scores-v1', contextStorageKey = 'code-competition-context-v1', tournamentMode = 'demo', random = Math.random, competitionId = 'competition' } = {}) {
+export function createCompetitionMock({ teams = [], now = () => Date.now(), actor = 'Preview administrator', tournament = null, demoTournament = null, resetTournament = null, resetDrafts = () => {}, getChallenges = () => [], getEligibleTeamIds = () => teams.filter((team) => team.account !== 'Disabled').map((team) => team.id), storage = null, storageKey = 'code-competition-scores-v1', contextStorageKey = 'code-competition-context-v1', tournamentMode = 'demo', random = Math.random, competitionId = 'competition', judgeSubmission = submitSolution } = {}) {
+  // The server passes `judgeSubmission: null`: only the real judge may settle.
+  const simulated = Boolean(judgeSubmission);
   let state = {
     phase: 'preparation', phaseOneDurationMinutes: 120, phaseOneClock: null, participantOpeningAt: null, participantMusicMuted: true, scoring: null, profiles: [],
     tournamentMode, competitionId, confirmedPhaseOneRankings: null, phaseOneDraws: [], presentation: { kind: null, completed: false, stageIndex: null, audioMuted: false, program: null, matchId: null, black: false, ceremonyStage: 'standby', sequence: 0, ready: true },
@@ -362,8 +364,10 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
         state.phaseOneClock = { ...clock, endsAt: null, remainingMs: Math.max(0, clock.endsAt - now()) };
         state.phaseOneClock.pausedAt = now();
       } else if (action === 'resume' && clock) {
+        const pausedMs = Math.max(0, now() - (clock.pausedAt ?? now()));
         state.phaseOneClock = { ...clock, endsAt: now() + clock.remainingMs, remainingMs: null,
-          pausedDurationMs: (clock.pausedDurationMs ?? 0) + Math.max(0, now() - (clock.pausedAt ?? now())) };
+          pausedDurationMs: (clock.pausedDurationMs ?? 0) + pausedMs,
+          pauses: [...(clock.pauses ?? []), { at: clock.pausedAt ?? now(), durationMs: pausedMs }] };
         delete state.phaseOneClock.pausedAt;
       } else if (action === 'endPhaseOne') {
         state.phaseOneClock = null;
@@ -519,6 +523,8 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
       }
       state.pendingSubmissions.push({ id, teamId, challengeId, phase, matchId, attemptId,
         stageIndex: ['knockout', 'sudden-death'].includes(phase) ? session.index : null, at,
+        // Phase One drops its clock when it ends, but accepted work settles later.
+        ...(phase === 'phase-one' && state.phaseOneClock?.pauses ? { pauses: clone(state.phaseOneClock.pauses) } : {}),
         ...(context ? clone({ problem: context.problem, scoring: context.scoring, stage: context.stage,
           teamName: context.teamName, challengeTitle: context.challengeTitle }) : {}),
         ...(phase === 'sudden-death' ? { scoring: { ...SUDDEN_DEATH_SCORING } } : {}),
@@ -526,8 +532,8 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
         ...(typeof code === 'string' ? { code } : {}), ...(typeof language === 'string' ? { language } : {}),
         ...(customInput !== undefined ? { customInput } : {}) });
     },
-    needsRecovery: () => reconciliationDirty || state.pendingSubmissions.some((item) =>
-      item.problem && item.status === 'pending'),
+    needsRecovery: () => reconciliationDirty || (simulated && state.pendingSubmissions.some((item) =>
+      item.problem && item.status === 'pending')),
     recoverSubmissions() {
       for (const pending of [...state.pendingSubmissions].sort((a, b) => a.acceptanceSequence - b.acceptanceSequence)) {
         if (pending.status === 'requires-reconciliation' || pending.judged) continue;
@@ -561,7 +567,7 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
       return clone(state.submissions.find((entry) => entry.requestId === id) ?? { status: 'pending', requestId: id });
     },
     // Simulation-only integration point for future judging events.
-    recordVerdict({ teamId, challengeId, phase, verdict, scoring, language = '', code = '', stderr, customInput, stageIndex, duration = null, memory = null, publicTests = null, hiddenTests = null, passed = null, total = null, stage = null, matchId = null, attemptId = null, teamName = '', challengeTitle = '', practice = false, at = now(), requestId = null }) {
+    recordVerdict({ teamId, challengeId, phase, verdict, scoring, language = '', code = '', stderr, customInput, stageIndex, duration = null, memory = null, publicTests = null, hiddenTests = null, passed = null, total = null, stage = null, matchId = null, attemptId = null, teamName = '', challengeTitle = '', practice = false, at = now(), requestId = null, pauses = null }) {
       const team = getTeam(teamId);
       if (requestId && state.submissions.some((entry) => entry.requestId === requestId)) return clone(state.submissions.find((entry) => entry.requestId === requestId));
       const suddenDeath = phase === 'sudden-death';
@@ -607,13 +613,11 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
           entry.phase === phase && (phase !== 'knockout' || entry.matchId === decayMatchId) && entry.type === 'award');
       const newlyAccepted = !suddenDeath && verdict === 'accepted' && !alreadyAwarded;
       const session = phase === 'knockout' && decayMatchId ? tournament?.snapshot().sessions.at(-1) : null;
-      const pausedDurationMs = phase === 'knockout'
-        ? (session?.pausedDurationMs ?? 0) + (session?.status === 'paused' ? Math.max(0, now() - (session.pausedAt ?? now())) : 0)
-        : (state.phaseOneClock?.pausedDurationMs ?? 0) +
-          (state.phase === 'phase-one-paused' ? Math.max(0, now() - (state.phaseOneClock?.pausedAt ?? now())) : 0);
       const penalizedVerdict = !suddenDeath && penalized.has(verdict);
       if (newlyAccepted) {
         const firstAcceptedAt = state.firstAccepted[challengeKey] ?? null;
+        const pausedDurationMs = pausedBetween(phase === 'knockout' ? session
+          : state.phaseOneClock ?? (pauses && { pauses }), firstAcceptedAt, at);
         if (firstAcceptedAt !== null && at < firstAcceptedAt) throw new Error('Submission timestamp precedes the recorded first acceptance.');
         amount = rewardAt({ ...scoring, decayIntervalSeconds: scoring.decayInterval, firstAcceptedAt, pausedDurationMs }, at).points;
       } else if (penalizedVerdict) {
@@ -645,7 +649,7 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
          passed: nonnegativeInteger(passed) ? passed : null, total: nonnegativeInteger(total) ? total : null, requestId,
          ...(requestId && state.pendingSubmissions.find((entry) => entry.id === requestId)?.acceptanceSequence !== undefined
            ? { acceptanceSequence: state.pendingSubmissions.find((entry) => entry.id === requestId).acceptanceSequence } : {}),
-         simulated: true,
+         simulated,
       };
       state.submissions.unshift(record);
       if (amount !== 0) {
@@ -653,7 +657,7 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
         if (phase === 'knockout' && requestId) transaction.stageIndex = state.pendingSubmissions.find((entry) => entry.id === requestId)?.stageIndex;
         state.transactions.unshift({ ...transaction, actor, type: verdict === 'accepted' ? 'award' : 'penalty' });
       }
-      audit('Simulated submission', challengeId, before, team.points, verdict);
+      audit(simulated ? 'Simulated submission' : 'Submission judged', challengeId, before, team.points, verdict);
       return clone(record);
     },
   };
@@ -666,8 +670,8 @@ export function createCompetitionMock({ teams = [], now = () => Date.now(), acto
     return applyVerdict(submission);
   };
   function judge(item) {
-    if (item.judged) return;
-    const result = submitSolution(item);
+    if (item.judged || !simulated) return;
+    const result = judgeSubmission(item);
     const publicTests = result.publicTests.map(({ name, passed }) => ({ name, passed }));
     const total = result.total - publicTests.length;
     item.judged = { ...result, publicTests, hiddenTests: total ? {

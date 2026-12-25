@@ -22,6 +22,7 @@ import "../arena-layout/arena.css";
 import "./editor.css";
 import "./directory.css";
 import "./sharedArena.css";
+import { LIVE } from "../../live/mode.js";
 
 const languages = { python: "Python 3", c: "C", cpp: "C++" };
 const fontSizes = [12, 13, 14, 15, 16, 18, 20, 22, 24];
@@ -39,7 +40,7 @@ function EditorFontSize({ value, onChange }) {
 }
 
 function metricsLine(result) {
-  return `${result.duration.toFixed(2)} s · ${result.memory} MB · simulated`;
+  return `${result.duration.toFixed(2)} s · ${result.memory} MB${LIVE ? "" : " · simulated"}`;
 }
 
 function runEntries(result) {
@@ -60,7 +61,7 @@ function submitEntries(result) {
   ];
 }
 
-function SolutionWorkspace({ data, teamKey, caseState, onCaseChange, fontSize, setFontSize, workspace, now, submissionGate, submitting, cooldownUntil, onSubmissionState, onSimulatedVerdict, submissionOpen }) {
+function SolutionWorkspace({ data, teamKey, caseState, onCaseChange, fontSize, setFontSize, workspace, now, submissionGate, submitting, cooldownUntil, onSubmissionState, onSimulatedVerdict, onPublicRun, submissionOpen }) {
   const { layout, change, reveal } = workspace;
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
     Object.entries(data.starterCode).map(([id, text]) => [id, loadDraft(data.id, id, text, teamKey)])
@@ -149,7 +150,19 @@ function SolutionWorkspace({ data, teamKey, caseState, onCaseChange, fontSize, s
     setPhase("Running public tests…");
     await wait(240);
     if (token.current !== runId) return;
-    const result = runPublicTests({ problem: data, language, code });
+    let result;
+    try {
+      result = onPublicRun
+        ? await onPublicRun(data, language, code, () => token.current === runId)
+        : runPublicTests({ problem: data, language, code });
+    } catch (error) {
+      if (token.current !== runId) return;
+      setPhase(null);
+      setStatus("idle");
+      append([{ kind: "stderr", text: error.message }], { runError: error.message });
+      return;
+    }
+    if (token.current !== runId || !result) return;
     setPhase(null);
     setStatus("idle");
     if (revision.current === runRevision && isChallengeUnlocked(data, Date.now())) {
@@ -247,7 +260,7 @@ function SolutionWorkspace({ data, teamKey, caseState, onCaseChange, fontSize, s
   );
 }
 
-export default function ArenaEditor({ sharedWaves = null, sharedCompetition, teamKey = null, admin = null, onSimulatedVerdict, onOfficialRequestOpen, matchScoreboard = null, practice = false }) {
+export default function ArenaEditor({ sharedWaves = null, sharedCompetition, teamKey = null, admin = null, onSimulatedVerdict, onPublicRun, onOfficialRequestOpen, matchScoreboard = null, practice = false }) {
   const workspace = useWorkspaceLayout();
   const [fontSize, setFontSize] = useState(14);
   const currentWaves = sharedWaves ?? waves;
@@ -314,9 +327,7 @@ export default function ArenaEditor({ sharedWaves = null, sharedCompetition, tea
     ...wave,
     cases: wave.cases.map((item) => ({
       ...item, firstAcceptedAt: onSimulatedVerdict ? item.firstAcceptedAt : states[item.id]?.firstAcceptedAt ?? null,
-      pausedDurationMs: item.phase === 'knockout'
-        ? sharedCompetition?.tournament?.sessions?.at(-1)?.pausedDurationMs ?? 0
-        : sharedCompetition?.phaseOneClock?.pausedDurationMs ?? 0,
+      pausedDurationMs: item.pausedDurationMs ?? 0,
     })),
   }));
   const scoredChallenges = scoredWaves.flatMap((wave) => wave.cases);
@@ -396,8 +407,8 @@ export default function ArenaEditor({ sharedWaves = null, sharedCompetition, tea
         onCaseChange={(patch) => updateCase(problem.id, patch)} fontSize={fontSize}
         setFontSize={setFontSize} workspace={workspace} now={now}
         submissionGate={submissionGate} submitting={submissionState.pending}
-         cooldownUntil={submissionState.until} onSubmissionState={onSubmissionState} onSimulatedVerdict={onSimulatedVerdict} submissionOpen={submissionOpen} />}
-      {!problem && <div className="ae-empty-shared">No cases are open in this development preview. Open Case Directory to view waves.</div>}
+         cooldownUntil={submissionState.until} onSubmissionState={onSubmissionState} onSimulatedVerdict={onSimulatedVerdict} onPublicRun={onPublicRun} submissionOpen={submissionOpen} />}
+      {!problem && <div className="ae-empty-shared">No cases are open{LIVE ? "" : " in this development preview"}. Open Case Directory to view waves.</div>}
     </main>
   );
 }

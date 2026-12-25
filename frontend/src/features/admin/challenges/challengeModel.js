@@ -1,6 +1,7 @@
 import { generateStarter, LANGUAGES, TYPES, validIdentifier } from './languages.js';
 import { TOURNAMENT_STAGES, resolveTournamentStage } from '../tournament/tournamentSchedule.js';
 import { resolveWave } from './waveAssignment.js';
+import { isCollectionType, isNumericType, matchesType } from './valueTypes.js';
 
 const clone = (value) => structuredClone(value);
 const text = (value) => typeof value === 'string' && value.trim().length > 0;
@@ -14,9 +15,7 @@ export const emptyChallenge = () => ({
   scoring: { initialPoints: 100, decayInterval: 300, decayAmount: 10, minimumPoints: 10, wrongPenalty: 0 },
   status: 'draft',
 });
-const checkValue = (value, type) => type === 'integer' ? Number.isSafeInteger(value)
-  : type === 'string' ? typeof value === 'string'
-    : type === 'boolean' ? typeof value === 'boolean' : false;
+const checkValue = matchesType;
 
 export function normalizeChallengeAssignment(challenge, waves, { allowUnassigned = false } = {}) {
   if (challenge.phase === 'sudden-death') {
@@ -69,8 +68,8 @@ export function validateChallenge(c, existing = [], excludeId = '', { allowUnass
     });
   }
   if (!['exact', 'unordered', 'numeric-tolerance'].includes(c.comparison?.mode)) errors.push('Select a valid output comparator.');
-  if (c.comparison?.mode === 'unordered') errors.push('Unordered comparison requires a supported collection return type; collections are not yet supported.');
-  if (c.comparison?.mode === 'numeric-tolerance' && (fn?.returnType !== 'integer' || typeof c.comparison.tolerance !== 'number' || !Number.isFinite(c.comparison.tolerance) || c.comparison.tolerance < 0)) errors.push('Numeric tolerance requires an integer return and a non-negative finite tolerance.');
+  if (c.comparison?.mode === 'unordered' && !isCollectionType(fn?.returnType)) errors.push('Unordered comparison requires a supported collection return type.');
+  if (c.comparison?.mode === 'numeric-tolerance' && (!isNumericType(fn?.returnType) || typeof c.comparison.tolerance !== 'number' || !Number.isFinite(c.comparison.tolerance) || c.comparison.tolerance < 0)) errors.push('Numeric tolerance requires a numeric return and a non-negative finite tolerance.');
   const s = c.phase === 'sudden-death' ? normalizeChallengeAssignment(c).scoring : c.scoring;
   if (!s || !['initialPoints', 'decayInterval', 'decayAmount', 'minimumPoints', 'wrongPenalty'].every((key) => Number.isSafeInteger(s[key]) && s[key] >= 0) || s.decayInterval === 0 || s.minimumPoints > s.initialPoints) errors.push('Scoring requires non-negative integers, a positive decay interval, and minimum points no greater than initial points.');
   return errors;
@@ -92,7 +91,7 @@ export function publishedChallengeProjection(c) {
     phase: c.phase ?? null, waveId: c.waveId ?? null, wave: c.wave ?? '', tournamentStage: c.tournamentStage ?? null,
     statement: c.statement, constraints: c.constraints,
     examples: (c.examples || []).map(({ input, output, explanation }) => ({ input, output, explanation })),
-    publicTests: (c.publicTests || []).map(({ args, expected }) => ({ args: clone(args), expected })),
+    publicTests: (c.publicTests || []).map(({ args, expected }) => ({ args: clone(args), expected: clone(expected) })),
     function: { name: c.function.name, parameters: c.function.parameters.map(({ name, type }) => ({ name, type })), returnType: c.function.returnType },
     templates: Object.fromEntries(['python', 'c', 'cpp'].filter((key) => typeof c.templates?.[key] === 'string').map((key) => [key, c.templates[key]])),
     scoring: {

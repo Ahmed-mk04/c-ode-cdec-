@@ -23,7 +23,7 @@ export function MatchInspector({ match, canConfirm, onClose, onConfirm, official
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
   const [pending, setPending] = useState(false);
-  return <Modal title={`Match ${match.id}`} onClose={onClose}><form onSubmit={(event) => { event.preventDefault(); try { onConfirm([home.trim() ? Number(home) : NaN, away.trim() ? Number(away) : NaN]); } catch (err) { setError(err.message); } }}><div className="adm-modal__body"><p>{match.home.team?.name || 'Awaiting qualification'} vs {match.away.team?.name || 'Awaiting qualification'}</p><p>Status: {match.status === 'finished' ? `Confirmed · ${match.home.score} – ${match.away.score}` : 'Upcoming or in progress'}</p>
+  return <Modal title={`Match ${match.id}`} onClose={onClose}><form onSubmit={async (event) => { event.preventDefault(); try { await onConfirm([home.trim() ? Number(home) : NaN, away.trim() ? Number(away) : NaN]); } catch (err) { setError(err.message); } }}><div className="adm-modal__body"><p>{match.home.team?.name || 'Awaiting qualification'} vs {match.away.team?.name || 'Awaiting qualification'}</p><p>Status: {match.status === 'finished' ? `Confirmed · ${match.home.score} – ${match.away.score}` : 'Upcoming or in progress'}</p>
     {officialScores && <p>Official match score: {officialScores[0]} – {officialScores[1]}</p>}
     {outcome?.status === 'TIE_BREAKER_REQUIRED' && <p role="status">SUDDEN DEATH REQUIRED — no team advances until a valid Accepted submission resolves the tie.</p>}
     {match.status === 'finished' && <p>Winner: {match.qualified?.name} · Loser: {match.loser?.name}</p>}

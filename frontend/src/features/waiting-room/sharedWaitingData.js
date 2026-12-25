@@ -2,6 +2,7 @@ import { competitionPhaseLabel, teamTournamentRecord } from '../my-team/sharedTe
 import { teamMatchContext, teamMatchWindow } from '../admin/tournament/teamMatchContext.js';
 import { formatClock } from '../arena-editor/scoring.js';
 import { participantMusicAllowed } from '../admin/competition/competitionMock.js';
+import { LIVE, wording } from '../../live/mode.js';
 
 export const MATCH_RESULT_MS = 10000;
 
@@ -40,9 +41,9 @@ export function sharedWaitingData({ competition, tournament, team, roster, now }
   const officialAccess = enabled && (window === 'running' || (phaseOne && competition.waves.some((wave) => wave.unlocked)));
   const remaining = window === 'intro' ? session.matchStart - now
     : window === 'running' ? session.endsAt - now
-    : window === 'paused' ? session.remainingMs : null;
+    : window === 'paused' ? session.introRemainingMs ?? session.remainingMs : null;
   return {
-    state, mock: true,
+    state, mock: !LIVE, shared: true,
     team: { name: team.name, emblem: team.emblem, terminal: team.workstation },
     connection: { Connected: 'connected', Reconnecting: 'reconnecting', Offline: 'disconnected' }[team.connection] ?? 'disconnected',
     connectedTeams: roster.filter(({ connection }) => connection === 'Connected').length,
@@ -55,12 +56,12 @@ export function sharedWaitingData({ competition, tournament, team, roster, now }
       heading: window === 'running' ? 'MATCH IN PROGRESS' : phaseOne ? 'PHASE ONE ACTIVE' : status === 'Awaiting Final' && !paused ? 'AWAITING YOUR FINAL' : undefined,
       message: window === 'running' ? 'Your assigned match is active. Open Arena when ready.'
         : phaseOne ? 'Open Arena to view challenges released for your team.' : undefined,
-      progressLabel: remaining != null ? `${window === 'intro' ? 'MATCH STARTS IN' : 'MATCH TIME REMAINING'} // ${formatClock(remaining)}`
+      progressLabel: remaining != null ? `${window === 'intro' || session.introRemainingMs != null ? 'MATCH STARTS IN' : 'MATCH TIME REMAINING'} // ${formatClock(remaining)}`
         : officialAccess ? 'ARENA AVAILABLE' : undefined,
       items: [
         { label: 'COMPETITION', value: competitionPhaseLabel(competition.phase) },
         { label: 'PARTICIPATION', value: status },
-        { label: 'PARTICIPANT MUSIC', value: participantMusicAllowed(competition, team) ? 'Allowed · no track configured' : 'Muted' },
+        { label: 'PARTICIPANT MUSIC', value: participantMusicAllowed(competition, team) ? wording('Allowed · no track configured', 'Allowed') : 'Muted' },
         ...(next ? [{ label: 'MATCH', value: `${next.round} // ${next.id}` }] : []),
       ],
       opponent: record.opponent,

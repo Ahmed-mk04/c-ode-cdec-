@@ -12,6 +12,7 @@ import { unresolvedTies } from '../admin/tournament/suddenDeath';
 import '../admin/Admin.css';
 import '../admin/tournament/tournamentControl.css';
 import './sharedBracket.css';
+import { AVAILABLE, SIMULATION, wording } from '../../live/mode.js';
 
 export default function SharedBracket() {
   const [, refresh] = useState(0);
@@ -26,9 +27,9 @@ export default function SharedBracket() {
     window.addEventListener('popstate', sync);
     return () => { unsubscribe.forEach((fn) => fn()); window.removeEventListener('popstate', sync); };
   }, []);
-  if (!import.meta.env.DEV) return <main>Bracket unavailable until an authorized tournament source is connected.</main>;
+  if (!AVAILABLE) return <main>Bracket unavailable until an authorized tournament source is connected.</main>;
   const admin = isMockRulesAdmin(search, true);
-  const demo = new URLSearchParams(search).get('demo') === '1';
+  const demo = SIMULATION && new URLSearchParams(search).get('demo') === '1';
   const adapter = demo ? demoTournamentAdapter : tournamentAdapter;
   const state = adapter.snapshot();
   const challenges = demo ? demoChallenges : challengesAdapter.publicList();
@@ -51,17 +52,17 @@ export default function SharedBracket() {
   }
   const canConfirm = admin && match && session && !session.lifecycle && TOURNAMENT_STAGES[session.index].matches.includes(match.id) && match.status !== 'finished' && session.status !== 'paused' && Date.now() >= session.endsAt;
   return <main className="bracket-preview"><div className="bp-wrap">
-    <header className="bp-intro"><div className="bp-top"><img src={logo} alt="C-ODE" /></div><div className="bp-ref"><Fingerprint size={18} /> Investigation board &nbsp; / &nbsp; {demo ? 'Isolated demo' : 'Local mock tournament'}</div><h1>Tournament <span>bracket</span></h1><p>{state.teams.length} teams <i /> 28 case files <i /> 2 finals</p></header>
+    <header className="bp-intro"><div className="bp-top"><img src={logo} alt="C-ODE" /></div><div className="bp-ref"><Fingerprint size={18} /> Investigation board &nbsp; / &nbsp; {demo ? 'Isolated demo' : wording('Local mock tournament', 'Official tournament')}</div><h1>Tournament <span>bracket</span></h1><p>{state.teams.length} teams <i /> 28 case files <i /> 2 finals</p></header>
     {!demo && mockStorageError && <p className="sb-feedback" role="alert">{mockStorageError}</p>}
     {error && <p className="sb-feedback" role="alert">{error}</p>}
     {unresolvedTies(state).length > 0 && <p className="sb-feedback" role="status">SUDDEN DEATH REQUIRED · {unresolvedTies(state).join(', ')}{admin && ' · Start Sudden Death in Competition Control.'}</p>}
-    {admin && !state.bracket && <div className="sb-actions"><button className="adm-button adm-button--primary" type="button" disabled={rankings.length !== 16} onClick={() => { try { adapter.seed(rankings); setError(''); } catch (err) { setError(err.message); } }}>Generate Bracket</button>{rankings.length !== 16 && <span>{legacyRankings ? 'Legacy rankings require explicit re-confirmation in Competition Control before bracket generation.' : '16 eligible teams with confirmed rankings are required.'}</span>}</div>}
+    {admin && !state.bracket && <div className="sb-actions"><button className="adm-button adm-button--primary" type="button" disabled={rankings.length !== 16} onClick={async () => { try { await adapter.seed(rankings); setError(''); } catch (err) { setError(err.message); } }}>Generate Bracket</button>{rankings.length !== 16 && <span>{legacyRankings ? 'Legacy rankings require explicit re-confirmation in Competition Control before bracket generation.' : '16 eligible teams with confirmed rankings are required.'}</span>}</div>}
     <section className="sb-stages" aria-label="Tournament stage configuration">{TOURNAMENT_STAGES.map((stage, index) => <div key={stage.name}>
       <span>Stage {index + 1} · {stage.name}</span>
       <small> {assignedStageChallenges(index, challenges, state.configs[index]).map((challenge) => challenge.title).join(', ') || 'No published challenges assigned'}</small>
     </div>)}</section>
     <p>Knockout Round Duration: {state.knockoutRoundDurationMinutes ? `${state.knockoutRoundDurationMinutes} minutes for each stage` : 'Configure in Competition Control'}</p>
     {state.bracket ? <BracketBoard draw={state.bracket} roster={state.teams} onMatchSelect={(selected) => setMatchId(selected.id)} /> : <p className="sb-empty">{demo ? 'Generate the isolated demonstration bracket.' : 'The bracket is unavailable until 16 eligible Phase One rankings are confirmed and the bracket is generated.'}</p>}
-    {match && <MatchInspector key={match.id} match={match} outcome={outcome} canConfirm={canConfirm} onClose={closeMatch} officialScores={outcome?.scores ?? officialScores} scoreError={scoreError} onAdjust={admin && !demo && matchSession && matchSession.status !== 'ended' && matchStage === session?.index && match.status !== 'finished' ? (teamId, amount, reason) => competitionAdapter.adjustMatch(match.id, teamId, amount, reason) : null} onConfirm={(scores) => { adapter.confirmResult(match.id, scores); setMatchId(null); }} />}
+    {match && <MatchInspector key={match.id} match={match} outcome={outcome} canConfirm={canConfirm} onClose={closeMatch} officialScores={outcome?.scores ?? officialScores} scoreError={scoreError} onAdjust={admin && !demo && matchSession && matchSession.status !== 'ended' && matchStage === session?.index && match.status !== 'finished' ? (teamId, amount, reason) => competitionAdapter.adjustMatch(match.id, teamId, amount, reason) : null} onConfirm={async (scores) => { await adapter.confirmResult(match.id, scores); setMatchId(null); }} />}
   </div></main>;
 }

@@ -63,7 +63,7 @@ export default function WaitingRoom({ data, actions = {} }) {
   const footerNote = completed ? 'COMPETITION RECORD // READ ONLY' : state === 'COMPETITION_PAUSED' ? 'RESUMPTION // AWAITING COMMAND' : `${timeLabel} // ${startTime || 'NOT ANNOUNCED'}`;
   const connectionLabel = connected ? 'SECURE CHANNEL // ACTIVE DISPLAY' : connection === 'connecting' ? 'DISPLAY // CONNECTING TO CONTROL' : connection === 'reconnecting' ? 'DISPLAY // RECONNECTING TO CONTROL' : 'DISPLAY // CONNECTION INTERRUPTED';
 
-  return <main className={`wr${state === 'ELIMINATED' ? ' wr--terminated' : ''}${data.mock ? ' wr--shared' : ''}`} data-state={state}>
+  return <main className={`wr${state === 'ELIMINATED' ? ' wr--terminated' : ''}${data.mock || data.shared ? ' wr--shared' : ''}`} data-state={state}>
     <div className="wr__wrap">
       <header className="wr-header">
         <div className="wr-header__brand"><img src={logo} alt="C-ODE" /><span className="wr-header__divider" /><div><strong>OPERATION CONTROL</strong><small>{data.mock ? 'DEVELOPMENT MOCK // TEAM TERMINAL' : 'CLASSIFIED // TEAM TERMINAL'}</small></div></div>

@@ -2,15 +2,16 @@ import { useState } from "react";
 import { ChevronDown, Circle, CircleCheck, CircleX, Gavel, ListChecks, LoaderCircle, TriangleAlert } from "lucide-react";
 import { PanelButton } from "./EditorWorkspace";
 import { verdictLabels } from "./simulation";
+import { wording } from "../../live/mode.js";
 
 function Judgment({ judgment, error }) {
   if (error) return <p className="ae-line ae-line-err" role="alert">{error}</p>;
-  if (!judgment) return <p className="ae-empty">Submit to see a simulated verdict.</p>;
+  if (!judgment) return <p className="ae-empty">{wording("Submit to see a simulated verdict.", "Submit to see the official verdict.")}</p>;
   const Icon = judgment.verdict === "accepted" ? CircleCheck : TriangleAlert;
   return <>
     <div className="ae-verdict" role="status" data-verdict={judgment.verdict}><Icon aria-hidden="true" />{verdictLabels[judgment.verdict]}</div>
-    <div className="ae-metrics"><span>Simulated evaluation — no code executed</span><span>{judgment.duration.toFixed(2)} s</span><span>{judgment.memory} MB</span>
-      {Number.isFinite(judgment.scoreDelta) && <span>{judgment.scoreDelta > 0 ? "+" : ""}{judgment.scoreDelta} PTS · mock team score</span>}
+    <div className="ae-metrics"><span>{wording("Simulated evaluation — no code executed", "Official evaluation")}</span><span>{judgment.duration.toFixed(2)} s</span><span>{judgment.memory} MB</span>
+      {Number.isFinite(judgment.scoreDelta) && <span>{judgment.scoreDelta > 0 ? "+" : ""}{judgment.scoreDelta} PTS{wording(" · mock team score", "")}</span>}
     </div>
     {judgment.stderr && <pre className="ae-line ae-line-err">{judgment.stderr}</pre>}
   </>;
@@ -34,7 +35,7 @@ export function ResultsPanel({ view, onView, publicTests, publicResults, runErro
         <button type="button" aria-pressed={view === "terminal"} onClick={() => onView("terminal")}><ListChecks /><span>Test Results</span></button>
         <button type="button" aria-pressed={view === "judgment"} onClick={() => onView("judgment")}><Gavel /><span>Judgment</span></button>
       </div>
-      <span className="ae-sim">Simulated · no code executed</span>
+      <span className="ae-sim">{wording("Simulated · no code executed", "Real execution")}</span>
       <PanelButton icon={ChevronDown} label="Collapse Results" onClick={onCollapse} />
     </header>
     {view === "terminal" ? <div className="ae-judgment" role="region" aria-label="Public test results">
@@ -50,7 +51,7 @@ export function ResultsPanel({ view, onView, publicTests, publicResults, runErro
         })}
       </div>
       {test ? <div className="ae-result-content">
-        <p className="ae-result-verdict" data-state={selectedState} role="status">{selectedState === "untested" ? "Not run" : selectedState === "running" ? "Running · simulated" : `${result.passed ? "Passed" : "Failed"} · simulated`}</p>
+        <p className="ae-result-verdict" data-state={selectedState} role="status">{selectedState === "untested" ? "Not run" : selectedState === "running" ? wording("Running · simulated", "Running") : `${result.passed ? "Passed" : "Failed"}${wording(" · simulated", "")}`}</p>
         <section className="ae-result-section"><h3>Input</h3>
           {inputs.length ? inputs.map((input, i) => <div className="ae-result-value" key={i}><span>{input.name}</span><pre>{input.value}</pre></div>) : <div className="ae-result-value"><pre>No arguments</pre></div>}
         </section>

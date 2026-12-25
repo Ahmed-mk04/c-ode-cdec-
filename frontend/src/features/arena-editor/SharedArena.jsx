@@ -17,6 +17,8 @@ import LiveMatchScoreboard from './LiveMatchScoreboard';
 import { suddenDeathContext, suddenDeathOpen, SUDDEN_DEATH_SCORING } from '../admin/tournament/suddenDeath';
 import { isMockRulesAdmin } from '../protocol/rulesRole';
 import '../admin/Admin.css';
+import { AVAILABLE, LIVE, SIMULATION, wording } from '../../live/mode.js';
+import { runPublicTestsOnJudge, submitToJudge } from '../../live/client.js';
 
 async function recordArenaVerdict(teamId, data, language, code) {
   const request = { id: crypto.randomUUID(), teamId, challengeId: data.id, phase: data.phase, language, code, attemptId: data.attemptId ?? null };
@@ -28,17 +30,13 @@ async function recordArenaVerdict(teamId, data, language, code) {
     const team = teamsAdapter.list().find((item) => item.id === teamId);
     const tournament = tournamentAdapter.snapshot();
     const competition = competitionAdapter.snapshot();
-    if (competition.phase === 'knockout-paused' || tournament.sessions.at(-1)?.status === 'paused') {
-      const pausedAt = tournament.sessions.at(-1)?.pausedAt;
-      if (Number.isFinite(pausedAt)) tournamentAdapter.addPausedDuration(Date.now() - pausedAt);
-    }
     const waves = buildSharedArenaWaves({
       records, competition, tournament,
       teamId, teamEnabled: team?.account === 'Enabled',
     });
     const current = waves.flatMap((wave) => wave.cases).find((item) => item.id === data.id);
     if (!current || current.phase !== data.phase || !isChallengeUnlocked(current, Date.now())) {
-      throw new Error('This case is no longer available to your mock team.');
+      throw new Error(wording('This case is no longer available to your mock team.', 'This case is no longer available to your team.'));
     }
     if (!record || (current && (JSON.stringify(current.publicTests) !== JSON.stringify(data.publicTests) ||
         current.starterCode[language].declaration !== data.starterCode[language].declaration))) {
@@ -84,7 +82,7 @@ export default function SharedArena() {
     window.addEventListener('popstate', sync);
     return () => { unsub.forEach((fn) => fn()); window.clearInterval(timer); window.removeEventListener('popstate', sync); };
   }, []);
-  if (!import.meta.env.DEV) return <main>Case Directory unavailable until an authorized service is connected.</main>;
+  if (!AVAILABLE) return <main>Case Directory unavailable until an authorized service is connected.</main>;
   const admin = isMockRulesAdmin(search, true);
   const roster = teamsAdapter.list();
   const requested = new URLSearchParams(search).get('team');
@@ -125,7 +123,7 @@ export default function SharedArena() {
     onImport: () => setDialog({ type: 'import' }),
     draftCount: allRecords.filter((item) => item.status === 'draft').length,
     onPublishImportedBatch: () => setDialog({ type: 'publish-imported-batch' }),
-    onRebuildTestRegistry: () => setDialog({ type: 'rebuild-test-registry' }),
+    onRebuildTestRegistry: SIMULATION ? () => setDialog({ type: 'rebuild-test-registry' }) : undefined,
     onNewWave: () => setDialog({ type: 'wave', wave: {} }),
     onEdit: (id) => {
       const item = challengesAdapter.get(id);
@@ -149,7 +147,8 @@ export default function SharedArena() {
       </main>
        : <TeamMatchPresentation key={progressTeam} competition={team ? competition : undefined} now={now}>
         {showWorkspace ? <ArenaEditor sharedWaves={waves} sharedCompetition={{ ...competition, tournament }} teamKey={progressTeam} matchScoreboard={matchScoreboard}
-           onSimulatedVerdict={team ? (...args) => recordArenaVerdict(team.id, ...args) : undefined}
+           onSimulatedVerdict={LIVE ? submitToJudge : team ? (...args) => recordArenaVerdict(team.id, ...args) : undefined}
+           onPublicRun={LIVE ? runPublicTestsOnJudge : undefined}
             onOfficialRequestOpen={team ? (data) => {
               if (data.phase === 'sudden-death') {
                 const context = suddenDeathContext(tournamentAdapter.snapshot(), team.id, data.matchId);
@@ -164,16 +163,16 @@ export default function SharedArena() {
            />
           : <SharedWaitingView inArena {...{ team, roster, competition, tournament, now }} />}
       </TeamMatchPresentation>}
-     {!admin && showWorkspace && <div className="shared-arena-notice">DEVELOPMENT MOCK · TEAM {team?.id || 'UNAVAILABLE'} · SIMULATED PROGRESS</div>}
+     {!admin && showWorkspace && <div className="shared-arena-notice">{wording('DEVELOPMENT MOCK', 'C-ODE')} · TEAM {LIVE ? team?.name : team?.id || 'UNAVAILABLE'} · {wording('SIMULATED PROGRESS', 'OFFICIAL SESSION')}</div>}
     {(error || mockStorageError) && <div className="shared-arena-error" role="alert">{error || mockStorageError}</div>}
-     {admin && dialog?.type === 'edit' && <div className="shared-arena-dialog"><Modal title="Challenge editor · mock" onClose={close}><Editor initial={dialog.item} records={challengesAdapter.list()} waves={competition.waves} onCancel={close} onDelete={(id) => setDialog({ type: 'delete-challenge', id })} onSave={(item, originalId) => { challengesAdapter.save(item, originalId); close(); notify('Mock challenge saved.'); }} /></Modal></div>}
-      {admin && dialog?.type === 'import' && <div className="shared-arena-dialog"><Modal title="Import challenges · mock" onClose={close}><Importer records={challengesAdapter.list()} waves={competition.waves} onCancel={close} onImport={(items, status) => { try { challengesAdapter.importChallenges(items, status); close(); notify(status === 'published' ? 'Challenges imported and published.' : 'Mock drafts imported.'); } catch (err) { setError(err.message); } }} /></Modal></div>}
-      {admin && dialog?.type === 'publish-imported-batch' && <ConfirmDialog title="Publish imported batch?" description={`Validate and publish all ${admin.draftCount} imported draft challenges as one atomic batch. No records will be overwritten.`} confirmLabel="Publish imported batch" onClose={close} onConfirm={() => { try { challengesAdapter.publishDraftBatch(); close(); notify('Imported challenge batch published.'); } catch (err) { close(); setError(err.message); } }} />}
-      {admin && import.meta.env.DEV && dialog?.type === 'rebuild-test-registry' && <ConfirmDialog title="Rebuild 90 test challenges?" description="This development-only operation first resets competition progress, then replaces every challenge with 90 published test challenges. Teams, waves, rules and settings are preserved." note="This explicitly confirmed development operation changes this browser profile." confirmLabel="Reset and rebuild 90" onClose={close} onConfirm={() => { try { const next = buildTestChallengeRegistry(competition.waves); competitionAdapter.resetCompetition(); challengesAdapter.replaceAllPublished(next); close(); notify('90 test challenges rebuilt and published.'); } catch (err) { close(); setError(err.message); } }} />}
-     {admin && dialog?.type === 'wave' && <WaveEditor wave={dialog.wave} onClose={close} onDelete={(id) => setDialog({ type: 'delete-wave', id })} onSave={(name) => { if (dialog.wave.id) competitionAdapter.renameWave(dialog.wave.id, name, challengesAdapter); else competitionAdapter.addWave(name); close(); notify('Mock wave saved.'); }} />}
-      {admin && dialog?.type === 'delete-challenge' && <ConfirmDialog title="Delete challenge?" description={dialog.orphan ? `The full administrator record for "${dialog.orphan.title}" is missing. This removes its orphaned published projection. Existing submission and result safeguards still apply.` : 'This permanently removes the mock challenge. Challenges with official submissions or results cannot be deleted.'} confirmLabel="Delete challenge" onClose={close} onConfirm={() => { try { challengesAdapter.remove(dialog.id, competitionAdapter.snapshot()); close(); notify('Mock challenge deleted.'); } catch (err) { setError(err.message); close(); } }} />}
-     {admin && dialog?.type === 'delete-wave' && <ConfirmDialog title="Delete wave?" description="Only an empty wave can be deleted. Remove or reassign its challenges first." confirmLabel="Delete wave" onClose={close} onConfirm={() => { try { competitionAdapter.removeWave(dialog.id, challengesAdapter.list()); close(); notify('Mock wave deleted.'); } catch (err) { setError(err.message); close(); } }} />}
-    {admin && dialog?.type === 'unlock' && <ConfirmDialog title="Unlock wave?" description="This affects only the local development mock." confirmLabel="Unlock Wave" onClose={close} onConfirm={() => { try { competitionAdapter.unlockWave(dialog.id); close(); notify('Mock wave unlocked.'); } catch (err) { close(); setError(err.message); } }} />}
+     {admin && dialog?.type === 'edit' && <div className="shared-arena-dialog"><Modal title={wording('Challenge editor · mock', 'Challenge editor')} onClose={close}><Editor initial={dialog.item} records={challengesAdapter.list()} waves={competition.waves} onCancel={close} onDelete={(id) => setDialog({ type: 'delete-challenge', id })} onSave={async (item, originalId) => { await challengesAdapter.save(item, originalId); close(); notify(wording('Mock challenge saved.', 'Challenge saved.')); }} /></Modal></div>}
+      {admin && dialog?.type === 'import' && <div className="shared-arena-dialog"><Modal title={wording('Import challenges · mock', 'Import challenges')} onClose={close}><Importer records={challengesAdapter.list()} waves={competition.waves} onCancel={close} onImport={async (items, status) => { try { await challengesAdapter.importChallenges(items, status); close(); notify(status === 'published' ? 'Challenges imported and published.' : wording('Mock drafts imported.', 'Drafts imported.')); } catch (err) { setError(err.message); } }} /></Modal></div>}
+      {admin && dialog?.type === 'publish-imported-batch' && <ConfirmDialog title="Publish imported batch?" description={`Validate and publish all ${admin.draftCount} imported draft challenges as one atomic batch. No records will be overwritten.`} confirmLabel="Publish imported batch" onClose={close} onConfirm={async () => { try { await challengesAdapter.publishDraftBatch(); close(); notify('Imported challenge batch published.'); } catch (err) { close(); setError(err.message); } }} />}
+      {admin && SIMULATION && dialog?.type === 'rebuild-test-registry' && <ConfirmDialog title="Rebuild 90 test challenges?" description="This development-only operation first resets competition progress, then replaces every challenge with 90 published test challenges. Teams, waves, rules and settings are preserved." note="This explicitly confirmed development operation changes this browser profile." confirmLabel="Reset and rebuild 90" onClose={close} onConfirm={() => { try { const next = buildTestChallengeRegistry(competition.waves); competitionAdapter.resetCompetition(); challengesAdapter.replaceAllPublished(next); close(); notify('90 test challenges rebuilt and published.'); } catch (err) { close(); setError(err.message); } }} />}
+     {admin && dialog?.type === 'wave' && <WaveEditor wave={dialog.wave} onClose={close} onDelete={(id) => setDialog({ type: 'delete-wave', id })} onSave={async (name) => { if (dialog.wave.id) await competitionAdapter.renameWave(dialog.wave.id, name, challengesAdapter); else await competitionAdapter.addWave(name); close(); notify(wording('Mock wave saved.', 'Wave saved.')); }} />}
+      {admin && dialog?.type === 'delete-challenge' && <ConfirmDialog title="Delete challenge?" description={dialog.orphan ? `The full administrator record for "${dialog.orphan.title}" is missing. This removes its orphaned published projection. Existing submission and result safeguards still apply.` : 'This permanently removes the challenge. Challenges with official submissions or results cannot be deleted.'} confirmLabel="Delete challenge" onClose={close} onConfirm={async () => { try { await challengesAdapter.remove(dialog.id, competitionAdapter.snapshot()); close(); notify(wording('Mock challenge deleted.', 'Challenge deleted.')); } catch (err) { setError(err.message); close(); } }} />}
+     {admin && dialog?.type === 'delete-wave' && <ConfirmDialog title="Delete wave?" description="Only an empty wave can be deleted. Remove or reassign its challenges first." confirmLabel="Delete wave" onClose={close} onConfirm={async () => { try { await competitionAdapter.removeWave(dialog.id, challengesAdapter.list()); close(); notify(wording('Mock wave deleted.', 'Wave deleted.')); } catch (err) { setError(err.message); close(); } }} />}
+    {admin && dialog?.type === 'unlock' && <ConfirmDialog title="Unlock wave?" description={wording('This affects only the local development mock.', 'Every team will immediately see the cases of this wave.')} confirmLabel="Unlock Wave" onClose={close} onConfirm={async () => { try { await competitionAdapter.unlockWave(dialog.id); close(); notify(wording('Mock wave unlocked.', 'Wave unlocked.')); } catch (err) { close(); setError(err.message); } }} />}
     <Toast message={notice} onDismiss={() => setNotice('')} />
   </>;
 }

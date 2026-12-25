@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Infrastructure-only baseline table. Domain models (identity, challenges,
+/// competition state, submissions, scoring and tournament data) are introduced
+/// by later phases; this table verifies database connectivity and migrations.
+model SchemaMetadata {
+  key       String   @id
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("schema_metadata")
+}

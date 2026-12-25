@@ -12,6 +12,9 @@ import { buildDoubleElimination } from '../bracket/doubleElimination';
 import { demoEnabled, loginDestination, loginRedirect } from './projectorRoutes';
 import { rankActiveTeams } from '../leaderboard-c-ode/sharedStandings';
 import './projector.css';
+import { LIVE, SIMULATION, wording } from '../../live/mode.js';
+import { homeFor, session } from '../../live/session.js';
+import { authenticate } from '../../live/client.js';
 
 const links = [
   ['/projector/live-ranking', 'Live Ranking'],
@@ -19,24 +22,30 @@ const links = [
   ['/projector/championship', 'Championship Ceremony'],
 ];
 const sessionKey = 'code-projector-mock-session';
-const signedIn = () => { try { return sessionStorage.getItem(sessionKey) === 'PROJECTOR'; } catch { return false; } };
+const signedIn = () => { if (LIVE) return session().role === 'PROJECTOR'; try { return sessionStorage.getItem(sessionKey) === 'PROJECTOR'; } catch { return false; } };
 const go = (path) => { window.history.pushState(null, '', path); window.dispatchEvent(new PopStateEvent('popstate')); };
 
 function Login() {
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
-  return <main className="projector-login"><form onSubmit={(event) => {
+  return <main className="projector-login"><form onSubmit={async (event) => {
     event.preventDefault();
+    if (LIVE) {
+      const result = await authenticate({ teamName: name, password });
+      if (result.ok) go(result.role === 'PROJECTOR' ? loginDestination(window.location.search, false) : homeFor(session()));
+      else setError(result.message);
+      return;
+    }
     if (name.trim().toUpperCase() !== 'PROJECTOR' || password !== 'PROJECTOR-DEMO') { setError(true); return; }
-    try { sessionStorage.setItem(sessionKey, 'PROJECTOR'); go(loginDestination(window.location.search, import.meta.env.DEV)); } catch { setError(true); }
+    try { sessionStorage.setItem(sessionKey, 'PROJECTOR'); go(loginDestination(window.location.search, SIMULATION)); } catch { setError(true); }
   }}>
-    <img src={logo} alt="C-ODE" /><p>LOCAL PRESENTATION // MOCK ACCESS</p><h1>PROJECTOR LOGIN</h1>
+    <img src={logo} alt="C-ODE" /><p>{wording('LOCAL PRESENTATION // MOCK ACCESS', 'LIVE PRESENTATION // AUTHORIZED ACCESS')}</p><h1>PROJECTOR LOGIN</h1>
     <label>Account<input value={name} onChange={(event) => setName(event.target.value)} autoComplete="username" required /></label>
     <label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required /></label>
-    {error && <p role="alert">Mock credentials not recognized, or session storage is unavailable.</p>}
+    {error && <p role="alert">{wording('Mock credentials not recognized, or session storage is unavailable.', error)}</p>}
     <button type="submit">Enter projector workspace</button>
-    <small>Demo only: PROJECTOR / PROJECTOR-DEMO. Not real authentication.</small>
+    <small>{LIVE ? 'Reserved for the presentation screen.' : 'Demo only: PROJECTOR / PROJECTOR-DEMO. Not real authentication.'}</small>
   </form></main>;
 }
 
@@ -78,7 +87,7 @@ export default function ProjectorApp({ path, navigate }) {
   }, []);
   useEffect(() => {
     if (path !== '/projector/login' && !signedIn()) {
-      go(loginRedirect(path, demoEnabled(window.location.search, import.meta.env.DEV)));
+      go(loginRedirect(path, demoEnabled(window.location.search, SIMULATION)));
     }
   }, [path]);
   void revision;
@@ -87,7 +96,7 @@ export default function ProjectorApp({ path, navigate }) {
   const state = competitionAdapter.snapshot();
   const roster = teamsAdapter.list();
   const entries = rankActiveTeams(state.teams, state, roster).map((team) => ({ ...roster.find((item) => item.id === team.id), ...team }));
-  const demo = demoEnabled(window.location.search, import.meta.env.DEV);
+  const demo = demoEnabled(window.location.search, SIMULATION);
   const leader = demo ? null : officialPhaseOneLeader(state, roster);
   const phaseOneChallenges = challengesAdapter.publicList().filter((challenge) => challenge.status === 'published' && challenge.phase === 'phase-one').length;
   // Only the shared tournament is a source of confirmed competition placements.
@@ -96,7 +105,7 @@ export default function ProjectorApp({ path, navigate }) {
   return <div className="projector-shell">
     <nav className="projector-nav" aria-label="Projector pages"><img src={logo} alt="C-ODE" />{demo && <span>ISOLATED DEMO</span>}{links.map(([href, label]) => <a href={demo ? `${href}?demo=1` : href} key={href} aria-current={path === href ? 'page' : undefined} onClick={(event) => { if (demo && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); go(`${href}?demo=1`); } else if (!demo) navigate(event, href); }}>{label}</a>)}</nav>
     <div className="projector-stage">
-      {path === links[0][0] && <EventDisplayShell title="Global" accent="Ranking" demo footer={<span>{entries.length} teams · browser-local mock standings</span>}><Standings entries={entries} gain={null} /></EventDisplayShell>}
+      {path === links[0][0] && <EventDisplayShell title="Global" accent="Ranking" demo={!LIVE} footer={<span>{entries.length} teams · {wording('browser-local mock standings', 'live standings')}</span>}><Standings entries={entries} gain={null} problemsTotal={LIVE ? phaseOneChallenges : undefined} /></EventDisplayShell>}
       {path === links[1][0] && (leader ? <PhaseLeaderReveal key={`${leader.id}:${leader.points}:${leader.solved}`} teamName={leader.name} teamLogo={leader.emblem} members={leader.members} rank={leader.rank} points={leader.points} solved={leader.solved} totalChallenges={phaseOneChallenges} /> : <Waiting text={demo ? 'Open the official projector page for confirmed Phase One rankings.' : 'Waiting for confirmed Phase One rankings.'} />)}
       {path === links[2][0] && (hasPlacements ? <Ceremony placements={placements.slice(0, 3).map((team) => ({ ...team, logo: team.emblem || team.logo }))} /> : <Waiting text="Waiting for confirmed final placements." />)}
     </div>
@@ -104,5 +113,5 @@ export default function ProjectorApp({ path, navigate }) {
 }
 
 function Waiting({ text }) {
-  return <div className="projector-wait"><img src={logo} alt="C-ODE" /><p>PROJECTOR // LOCAL PRESENTATION</p><h1>{text}</h1><span>Competition results are not yet confirmed.</span></div>;
+  return <div className="projector-wait"><img src={logo} alt="C-ODE" /><p>{wording('PROJECTOR // LOCAL PRESENTATION', 'PROJECTOR // LIVE PRESENTATION')}</p><h1>{text}</h1><span>Competition results are not yet confirmed.</span></div>;
 }

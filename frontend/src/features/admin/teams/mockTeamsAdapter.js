@@ -50,16 +50,16 @@ export function validateTeam(fields, teams, excludeId = null, { passwordRequired
   return errors;
 }
 
-export function generateMockPassword() {
+export function generateMockPassword(prefix = 'DEMO-') {
   if (!globalThis.crypto?.getRandomValues) throw new Error('Password generation is unavailable in this browser.');
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const bytes = new Uint8Array(10);
   globalThis.crypto.getRandomValues(bytes);
-  return `DEMO-${Array.from(bytes, (value) => alphabet[value % alphabet.length]).join('')}`;
+  return `${prefix}${Array.from(bytes, (value) => alphabet[value % alphabet.length]).join('')}`;
 }
 
-export function createMockTeamsAdapter({ storage = null, storageKey = 'code-teams-preview-v1' } = {}) {
-  let teams = INITIAL_TEAMS.map(normalizeTeam);
+export function createMockTeamsAdapter({ storage = null, storageKey = 'code-teams-preview-v1', initialTeams = INITIAL_TEAMS, live = false } = {}) {
+  let teams = initialTeams.map(normalizeTeam);
   let next = teams.length + 1;
   let stored = null;
   const listeners = new Set();
@@ -79,7 +79,13 @@ export function createMockTeamsAdapter({ storage = null, storageKey = 'code-team
     if (!team) throw new Error('Team not found in this preview.');
     return team;
   };
-  const record = (team, text) => { team.activity = [{ id: `${Date.now()}-${team.activity.length}`, text, time: 'Just now · mock' }, ...team.activity]; team.lastActivity = 'Just now'; };
+  const record = (team, text) => {
+    const clock = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    team.activity = [{ id: `${Date.now()}-${team.activity.length}`,
+      text: live ? text.replace(' in preview', '').replace('Mock credential', 'Credential').replace('Mock session', 'Session') : text,
+      time: live ? `${clock} UTC` : 'Just now · mock' }, ...team.activity].slice(0, 50);
+    team.lastActivity = live ? clock.slice(11) : 'Just now';
+  };
   const ensureValid = (fields, excludeId, options) => {
     const errors = validateTeam(fields, teams, excludeId, options);
     if (Object.keys(errors).length) { const error = new Error('Please correct the highlighted fields.'); error.fields = errors; throw error; }
@@ -92,6 +98,7 @@ export function createMockTeamsAdapter({ storage = null, storageKey = 'code-team
     create(fields) {
       ensureValid(fields, null, { passwordRequired: true });
       const team = normalizeTeam({ id: `TM-${String(next++).padStart(4, '0')}`, name: clean(fields.name), members: [clean(fields.members[0]), clean(fields.members[1])], workstation: clean(fields.workstation), emblem: fields.emblem || '', account: fields.account === 'Disabled' ? 'Disabled' : 'Enabled', connection: 'Offline', competition: 'Standby', rank: null, points: 0, solved: 0, submissions: 0, seed: null, matchStatus: 'Not scheduled', lastActivity: 'Just now', hasOfficialRecords: false, distributed: false });
+      if (live) team.activity = [];
       record(team, 'Team account created in preview.');
       teams = [...teams, team];
       return copy(team);

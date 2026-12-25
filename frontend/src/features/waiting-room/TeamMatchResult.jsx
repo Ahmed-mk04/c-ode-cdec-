@@ -4,6 +4,7 @@ import { competitionAdapter, teamsAdapter, tournamentAdapter } from '../admin/sh
 import { playTeamResult } from './teamMatchResult.js';
 import '../battle-intro/BattleIntroPreview.css';
 import './teamVSIntro.css';
+import { wording } from '../../live/mode.js';
 
 export default function TeamMatchResult({ teamId, onActiveChange }) {
   const [presentation, setPresentation] = useState(null);
@@ -74,7 +75,7 @@ export default function TeamMatchResult({ teamId, onActiveChange }) {
   const profile = (slot) => {
     const current = roster.find((item) => item.id === slot.team.id);
     return { id: slot.team.id, name: current?.name ?? slot.team.name,
-      logo: current?.emblem ?? slot.team.emblem, members: current?.members, biometric: 'MOCK IDENTITY' };
+      logo: current?.emblem ?? slot.team.emblem, members: current?.members, biometric: wording('MOCK IDENTITY', 'IDENTITY CONFIRMED') };
   };
   return <main className="bip-shell wr-presentation team-result-intro" data-presentation="result" data-team-match={match.id}>
     <div className="bip-stage">
@@ -85,6 +86,6 @@ export default function TeamMatchResult({ teamId, onActiveChange }) {
         defeatDetail={transferred ? 'TO LOSERS BRACKET' : undefined}
         duration={duration} onComplete={() => { finish.current?.(true); finish.current = null; }} />
     </div>
-    <footer className="bip-dock"><span className="bip-dock__chip">DEVELOPMENT MOCK · CONFIRMED MATCH RESULT</span></footer>
+    <footer className="bip-dock"><span className="bip-dock__chip">{wording('DEVELOPMENT MOCK · CONFIRMED MATCH RESULT', 'C-ODE · CONFIRMED MATCH RESULT')}</span></footer>
   </main>;
 }

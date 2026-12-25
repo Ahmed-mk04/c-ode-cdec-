@@ -3,9 +3,10 @@ import { competitionAdapter, teamsAdapter, tournamentAdapter } from '../admin/sh
 import WaitingRoom from './WaitingRoom';
 import TeamMatchPresentation from './TeamMatchPresentation';
 import { sharedWaitingData } from './sharedWaitingData';
+import { wording } from '../../live/mode.js';
 
 export function SharedWaitingView({ team, roster, competition, tournament, now, inArena = false }) {
-  if (!team) return <main className="wr"><div className="wr__wrap">Development mock team unavailable.</div></main>;
+  if (!team) return <main className="wr"><div className="wr__wrap">{wording('Development mock team unavailable.', 'Team unavailable.')}</div></main>;
   const data = sharedWaitingData({ competition, tournament, team, roster, now });
   if (inArena && data.context.message) {
     data.context.message = 'No official case is open for your team. This workspace will open automatically when a case becomes available.';

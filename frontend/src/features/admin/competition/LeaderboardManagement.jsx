@@ -4,6 +4,7 @@ import { DataTable, Modal, SearchField, Toast } from '../AdminUI';
 import { TeamEmblem } from '../teams/TeamDialogs';
 import { rankActiveTeams } from '../../leaderboard-c-ode/sharedStandings';
 import './leaderboardManagement.css';
+import { wording } from '../../../live/mode.js';
 
 const format = (value) => value.toLocaleString('en-US');
 const signed = (value) => `${value > 0 ? '+' : ''}${format(value)}`;
@@ -35,13 +36,13 @@ export function AdjustmentForm({ team, onClose, onConfirm }) {
     <label><span>AMOUNT</span><input type="number" min="1" step="1" inputMode="numeric" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="Enter points" /></label>
     <label><span>REASON</span><textarea value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Why is this adjustment needed?" /></label>
     <div className="lb-new-score"><span>NEW SCORE</span><strong>{validScore ? `${format(newScore)} pts` : '—'}</strong></div>
-    <p className="lb-form-note">Simulated adjustment only. Existing challenge awards are not changed.</p>{error && <p className="lb-form-error" role="alert">{error}</p>}
+    <p className="lb-form-note">{wording('Simulated adjustment only. ', '')}Existing challenge awards are not changed.</p>{error && <p className="lb-form-error" role="alert">{error}</p>}
   </div><footer><button type="button" className="adm-button" onClick={onClose} disabled={pending}>Cancel</button><button type="submit" className="adm-button adm-button--primary" disabled={pending}>Confirm Adjustment</button></footer></form></Modal>;
 }
 
 export function AdjustmentHistory({ records, teams, onClose }) {
   const names = new Map(teams.map((team) => [team.id, team.name]));
-  return <Modal title="Adjustment history" onClose={onClose} variant="drawer"><div className="adm-modal__body lb-history"><p>Manual score adjustments in this local simulation.</p>{records.length ? records.map((record) => <article key={record.id}><div><strong>{names.get(record.teamId) || record.teamId}</strong><b className={record.amount < 0 ? 'is-negative' : 'is-positive'}>{signed(record.amount)} pts</b></div><p>{format(record.before)} → {format(record.after)} pts</p><p className="lb-history-reason">{record.reason}</p><small>{record.actor} · <time dateTime={record.time}>{record.time}</time></small></article>) : <div className="lb-history-empty">No manual adjustments yet.</div>}</div><footer><button type="button" className="adm-button" onClick={onClose}>Close</button></footer></Modal>;
+  return <Modal title="Adjustment history" onClose={onClose} variant="drawer"><div className="adm-modal__body lb-history"><p>Manual score adjustments{wording(' in this local simulation', '')}.</p>{records.length ? records.map((record) => <article key={record.id}><div><strong>{names.get(record.teamId) || record.teamId}</strong><b className={record.amount < 0 ? 'is-negative' : 'is-positive'}>{signed(record.amount)} pts</b></div><p>{format(record.before)} → {format(record.after)} pts</p><p className="lb-history-reason">{record.reason}</p><small>{record.actor} · <time dateTime={record.time}>{record.time}</time></small></article>) : <div className="lb-history-empty">No manual adjustments yet.</div>}</div><footer><button type="button" className="adm-button" onClick={onClose}>Close</button></footer></Modal>;
 }
 
 export default function LeaderboardManagement({ adapter, teams, onChange }) {

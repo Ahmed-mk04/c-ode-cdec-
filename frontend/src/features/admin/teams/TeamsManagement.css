@@ -1,5 +1,5 @@
 .tr-page { min-width: 0; }
-.tr-page-head { align-items: center; }
+.tr-page-head { align-items: end; }
 .tr-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .tr-head-actions .adm-button { font-size: 11px; white-space: nowrap; }
 .tr-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }

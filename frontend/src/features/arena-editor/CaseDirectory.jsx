@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import { challengeStatus } from "./previewData";
 import { earnedPointsAt, formatClock, pointsAt } from "./scoring";
+import { wording } from "../../live/mode.js";
 
 const statusLabels = {
   unsolved: "Unsolved",
@@ -207,7 +208,7 @@ export default function CaseDirectory({
             ) : waves.length === 0 ? (
             <div className="ae-dir-next-meta"><span>No waves yet</span></div>
             ) : waves.some((wave) => wave.manual && wave.unlockAt > now) ? (
-              <div className="ae-dir-next-meta ae-dir-next-all"><span>Awaiting mock administrator unlock</span></div>
+              <div className="ae-dir-next-meta ae-dir-next-all"><span>{wording("Awaiting mock administrator unlock", "Awaiting administrator unlock")}</span></div>
             ) : (
             <div className="ae-dir-next-meta ae-dir-next-all"><span>All waves unlocked</span></div>
           )}

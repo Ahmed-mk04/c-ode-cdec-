@@ -2,6 +2,7 @@ import { generateStarter } from '../admin/challenges/languages.js';
 import { TOURNAMENT_STAGES } from '../admin/tournament/tournamentSchedule.js';
 import { teamMatchContext, teamMatchWindow } from '../admin/tournament/teamMatchContext.js';
 import { resolveWave } from '../admin/challenges/waveAssignment.js';
+import { pausedBetween } from './scoring.js';
 import { suddenDeathContext, suddenDeathOpen } from '../admin/tournament/suddenDeath.js';
 
 const lockedUntil = Number.MAX_SAFE_INTEGER;
@@ -110,10 +111,8 @@ export function buildSharedArenaWaves({ records, competition, tournament, teamId
     entry.firstAcceptedAt = safeCompetition.firstAccepted?.[decayKey] ??
       safeCompetition.firstAccepted?.[JSON.stringify([entry.phase, entry.id])] ?? null;
     const stageSession = safeCompetition.tournament?.sessions?.at(-1);
-    entry.pausedDurationMs = entry.phase === 'knockout'
-      ? (stageSession?.pausedDurationMs ?? 0) + (stageSession?.status === 'paused' ? Math.max(0, Date.now() - (stageSession.pausedAt ?? Date.now())) : 0)
-      : (safeCompetition.phaseOneClock?.pausedDurationMs ?? 0) +
-        (safeCompetition.phase === 'phase-one-paused' ? Math.max(0, Date.now() - (safeCompetition.phaseOneClock?.pausedAt ?? Date.now())) : 0);
+    entry.pausedDurationMs = pausedBetween(entry.phase === 'knockout' ? stageSession : safeCompetition.phaseOneClock,
+      entry.firstAcceptedAt, Date.now());
     if (entry.phase === 'knockout' && stageOpen && entry.unlockAt === 0) entry.availableUntil = session.endsAt;
     group.cases.push(entry);
   });

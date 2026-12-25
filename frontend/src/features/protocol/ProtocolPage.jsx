@@ -4,6 +4,7 @@ import logo from '../../assets/logos/c-ode-full-logo.svg';
 import ProtocolVisual from './ProtocolVisual';
 import { getPublishedDocument } from './rulesData';
 import './ProtocolPage.css';
+import { LIVE, wording } from '../../live/mode.js';
 
 const ICONS = { team: Users, format: Swords, scoring: Activity, time: Clock3, submission: FileText, tie: Scale, fair: ShieldCheck };
 
@@ -33,13 +34,13 @@ export default function ProtocolPage({ document, settings, preview = false, onEd
       <header className="pr-hero">
         <div className="pr-top"><img src={logo} alt="C-ODE" /><span><span className="pr-top__dot" /> {allowPreview ? 'DEVELOPMENT PREVIEW' : 'OFFICIAL RULEBOOK'}</span></div>
         <div className="pr-hero__body"><div className="pr-hero__copy"><p><Fingerprint size={16} /> OPERATION DOSSIER <i>/</i> {published?.id || 'CLASSIFIED'}</p><h1>THE C-ODE <span>PROTOCOL</span><b>.</b></h1><div className="pr-hero__subtitle"><span>OFFICIAL COMPETITION RULES</span><i /> <small>READ. UNDERSTAND. COMPETE.</small></div></div><div className="pr-stamp" aria-hidden="true">CLASSIFIED<small>AUTHORIZED ACCESS ONLY</small></div></div>
-        <div className="pr-hero__bottom"><span>COMPETITION OPERATIONS <b>{'//'}</b> RULEBOOK</span><span>DOCUMENT {published?.version || 'UNAVAILABLE'} <b>•</b> {published?.publishedAt ? new Date(published.publishedAt).toLocaleDateString() : allowPreview ? 'FICTIONAL PREVIEW' : 'PUBLICATION DATE UNAVAILABLE'}</span></div>
+        <div className="pr-hero__bottom"><span>COMPETITION OPERATIONS <b>{'//'}</b> RULEBOOK</span><span>DOCUMENT {(LIVE ? published?.version?.replace('PREVIEW ', '') : published?.version) || 'UNAVAILABLE'} <b>•</b> {published?.publishedAt ? new Date(published.publishedAt).toLocaleDateString() : allowPreview ? 'FICTIONAL PREVIEW' : 'PUBLICATION DATE UNAVAILABLE'}</span></div>
         <div className="pr-tape" aria-hidden="true"><span>CAUTION &nbsp; / / &nbsp; CLASSIFIED PROTOCOL &nbsp; / / &nbsp; AUTHORIZED PERSONNEL ONLY &nbsp; / / &nbsp; C-ODE</span></div>
       </header>
 
       {!published || !section ? <section className="pr-unavailable"><LockKeyhole size={25} /><h2>RULEBOOK UNAVAILABLE</h2><p>No published regulations are available.</p></section> : <>
-        <div className="pr-directory-head"><div><span>01 — {total}</span><h2>PROTOCOL <b>DIRECTORY</b></h2></div><p>SELECT A CLASSIFIED FILE TO REVIEW ITS REGULATIONS</p><span className="pr-directory-head__right"><span /> {onEdit ? 'ADMIN // MOCK' : 'READ-ONLY ACCESS'}</span></div>
-        {onEdit && hasChanges && <div className="pr-admin-publish"><span role="status">UNPUBLISHED CHANGES · LOCAL MOCK</span><button type="button" onClick={onPublish}>Publish Changes</button></div>}
+        <div className="pr-directory-head"><div><span>01 — {total}</span><h2>PROTOCOL <b>DIRECTORY</b></h2></div><p>SELECT A CLASSIFIED FILE TO REVIEW ITS REGULATIONS</p><span className="pr-directory-head__right"><span /> {onEdit ? wording('ADMIN // MOCK', 'ADMIN // EDIT ACCESS') : 'READ-ONLY ACCESS'}</span></div>
+        {onEdit && hasChanges && <div className="pr-admin-publish"><span role="status">{wording('UNPUBLISHED CHANGES · LOCAL MOCK', 'UNPUBLISHED CHANGES')}</span><button type="button" onClick={onPublish}>Publish Changes</button></div>}
         {onEdit && publishError && <p className="pr-admin-error" role="alert">{publishError}</p>}
         <div className="pr-layout">
           <nav className="pr-directory" aria-label="Protocol file directory">

@@ -42,6 +42,16 @@ function DemoTimer({ initialSeconds }) {
   );
 }
 
+function LiveTimer({ read }) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => tick((value) => value + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const clock = read();
+  return <span aria-label="Countdown remaining">{clock ? formatTimer(Math.ceil(clock.remainingMs / 1000)) : "--:--:--"}</span>;
+}
+
 export default function LeaderboardCOdePreview({
   entries = demoStandings,
   phases = demoPhases,
@@ -53,6 +63,7 @@ export default function LeaderboardCOdePreview({
   onEditPoints,
   onHistory,
   shared = false,
+  live = null,
 }) {
   const registeredTeams = stats?.registeredTeams ?? entries.length;
   const participants =
@@ -70,8 +81,8 @@ export default function LeaderboardCOdePreview({
             <img className="clp-logo" src={logo} alt="C-ODE" />
             <span className="clp-preview-chip">
               <Eye size={14} aria-hidden="true" />
-              Preview data
-              <b>Demo</b>
+              {live ? 'Official data' : 'Preview data'}
+              <b>{live ? 'Live' : 'Demo'}</b>
             </span>
           </div>
           <div className="clp-ref">
@@ -98,7 +109,7 @@ export default function LeaderboardCOdePreview({
             </div>
             <span className="clp-sim-tag">
               <FlaskConical size={12} aria-hidden="true" />
-              Demo simulation
+              {live ? 'Live competition' : 'Demo simulation'}
             </span>
           </div>
 
@@ -132,11 +143,11 @@ export default function LeaderboardCOdePreview({
                 <Clock size={17} />
               </span>
               <div>
-                <p className="clp-metric-label">Demo timer</p>
+                <p className="clp-metric-label">{live ? 'Time remaining' : 'Demo timer'}</p>
                 <p className="clp-metric-value clp-timer-value">
-                  <DemoTimer key={timerSeconds} initialSeconds={timerSeconds} />
+                  {live ? <LiveTimer read={live.clock} /> : <DemoTimer key={timerSeconds} initialSeconds={timerSeconds} />}
                 </p>
-                <p className="clp-metric-note">Resets on reload</p>
+                <p className="clp-metric-note">{live ? live.phaseLabel : 'Resets on reload'}</p>
               </div>
             </div>
           </div>
@@ -150,8 +161,8 @@ export default function LeaderboardCOdePreview({
             title="Preliminary standings"
             currentTeamId={currentTeamId}
             highSeedCount={demoConfig.highSeedCount}
-            problemsTotal={demoConfig.problemsTotal}
-            demoLabel="Demo standings"
+            problemsTotal={live ? live.problemsTotal : demoConfig.problemsTotal}
+            demoLabel={live ? null : "Demo standings"}
             updatedLabel={updatedLabel}
             onEditPoints={onEditPoints}
             onHistory={onHistory}
@@ -161,9 +172,9 @@ export default function LeaderboardCOdePreview({
         <footer className="clp-footer">
           <p>
             <Info size={14} aria-hidden="true" />
-             {shared ? "Development mock standings — provisional ties share a rank; the confirmed Phase One order includes the official draw." : "Preview only — all teams, members, ranks, scores, phases and timers are fictional demonstration data."}
+             {live ? "Provisional ties share a rank; the confirmed Phase One order includes the official draw." : shared ? "Development mock standings — provisional ties share a rank; the confirmed Phase One order includes the official draw." : "Preview only — all teams, members, ranks, scores, phases and timers are fictional demonstration data."}
           </p>
-          <span>No live feed · no backend connected</span>
+          <span>{live ? 'Live feed · official server' : 'No live feed · no backend connected'}</span>
         </footer>
       </div>
     </main>

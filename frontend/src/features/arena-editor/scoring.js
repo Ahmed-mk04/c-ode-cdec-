@@ -21,6 +21,16 @@ export function competitionRemainingMs(competition, now) {
   return Math.max(0, competition.endsAt - now);
 }
 
+// Time the decay clock was stopped between two instants. A pause that ended
+// before the first acceptance, or began after the submission, must not count.
+export function pausedBetween(clock, from, to) {
+  if (!clock || !Number.isFinite(from)) return 0;
+  const open = Number.isFinite(clock.pausedAt) && clock.pausedAt < to ? to - Math.max(from, clock.pausedAt) : 0;
+  if (!Array.isArray(clock.pauses)) return (clock.pausedDurationMs ?? 0) + open;
+  return clock.pauses.filter((pause) => pause.at >= from && pause.at < to)
+    .reduce((total, pause) => total + pause.durationMs, 0) + open;
+}
+
 // Preview only: decay starts at the challenge's first accepted submission,
 // never at its unlock time. The eventual backend owns the global timestamp.
 export function rewardAt(challenge, now) {

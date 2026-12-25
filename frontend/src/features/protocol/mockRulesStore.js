@@ -1,4 +1,6 @@
 import { previewDocument } from './mockRulesData.js';
+import { LIVE } from '../../live/mode.js';
+import { liveStorage, onLiveChange, remote } from '../../live/client.js';
 
 const STORAGE_KEY = 'code-rules-preview-v1';
 const copy = (value) => structuredClone(value);
@@ -56,8 +58,10 @@ export function createMockRulesStore({ storage = null, initialDocument = preview
 }
 
 let storage = null;
-try { storage = globalThis.localStorage || null; } catch { /* The preview remains in memory. */ }
-export const mockRulesStore = createMockRulesStore({ storage, requirePersistence: typeof window !== 'undefined' });
-if (typeof window !== 'undefined') {
+try { storage = LIVE ? liveStorage : globalThis.localStorage || null; } catch { /* The preview remains in memory. */ }
+const localRules = createMockRulesStore({ storage, requirePersistence: typeof window !== 'undefined' });
+export const mockRulesStore = LIVE ? remote(localRules, 'rules') : localRules;
+if (LIVE) onLiveChange((keys) => { if (keys.includes(STORAGE_KEY)) localRules.refresh(); });
+else if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => { if (event.key === STORAGE_KEY) mockRulesStore.refresh(); });
 }

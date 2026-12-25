@@ -4,25 +4,29 @@ import { createTournamentSchedule } from './tournament/tournamentSchedule.js';
 import { createCompetitionMock } from './competition/competitionMock.js';
 import { lockSharedScores } from './competition/lockSharedScores.js';
 import { mockCompetition } from '../arena-editor/mockConfig.js';
+import { LIVE, SIMULATION } from '../../live/mode.js';
+import { liveStorage, onLiveChange, remote } from '../../live/client.js';
 
-// Development only; production never persists this mock.
+// Development keeps everything in this browser. The published site (LIVE) uses
+// the same rules as a read-only view of the server; every change is a command.
 let storage = null;
-if (import.meta.env.DEV) {
+if (SIMULATION) {
   try { storage = window.localStorage; storage.getItem('code-teams-preview-v1'); storage.getItem('code-competition-scores-v1'); } catch { storage = null; }
 }
 const unavailable = { getItem: () => null, setItem: () => { throw new Error('Local browser storage is unavailable.'); } };
-let previewStorage = import.meta.env.DEV ? (storage || unavailable) : null;
-export let mockStorageError = import.meta.env.DEV && !storage ? 'Local browser storage is unavailable. Changes cannot be saved.' : '';
+let previewStorage = LIVE ? liveStorage : SIMULATION ? (storage || unavailable) : null;
+export let mockStorageError = SIMULATION && !storage ? 'Local browser storage is unavailable. Changes cannot be saved.' : '';
 let roster;
-try { roster = createMockTeamsAdapter({ storage: previewStorage }); }
-catch { mockStorageError = 'Local team data is unavailable or invalid. Changes cannot be saved.'; previewStorage = unavailable; roster = createMockTeamsAdapter({ storage: unavailable }); }
-export const teamsAdapter = roster;
-export const simulationCredentials = import.meta.env.DEV ? {
+const rosterOptions = LIVE ? { initialTeams: [], live: true } : {};
+try { roster = createMockTeamsAdapter({ storage: previewStorage, ...rosterOptions }); }
+catch { mockStorageError = 'Local team data is unavailable or invalid. Changes cannot be saved.'; previewStorage = unavailable; roster = createMockTeamsAdapter({ storage: unavailable, ...rosterOptions }); }
+export const teamsAdapter = LIVE ? remote(roster, 'teams') : roster;
+export const simulationCredentials = SIMULATION ? {
   administrator: { url: '/settings?role=admin', username: 'admin', password: 'DEMO-ADMIN' },
   projector: { url: '/projector/login', username: 'projector', password: 'DEMO-PROJECTOR' },
   teams: teamsAdapter.list().map((team) => ({ id: team.id, name: team.name, url: `/waiting-room?role=team&team=${team.id}`, username: team.id.toLowerCase(), password: `DEMO-${team.id.slice(-4)}` })),
 } : null;
-export const simulationConfig = import.meta.env.DEV ? {
+export const simulationConfig = SIMULATION ? {
   rosterSize: teamsAdapter.list().length,
   phaseOneSeconds: mockCompetition.durationSeconds,
   stageDurationMinutes: 1,
@@ -31,26 +35,26 @@ export const simulationConfig = import.meta.env.DEV ? {
 let challengeStore;
 try { challengeStore = createChallengeAdapter({
   publicStorage: previewStorage,
-  privateStorage: import.meta.env.DEV ? previewStorage : null,
-  legacyStorage: import.meta.env.DEV ? window.sessionStorage : null,
+  privateStorage: previewStorage,
+  legacyStorage: SIMULATION ? window.sessionStorage : null,
   getWaves: () => competition.snapshot().waves,
 }); }
 catch { mockStorageError = 'Local challenge data is unavailable or invalid. Changes cannot be saved.'; challengeStore = createChallengeAdapter({ publicStorage: unavailable }); }
-export const challengesAdapter = challengeStore;
+export const challengesAdapter = LIVE ? remote(challengeStore, 'challenges') : challengeStore;
 let schedule;
 try { schedule = createTournamentSchedule({ storage: previewStorage, hasPendingStage: (index) => {
   competition?.refreshScores();
    return competition?.snapshot().pendingSubmissions.some((entry) => ['knockout', 'sudden-death'].includes(entry.phase) && (entry.stageIndex == null || entry.stageIndex === index));
 } }); }
 catch { mockStorageError = 'Local tournament data is unavailable or invalid. Changes cannot be saved.'; schedule = createTournamentSchedule({ storage: unavailable }); }
-export const tournamentAdapter = schedule;
+export const tournamentAdapter = LIVE ? remote(schedule, 'tournament') : schedule;
 let demoSchedule;
-try { demoSchedule = createTournamentSchedule({ storage: previewStorage, storageKey: 'code-tournament-demo-preview-v1' }); }
+try { demoSchedule = createTournamentSchedule({ storage: LIVE ? null : previewStorage, storageKey: 'code-tournament-demo-preview-v1' }); }
 catch { mockStorageError = 'Local tournament demo data is unavailable or invalid. Changes cannot be saved.'; demoSchedule = createTournamentSchedule({ storage: unavailable, storageKey: 'code-tournament-demo-preview-v1' }); }
 export const demoTournamentAdapter = demoSchedule;
 let competition;
 const resetCompetitionDrafts = () => {
-  if (!import.meta.env.DEV || !storage) return;
+  if (!SIMULATION || !storage) return;
   const keys = [];
   for (let index = 0; index < storage.length; index += 1) {
     const key = storage.key(index);
@@ -58,14 +62,14 @@ const resetCompetitionDrafts = () => {
   }
   keys.forEach((key) => storage.removeItem(key));
 };
-try { competition = createCompetitionMock({ teams: teamsAdapter.list(), tournament: tournamentAdapter, demoTournament: demoTournamentAdapter, resetTournament: () => tournamentAdapter.resetCompetition(), resetDrafts: resetCompetitionDrafts, getChallenges: () => challengesAdapter.list(), getEligibleTeamIds: () => teamsAdapter.list().filter((team) => team.account === 'Enabled').map((team) => team.id), storage: previewStorage, tournamentMode: 'shared' }); }
+try { competition = createCompetitionMock({ teams: teamsAdapter.list(), tournament: tournamentAdapter, demoTournament: demoTournamentAdapter, resetTournament: () => tournamentAdapter.resetCompetition(), resetDrafts: resetCompetitionDrafts, getChallenges: () => challengesAdapter.list(), getEligibleTeamIds: () => teamsAdapter.list().filter((team) => team.account === 'Enabled').map((team) => team.id), storage: previewStorage, tournamentMode: 'shared', ...(LIVE ? { judgeSubmission: null } : {}) }); }
 catch { mockStorageError = 'Local standings are unavailable or invalid. Changes cannot be saved.'; competition = createCompetitionMock({ teams: teamsAdapter.list(), tournament: tournamentAdapter, demoTournament: demoTournamentAdapter, getEligibleTeamIds: () => teamsAdapter.list().filter((team) => team.account === 'Enabled').map((team) => team.id), storage: unavailable, tournamentMode: 'shared' }); }
-export const competitionAdapter = import.meta.env.DEV
+export const competitionAdapter = LIVE ? remote(competition, 'competition') : SIMULATION
   ? lockSharedScores(competition, { locks: navigator.locks, refreshRoster: () => teamsAdapter.refresh(), refreshTournament: () => tournamentAdapter.refresh(), stageSchedule: tournamentAdapter })
   : competition;
 // Every open preview tab may notice expiry; the browser lock serializes the
 // existing transition and the refreshed shared context makes it idempotent.
-if (import.meta.env.DEV && navigator.locks?.request) {
+if (SIMULATION && navigator.locks?.request) {
   const recover = () => {
     if (competitionAdapter.needsRecovery()) {
       competitionAdapter.recoverSubmissions().catch((error) => console.error('Submission recovery failed:', error));
@@ -132,7 +136,8 @@ const refreshSharedMock = (key) => {
     if (key === null || key === 'code-challenge-public-preview-v1' || key === 'code-challenge-admin-session-v1') challengesAdapter.refresh();
   } catch (error) { console.error('Local mock synchronization failed:', error); }
 };
-if (import.meta.env.DEV) {
+if (LIVE) onLiveChange((keys) => keys.forEach(refreshSharedMock));
+if (SIMULATION) {
   window.addEventListener('storage', (event) => refreshSharedMock(event.key));
   window.addEventListener('pageshow', () => refreshSharedMock(null));
   document.addEventListener('visibilitychange', () => {

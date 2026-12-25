@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import { PanelButton } from "./EditorWorkspace";
 import { earnedPointsAt, formatClock, rewardAt } from "./scoring";
+import { wording } from "../../live/mode.js";
 
 function Samples({ title, items }) {
   const visible = items?.filter(({ input, output, explanation }) => input || output || explanation);
@@ -71,7 +72,7 @@ function RewardSummary({ data, caseState, now }) {
         <span className="ae-reward-label"><Gem aria-hidden="true" />Current reward</span>
         <b className="ae-reward-value">{reward.points} PTS</b>
       </div></div>
-      <div className="ae-reward-meta"><span>Full points until the first accepted submission · simulated</span></div>
+      <div className="ae-reward-meta"><span>Full points until the first accepted submission{wording(" · simulated", "")}</span></div>
     </div>;
   }
 

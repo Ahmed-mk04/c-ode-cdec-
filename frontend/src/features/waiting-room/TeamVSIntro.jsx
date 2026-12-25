@@ -4,6 +4,7 @@ import { competitionAdapter, teamsAdapter, tournamentAdapter } from '../admin/sh
 import { markTeamVSSeen, teamVSIntro } from './teamVSIntro.js';
 import '../battle-intro/BattleIntroPreview.css';
 import './teamVSIntro.css';
+import { wording } from '../../live/mode.js';
 
 export default function TeamVSIntro({ teamId, onActiveChange }) {
   const [, refresh] = useState(0);
@@ -36,7 +37,7 @@ export default function TeamVSIntro({ teamId, onActiveChange }) {
     const current = roster.find((item) => item.id === slot.team.id);
     return {
       id: slot.team.id, name: current?.name ?? slot.team.name,
-      logo: current?.emblem ?? slot.team.emblem, members: current?.members, biometric: 'MOCK IDENTITY',
+      logo: current?.emblem ?? slot.team.emblem, members: current?.members, biometric: wording('MOCK IDENTITY', 'IDENTITY CONFIRMED'),
     };
   };
   return <main className="bip-shell wr-presentation team-vs-intro" data-presentation="intro" data-team-match={match.id}
@@ -45,6 +46,6 @@ export default function TeamVSIntro({ teamId, onActiveChange }) {
       <BattleIntro key={key} teamA={profile(match.home)} teamB={profile(match.away)}
         matchId={match.id} round={match.round} sharedStart={start} duration={duration} />
     </div>
-    <footer className="bip-dock"><span className="bip-dock__chip">DEVELOPMENT MOCK · ASSIGNED MATCH</span></footer>
+    <footer className="bip-dock"><span className="bip-dock__chip">{wording('DEVELOPMENT MOCK · ASSIGNED MATCH', 'C-ODE · ASSIGNED MATCH')}</span></footer>
   </main>;
 }

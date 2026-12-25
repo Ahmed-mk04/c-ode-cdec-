@@ -5,6 +5,7 @@ import CompetitionStats from './CompetitionStats';
 import TeamIdentityCard from './TeamIdentityCard';
 import TournamentRecord from './TournamentRecord';
 import './MyTeamPreview.css';
+import { AVAILABLE, LIVE, SIMULATION } from '../../live/mode.js';
 
 /**
  * Read-only contestant view. The caller supplies an authorized profile;
@@ -12,12 +13,12 @@ import './MyTeamPreview.css';
  */
 export default function MyTeamPage({ profile, previewBadge, previewControls, previewNotice, historyKey, sharedMock = false }) {
   return (
-    <main className={`myteam${sharedMock ? ' myteam--shared' : ''}`} data-testid="my-team-page">
+    <main className={`myteam${sharedMock || LIVE ? ' myteam--shared' : ''}`} data-testid="my-team-page">
       <div className="myteam__wrap">
         <header className="myteam__header">
           <div className="myteam__top">
             <img className="myteam__logo" src={logo} alt="C-ODE" />
-            {import.meta.env.DEV && previewBadge}
+            {AVAILABLE && previewBadge}
           </div>
           <div className="myteam__heading">
             <div>
@@ -29,7 +30,7 @@ export default function MyTeamPage({ profile, previewBadge, previewControls, pre
           </div>
         </header>
 
-        {import.meta.env.DEV && previewControls}
+        {SIMULATION && previewControls}
         <div className="myteam__overview">
           <TeamIdentityCard team={profile.team} competition={profile.competition} seedLabel={profile.tournament.seedLabel} sharedMock={sharedMock} />
           <CompetitionStats statistics={profile.statistics} competition={profile.competition} sharedMock={sharedMock} />
@@ -41,7 +42,7 @@ export default function MyTeamPage({ profile, previewBadge, previewControls, pre
 
         <footer className="myteam__footer">
           <span><ShieldCheck size={14} aria-hidden="true" /> CLASSIFIED // TEAM RECORD IS READ-ONLY</span>
-          {import.meta.env.DEV && previewNotice}
+          {AVAILABLE && previewNotice}
         </footer>
       </div>
     </main>

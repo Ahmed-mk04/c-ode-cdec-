@@ -11,6 +11,7 @@ export const verdictLabels = {
   "runtime-error": "Runtime Error",
   "time-limit-exceeded": "Time Limit Exceeded",
   "memory-limit-exceeded": "Memory Limit Exceeded",
+  "internal-error": "Judge Error · No Penalty",
 };
 
 const hiddenTestCount = 5;

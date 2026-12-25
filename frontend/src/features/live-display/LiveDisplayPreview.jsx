@@ -15,7 +15,7 @@ function SeedHeader({ high }) {
   );
 }
 
-export function Standings({ entries, gain }) {
+export function Standings({ entries, gain, problemsTotal = cinematicConfig.problemsTotal }) {
   return (
     <section className="led-board" aria-label="Team standings">
       <SeedHeader high />
@@ -35,7 +35,7 @@ export function Standings({ entries, gain }) {
                 <CinematicEmblem team={team} decorative />
                 <strong>{team.name}</strong>
                 <span className="led-solved">
-                  {team.solved}<small>/{cinematicConfig.problemsTotal}</small>
+                  {team.solved}<small>/{problemsTotal}</small>
                   {scoring && <mark>+{gain.points} PTS</mark>}
                 </span>
                 <span className="led-points">{defaultPointsFormat(team.points)}</span>

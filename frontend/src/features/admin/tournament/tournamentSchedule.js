@@ -188,17 +188,31 @@ export function createTournamentSchedule({ now = () => Date.now(), storage = nul
     },
     pauseStage() {
       const session = sessions.at(-1);
-      if (!session || session.status !== 'running' || now() >= session.endsAt || now() < session.matchStart) throw new Error('No running stage can be paused.');
-      session.remainingMs = session.endsAt - now();
+      if (!session || session.status !== 'running' || now() >= session.endsAt) throw new Error('No running stage can be paused.');
+      // During the VS intro both intervals freeze: the rest of the countdown
+      // and the full match, which has not started yet.
+      if (now() < session.matchStart) {
+        session.introRemainingMs = session.matchStart - now();
+        session.remainingMs = session.endsAt - session.matchStart;
+      } else session.remainingMs = session.endsAt - now();
       session.pausedAt = now();
       session.status = 'paused';
     },
     resumeStage() {
       const session = sessions.at(-1);
       if (!session || session.status !== 'paused') throw new Error('No paused stage can be resumed.');
-      session.endsAt = now() + session.remainingMs;
+      const pausedMs = Math.max(0, now() - (session.pausedAt ?? now()));
+      if (session.introRemainingMs != null) {
+        session.matchStart = now() + session.introRemainingMs;
+        // Shift the shared start so the intro continues where it froze.
+        session.countdownStartedAt += pausedMs;
+        delete session.introRemainingMs;
+      } else {
+        session.pausedDurationMs = (session.pausedDurationMs ?? 0) + pausedMs;
+        session.pauses = [...(session.pauses ?? []), { at: session.pausedAt ?? now(), durationMs: pausedMs }];
+      }
+      session.endsAt = Math.max(now(), session.matchStart) + session.remainingMs;
       session.status = 'running';
-      session.pausedDurationMs = (session.pausedDurationMs ?? 0) + Math.max(0, now() - (session.pausedAt ?? now()));
       delete session.pausedAt;
       delete session.remainingMs;
     },
@@ -209,11 +223,12 @@ export function createTournamentSchedule({ now = () => Date.now(), storage = nul
     },
     endStage() {
       const session = sessions.at(-1);
-      if (!session || !['running', 'paused'].includes(session.status) || now() < session.matchStart) throw new Error('No active stage can be ended.');
+      if (!session || !['running', 'paused'].includes(session.status) || session.introRemainingMs != null || now() < session.matchStart) throw new Error('No active stage can be ended.');
       if (session.status === 'paused' || now() < session.endsAt) session.endsAt = now();
       session.status = 'ended';
       session.lifecycle = 'CLOSING';
       delete session.remainingMs;
+      delete session.pausedAt;
     },
     advanceClosure(expected, next) {
       const session = sessions.at(-1);

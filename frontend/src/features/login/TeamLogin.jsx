@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, ArrowRight, Eye, EyeOff, Loader2, Lock, RotateCcw, ShieldCheck, User } from 'lucide-react';
 import logo from '../../assets/logos/c-ode-full-logo.svg';
-import { authenticateTeam } from './mockAuth';
+import { authenticateTeam as authenticateMock } from './mockAuth';
+import { LIVE } from '../../live/mode.js';
+import { authenticate } from '../../live/client.js';
 import './TeamLogin.css';
 
 const teamIntroKey = 'code-team-logo-intro-v1';
+
+const authenticateTeam = LIVE ? authenticate : authenticateMock;
+// Leaves the ACCESS GRANTED screen visible before the Waiting Room opens.
+const GRANTED_MS = 1600;
 
 const EMPTY_ERRORS = { teamName: '', password: '' };
 
@@ -73,7 +79,8 @@ function SuccessView({ team, onReturn }) {
       <strong className="codelogin-success__team">{team.name}</strong>
       <p className="codelogin-success__members">Operatives: {team.members.join(' · ')}</p>
       <p className="codelogin-success__note">
-        Mock verification complete. In the live competition this team proceeds to the <b>Waiting Room</b> when it opens.
+        {LIVE ? <>Verification complete. Opening your <b>workspace</b>…</>
+          : <>Mock verification complete. In the live competition this team proceeds to the <b>Waiting Room</b> when it opens.</>}
       </p>
       <button type="button" className="codelogin-success__return" onClick={onReturn}>
         <RotateCcw size={15} strokeWidth={2.2} aria-hidden="true" />
@@ -156,7 +163,7 @@ export default function TeamLogin({ onAuthenticated } = {}) {
         setPassword('');
         setShowPassword(false);
         setStatus('success');
-        onAuthenticated?.(result.team);
+        if (onAuthenticated) setTimeout(() => onAuthenticated(result.team), LIVE ? GRANTED_MS : 0);
       } else {
         setAuthError(result.message || 'Team name or password not recognized.');
         setStatus('error');

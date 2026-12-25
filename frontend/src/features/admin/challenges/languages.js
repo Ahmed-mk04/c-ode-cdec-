@@ -1,4 +1,6 @@
-// Template availability is not execution support. No judging harness exists.
+import { describeType, TYPES } from './valueTypes.js';
+
+// Template availability is not execution support: the judge owns that decision.
 const entries = [
   ['c', 'C', 'int', 'const char *', 'bool'],
   ['cpp', 'C++', 'int', 'std::string', 'bool'],
@@ -22,7 +24,54 @@ const entries = [
   ['ocaml', 'OCaml', 'int', 'string', 'bool'],
 ];
 
-export const TYPES = ['integer', 'string', 'boolean'];
+export { TYPES };
+// Decimal type of each language, then how it writes "a list of T".
+const collections = {
+  c: ['double', null], cpp: ['double', (t) => `std::vector<${t}>`], python: ['float', (t) => `list[${t}]`],
+  java: ['double', (t) => `${t}[]`], javascript: ['number', (t) => `${t}[]`], typescript: ['number', (t) => `${t}[]`],
+  csharp: ['double', (t) => `${t}[]`], go: ['float64', (t) => `[]${t}`], rust: ['f64', (t) => `Vec<${t}>`],
+  kotlin: ['Double', (t) => `List<${t}>`], swift: ['Double', (t) => `[${t}]`], php: ['float', () => 'array'],
+  dart: ['double', (t) => `List<${t}>`], scala: ['Double', (t) => `List[${t}]`], haskell: ['Double', (t) => `[${t}]`],
+  ocaml: ['float', (t) => `${t} list`],
+};
+function typeName(lang, type) {
+  if (lang.types[type] !== undefined) return lang.types[type];
+  const [decimal, list] = collections[lang.id] ?? [null, null];
+  const { depth, scalar } = describeType(type);
+  let name = scalar === 'number' ? decimal : lang.types[scalar];
+  for (let level = 0; list && level < depth; level += 1) name = list(name);
+  return name;
+}
+
+// C has no list type: every array travels with its size, as in most C judges.
+const cScalars = { integer: 'int', number: 'double', string: 'char *', boolean: 'bool' };
+const cArray = ({ scalar, depth }) => `${cScalars[scalar]}${scalar === 'string' ? '' : ' '}${'*'.repeat(depth)}`;
+export function cSignature(definition) {
+  const parameters = definition.parameters.flatMap(({ name, type }) => {
+    const shape = describeType(type);
+    if (!shape.depth) return [`${shape.scalar === 'string' ? 'const char *' : cScalars[shape.scalar]} ${name}`];
+    return [`${cArray(shape)}${name}`, `int ${name}Size`, ...(shape.depth > 1 ? [`int *${name}ColSize`] : [])];
+  });
+  const result = describeType(definition.returnType);
+  if (result.depth) parameters.push('int *returnSize', ...(result.depth > 1 ? ['int **returnColumnSizes'] : []));
+  const names = parameters.map((item) => item.match(/(\w+)$/)[1]);
+  if (new Set(names).size !== names.length) throw new Error('A C parameter name conflicts with a generated size name.');
+  const type = result.depth ? cArray(result) : `${result.scalar === 'string' ? 'const char *' : cScalars[result.scalar]} `;
+  return `${type}${definition.name}(${parameters.join(', ') || 'void'})`;
+}
+function cNotes(definition) {
+  const notes = definition.parameters.filter(({ type }) => describeType(type).depth).map(({ name, type }) =>
+    `// ${name}Size is the number of items in ${name}${describeType(type).depth > 1 ? `, ${name}ColSize[i] the length of row i` : ''}.`);
+  const { depth } = describeType(definition.returnType);
+  if (depth) notes.push(`// Store the number of returned items in *returnSize${depth > 1 ? ' and each row length in *returnColumnSizes' : ''}; use malloc.`);
+  return notes.length ? `${notes.join('\n')}\n` : '';
+}
+export function cppSignature(definition) {
+  const lang = LANGUAGES.find((item) => item.id === 'cpp');
+  const parameters = definition.parameters.map(({ name, type }) =>
+    `${typeName(lang, type)}${describeType(type).depth ? '&' : ''} ${name}`);
+  return `${typeName(lang, definition.returnType)} ${definition.name}(${parameters.join(', ')})`;
+}
 export const LANGUAGES = entries.map(([id, label, integer, string, boolean]) => ({
   id, label, types: { integer, string, boolean }, templateAvailable: true,
   executionSupported: false, enabled: false, compilerVersion: null,
@@ -41,14 +90,15 @@ export function generateStarter(definition, languageId) {
   if (types.some((type) => !TYPES.includes(type))) throw new Error(`Unsupported type mapping for ${lang.label}. Supported types: ${TYPES.join(', ')}.`);
   const p = definition.parameters;
   const n = definition.name;
-  const t = (type) => lang.types[type];
+  const t = (type) => typeName(lang, type);
+  const hasLists = types.some((type) => describeType(type).depth);
   const typed = (joiner = ' ') => p.map((item) => `${t(item.type)}${joiner}${item.name}`).join(', ');
   const after = () => p.map((item) => `${item.name}: ${t(item.type)}`).join(', ');
   const names = p.map((item) => item.name).join(', ');
   const r = t(definition.returnType);
   switch (languageId) {
-    case 'c': return `#include <stdbool.h>\n\n${r} ${n}(${typed() || 'void'}) {\n    // TODO: implement\n}\n`;
-    case 'cpp': return `#include <string>\n\n${r} ${n}(${typed()}) {\n    // TODO: implement\n}\n`;
+    case 'c': return `#include <stdbool.h>\n${hasLists ? '#include <stdlib.h>\n' : ''}\n${cNotes(definition)}${cSignature(definition)} {\n    // TODO: implement\n}\n`;
+    case 'cpp': return `#include <string>\n${hasLists ? '#include <vector>\n' : ''}\n${cppSignature(definition)} {\n    // TODO: implement\n}\n`;
     case 'python': return `def ${n}(${after()}) -> ${r}:\n    # TODO: implement\n    pass\n`;
     case 'java': return `class Solution {\n    public ${r} ${n}(${typed()}) {\n        // TODO: implement\n        throw new UnsupportedOperationException();\n    }\n}\n`;
     case 'javascript': return `function ${n}(${names}) {\n    // TODO: implement\n}\n`;

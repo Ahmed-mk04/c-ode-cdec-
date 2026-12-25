@@ -2,6 +2,7 @@ import { useState } from 'react';
 import IntroAnimation from '../../components/IntroAnimation';
 import { participantOpeningReady } from '../admin/competition/competitionMock';
 import '../battle-intro/BattleIntroPreview.css';
+import { wording } from '../../live/mode.js';
 
 export default function TeamMatchPresentation({ competition, now, children }) {
   const [dismissed, setDismissed] = useState(null);
@@ -11,7 +12,7 @@ export default function TeamMatchPresentation({ competition, now, children }) {
     <div className="bip-stage">
       <IntroAnimation key={openingKey} style={{ position: 'absolute', inset: 0 }} onComplete={() => setDismissed(openingKey)} />
     </div>
-    <footer className="bip-dock"><span className="bip-dock__chip">DEVELOPMENT MOCK · PARTICIPANT OPENING</span></footer>
+    <footer className="bip-dock"><span className="bip-dock__chip">{wording('DEVELOPMENT MOCK · PARTICIPANT OPENING', 'C-ODE · PARTICIPANT OPENING')}</span></footer>
   </main>;
   return children;
 }

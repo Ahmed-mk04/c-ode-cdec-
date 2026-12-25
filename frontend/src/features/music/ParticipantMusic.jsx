@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { competitionAdapter, teamsAdapter } from '../admin/sharedMock';
 import { createParticipantMusicController, effectiveParticipantMusicMute, readParticipantMusicPreferences, writeParticipantMusicPreferences } from './participantMusic.js';
+import { LIVE } from '../../live/mode.js';
 
 export default function ParticipantMusic({ teamId, loggedIn = true, cinematicPaused = false }) {
   const controller = useRef(null);
@@ -32,6 +33,15 @@ export default function ParticipantMusic({ teamId, loggedIn = true, cinematicPau
       });
     };
     const unsubscribers = [competitionAdapter.subscribe(refresh), teamsAdapter.subscribe(refresh)];
+    // Every computer plays the same moment of the track, from the server clock.
+    if (LIVE) audio.addEventListener('play', () => {
+      const align = () => {
+        const target = (Date.now() / 1000) % audio.duration;
+        const gap = Math.abs(audio.currentTime - target);
+        if (Number.isFinite(target) && Math.min(gap, audio.duration - gap) > 0.6) audio.currentTime = target;
+      };
+      if (audio.readyState) align(); else audio.addEventListener('loadedmetadata', align, { once: true });
+    });
     const unlock = () => instance.unlock().then((ok) => {
       setUnlocked(instance.audio.paused ? false : ok);
       return ok;

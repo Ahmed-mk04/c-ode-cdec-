@@ -2,6 +2,7 @@ import { rankActiveTeams } from '../leaderboard-c-ode/sharedStandings.js';
 import { teamMatchContext, teamMatchWindow } from '../admin/tournament/teamMatchContext.js';
 import { resolveWave } from '../admin/challenges/waveAssignment.js';
 import { calculateInvestigationProgress } from './investigationProgress.js';
+import { wording } from '../../live/mode.js';
 
 const PHASES = {
   preparation: 'PRE-COMPETITION', waiting: 'WAITING ROOM', opening: 'OPENING',
@@ -31,7 +32,7 @@ export function teamTournamentRecord(teamId, enabled, phase, tournament, roster,
     return {
       id: match.id, round: match.round, opponent: opponent(match),
       score: `${match[own].score}–${match[own === 'home' ? 'away' : 'home'].score}`,
-      result: match.winner === own ? 'won' : 'lost', note: 'Confirmed mock result',
+      result: match.winner === own ? 'won' : 'lost', note: wording('Confirmed mock result', 'Confirmed result'),
     };
   });
   const other = opponent(next);

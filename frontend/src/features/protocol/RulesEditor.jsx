@@ -3,15 +3,16 @@ import { Modal } from '../admin/AdminUI';
 import { mockRulesStore } from './mockRulesStore';
 import '../admin/Admin.css';
 import '../admin/rules/rulesManagement.css';
+import { wording } from '../../live/mode.js';
 
 export default function RulesEditor({ section, content, onClose }) {
   const [value, setValue] = useState(content);
   const [error, setError] = useState('');
   return <Modal title={`Edit ${section.title}`} onClose={onClose}>
-    <form onSubmit={(event) => {
+    <form onSubmit={async (event) => {
       event.preventDefault();
-      try { mockRulesStore.saveDraft(section.id, value); onClose(); }
-      catch { setError('Unable to save the local draft. Check browser storage and try again.'); }
+      try { await mockRulesStore.saveDraft(section.id, value); onClose(); }
+      catch (cause) { setError(wording('Unable to save the local draft. Check browser storage and try again.', cause.message)); }
     }}>
       <div className="adm-modal__body rm-edit">
         <label htmlFor="rm-content">RULE CONTENT <small>One regulation per line</small></label>

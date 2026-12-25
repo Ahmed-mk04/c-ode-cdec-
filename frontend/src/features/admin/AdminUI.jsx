@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, LoaderCircle, Search, X } from 'lucide-react';
+import { wording } from '../../live/mode.js';
 
 export function StatusBadge({ children, tone = 'neutral' }) {
   return <span className={`adm-badge adm-badge--${tone}`}><i aria-hidden="true" />{children}</span>;
@@ -72,8 +73,8 @@ export function Modal({ title, children, onClose, variant = 'modal' }) {
   return createPortal(<div className={`adm-modal-backdrop${variant === 'drawer' ? ' adm-modal-backdrop--drawer' : ''}`} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}><section className={`adm-modal${variant === 'drawer' ? ' adm-modal--drawer' : ''}`} ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId}><header><h2 id={titleId}>{title}</h2><button type="button" aria-label="Close dialog" onClick={onClose}><X size={18} /></button></header>{children}</section></div>, document.body);
 }
 
-export function ConfirmDialog({ title, description, confirmLabel, onClose, onConfirm, note = 'This preview does not send commands or change competition state.' }) {
-  return <Modal title={title} onClose={onClose}><div className="adm-modal__body"><span className="adm-modal__warning"><AlertCircle size={19} /> MOCK ACTION // NO LIVE EFFECT</span><p>{description}</p><p className="adm-modal__note">{note}</p></div><footer><button className="adm-button" type="button" onClick={onClose}>Cancel</button><button className="adm-button adm-button--primary" type="button" onClick={onConfirm}>{confirmLabel}</button></footer></Modal>;
+export function ConfirmDialog({ title, description, confirmLabel, onClose, onConfirm, note = wording('This preview does not send commands or change competition state.', 'This action applies immediately to the competition.') }) {
+  return <Modal title={title} onClose={onClose}><div className="adm-modal__body"><span className="adm-modal__warning"><AlertCircle size={19} /> {wording('MOCK ACTION // NO LIVE EFFECT', 'LIVE ACTION // IMMEDIATE EFFECT')}</span><p>{description}</p><p className="adm-modal__note">{note}</p></div><footer><button className="adm-button" type="button" onClick={onClose}>Cancel</button><button className="adm-button adm-button--primary" type="button" onClick={onConfirm}>{confirmLabel}</button></footer></Modal>;
 }
 
 export function Toast({ message, onDismiss, tone = 'success' }) {

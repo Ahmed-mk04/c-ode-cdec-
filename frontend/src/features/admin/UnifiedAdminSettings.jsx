@@ -6,6 +6,7 @@ import SubmissionsMonitoring from './competition/SubmissionsMonitoring';
 import TeamsManagement from './teams/TeamsManagement';
 import './Admin.css';
 import './UnifiedAdminSettings.css';
+import { wording } from '../../live/mode.js';
 
 const sections = [
   ['competition', 'Competition Control'],
@@ -54,7 +55,7 @@ function SettingsSections({ search, onSearch }) {
 
   return <main className="adm-shell adm-settings">
     <header className="adm-settings__header">
-      <p className="adm-preview-bar">DEVELOPMENT MOCK · ADMIN</p>
+      <p className="adm-preview-bar">{wording('DEVELOPMENT MOCK · ADMIN', 'OFFICIAL COMPETITION · ADMIN')}</p>
       <h1>Settings</h1>
       <nav aria-label="Settings sections">
         {sections.map(([key, label]) => {

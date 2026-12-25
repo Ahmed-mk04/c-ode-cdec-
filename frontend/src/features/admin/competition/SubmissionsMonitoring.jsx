@@ -6,6 +6,7 @@ import { demoSubmissions } from './submissionsDemo';
 import { enrichSubmission, formatSigned, submissionStats } from './submissionData';
 import SubmissionSource from './SubmissionSource.jsx';
 import './submissionsMonitoring.css';
+import { wording } from '../../../live/mode.js';
 
 const labelize = (value) => String(value ?? '').replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 const stringOptions = (values) => values.map((value) => ({ value, label: value }));
@@ -44,8 +45,8 @@ export default function SubmissionsMonitoring({ adapter, initialSource = 'demo',
   };
   const stats = submissionStats(records);
   const statCards = [
-    { label: 'TOTAL SUBMISSIONS', value: stats.total, detail: 'Simulated judging records', icon: FileCode2 },
-    { label: 'ACCEPTED', value: stats.accepted, detail: 'Accepted by mock judging', icon: CheckCircle2 },
+    { label: 'TOTAL SUBMISSIONS', value: stats.total, detail: wording('Simulated judging records', 'Official judging records'), icon: FileCode2 },
+    { label: 'ACCEPTED', value: stats.accepted, detail: wording('Accepted by mock judging', 'Accepted by the judge'), icon: CheckCircle2 },
     { label: 'UNSUCCESSFUL', value: stats.unsuccessful, detail: 'Rejected or errored verdicts', icon: Activity },
     ...(initialSource === 'demo' ? [{ label: 'PENDING', value: stats.pending, detail: 'Sample pending verdicts', icon: Clock3 }] : []),
   ];
@@ -70,8 +71,8 @@ export default function SubmissionsMonitoring({ adapter, initialSource = 'demo',
       : 'Submissions made in the shared Coding Arena will appear here automatically. Practice activity is excluded.';
   return <section className="sm-page">
     <header className="sm-heading">
-      <div><p>MANAGEMENT // SUBMISSIONS</p><h1>Submissions Monitoring</h1><span>Development preview · simulated judging · read-only records</span></div>
-      <span className="sm-badge">MOCK</span>
+      <div><p>MANAGEMENT // SUBMISSIONS</p><h1>Submissions Monitoring</h1><span>{wording('Development preview · simulated judging', 'Official judging')} · read-only records</span></div>
+      <span className="sm-badge">{wording('MOCK', 'LIVE')}</span>
     </header>
     {initialSource === 'demo' && <div className="sm-source-switch">
       <button type="button" className="adm-button" aria-pressed={source === 'demo'} onClick={() => switchSource('demo')}>Isolated demo</button>
@@ -97,7 +98,7 @@ export default function SubmissionsMonitoring({ adapter, initialSource = 'demo',
     </section>
     {detail && <Modal title={`Submission ${detail.id}`} onClose={close} variant="drawer">
       <div className="adm-modal__body sm-detail sm-drawer">
-        <p className="sm-sim-note">SIMULATED JUDGING RESULTS · No code was executed or queued. This record is read-only.</p>
+        <p className="sm-sim-note">{wording('SIMULATED JUDGING RESULTS · No code was executed or queued. This record is read-only.', 'OFFICIAL JUDGING RESULT · This record is read-only.')}</p>
         <section className="sm-detail-section">
           <h3>Submission identity</h3>
           <dl>
@@ -114,8 +115,8 @@ export default function SubmissionsMonitoring({ adapter, initialSource = 'demo',
         <section className="sm-detail-section">
           <h3>Execution and scoring</h3>
           <dl>
-            {detail.duration != null && <div><dt>Simulated execution time</dt><dd>{detail.durationLabel}</dd></div>}
-            {detail.memory != null && <div><dt>Simulated memory usage</dt><dd>{detail.memoryLabel}</dd></div>}
+            {detail.duration != null && <div><dt>{wording('Simulated execution time', 'Execution time')}</dt><dd>{detail.durationLabel}</dd></div>}
+            {detail.memory != null && <div><dt>{wording('Simulated memory usage', 'Memory usage')}</dt><dd>{detail.memoryLabel}</dd></div>}
             <div><dt>Score impact</dt><dd>{formatSigned(detail.amount)} pts</dd></div>
             <div><dt>Associated scoring transaction</dt><dd><span className="sm-transaction"><strong>{detail.transactionLabel}</strong>{detail.transactionDetail && <small>{detail.transactionDetail}</small>}</span></dd></div>
           </dl>
@@ -127,11 +128,11 @@ export default function SubmissionsMonitoring({ adapter, initialSource = 'demo',
             ? <ul className="sm-test-list">{detail.publicTests.map((test, index) => <li key={`${test.name}-${index}`}><span>{test.name}</span><b className={test.passed ? 'is-pass' : 'is-fail'}>{test.passed ? 'Passed' : 'Failed'}</b></li>)}</ul>
             : <p className="sm-muted">{detail.publicTests ? 'No public tests were recorded for this submission.' : 'Public test summary is not available for this record.'}</p>}
           <div className="sm-test-hidden"><span>Hidden tests</span><b>{detail.hiddenTests ? `${detail.hiddenTests.passed} / ${detail.hiddenTests.total} passed` : 'Not available'}</b></div>
-          {detail.passed != null && detail.total != null && <p className="sm-muted">Overall simulated result: {detail.passed} / {detail.total} tests passed. Hidden inputs and outputs are not displayed.</p>}
+          {detail.passed != null && detail.total != null && <p className="sm-muted">Overall{wording(' simulated', '')} result: {detail.passed} / {detail.total} tests passed. Hidden inputs and outputs are not displayed.</p>}
         </section>
         <section className="sm-detail-section">
-          <h3>Submitted source <span>READ ONLY · SIMULATED</span></h3>
-          <SubmissionSource code={detail.code} language={detail.language} />
+          <h3>Submitted source <span>READ ONLY{wording(' · SIMULATED', '')}</span></h3>
+          <SubmissionSource key={detail.id} id={detail.id} code={detail.code} language={detail.language} />
         </section>
       </div>
       <footer><button className="adm-button" type="button" onClick={close}>Close</button></footer>
