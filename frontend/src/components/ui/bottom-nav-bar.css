@@ -136,7 +136,7 @@ body {
 .bottom-nav-bar__label-wrap {
   display: flex;
   align-items: center;
-  max-width: 72px;
+  max-width: 108px;
   overflow: hidden;
 }
 

@@ -100,14 +100,20 @@ export default function ProjectorApp({ path, navigate }) {
   const leader = demo ? null : officialPhaseOneLeader(state, roster);
   const phaseOneChallenges = challengesAdapter.publicList().filter((challenge) => challenge.status === 'published' && challenge.phase === 'phase-one').length;
   // Only the shared tournament is a source of confirmed competition placements.
-  const placements = demo ? buildDoubleElimination(demoTeams, snapshots.Completed).placements : tournamentAdapter.snapshot().bracket?.placements || [];
+  const bracket = demo ? buildDoubleElimination(demoTeams, snapshots.Completed) : tournamentAdapter.snapshot().bracket;
+  const placements = bracket?.placements || [];
+  // The score of each team in its last match: the final, or the losers' final for third place.
+  const finalScore = (team, place) => {
+    const match = place < 2 ? bracket.winnersFinal : bracket.losersFinal;
+    return [match?.home, match?.away].find((side) => side?.team?.id === team.id)?.score ?? team.score;
+  };
   const hasPlacements = placements.length >= 3 && placements.slice(0, 3).every(Boolean);
   return <div className="projector-shell">
-    <nav className="projector-nav" aria-label="Projector pages"><img src={logo} alt="C-ODE" />{demo && <span>ISOLATED DEMO</span>}{links.map(([href, label]) => <a href={demo ? `${href}?demo=1` : href} key={href} aria-current={path === href ? 'page' : undefined} onClick={(event) => { if (demo && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); go(`${href}?demo=1`); } else if (!demo) navigate(event, href); }}>{label}</a>)}</nav>
+    <nav className="projector-nav" aria-label="Projector pages"><img src={logo} alt="C-ODE" />{demo && <span>ISOLATED DEMO</span>}{links.map(([href, label]) => <a href={demo ? `${href}?demo=1` : href} key={href} aria-current={path === href ? 'page' : undefined} onClick={(event) => { if (demo && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); go(`${href}?demo=1`); } else if (!demo) navigate(event, href); }}>{label}</a>)}{LIVE && <a href="/logout?projector" onClick={(event) => { if (!window.confirm('Log out of C-ODE?')) event.preventDefault(); }}>Log out</a>}</nav>
     <div className="projector-stage">
       {path === links[0][0] && <EventDisplayShell title="Global" accent="Ranking" demo={!LIVE} footer={<span>{entries.length} teams · {wording('browser-local mock standings', 'live standings')}</span>}><Standings entries={entries} gain={null} problemsTotal={LIVE ? phaseOneChallenges : undefined} /></EventDisplayShell>}
       {path === links[1][0] && (leader ? <PhaseLeaderReveal key={`${leader.id}:${leader.points}:${leader.solved}`} teamName={leader.name} teamLogo={leader.emblem} members={leader.members} rank={leader.rank} points={leader.points} solved={leader.solved} totalChallenges={phaseOneChallenges} /> : <Waiting text={demo ? 'Open the official projector page for confirmed Phase One rankings.' : 'Waiting for confirmed Phase One rankings.'} />)}
-      {path === links[2][0] && (hasPlacements ? <Ceremony placements={placements.slice(0, 3).map((team) => ({ ...team, logo: team.emblem || team.logo }))} /> : <Waiting text="Waiting for confirmed final placements." />)}
+      {path === links[2][0] && (hasPlacements ? <Ceremony placements={placements.slice(0, 3).map((team, place) => ({ ...team, logo: team.emblem || team.logo, score: finalScore(team, place) }))} /> : <Waiting text="Waiting for confirmed final placements." />)}
     </div>
   </div>;
 }

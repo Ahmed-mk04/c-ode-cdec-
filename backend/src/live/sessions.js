@@ -1,7 +1,8 @@
 import { ApiError, forbidden, unauthenticated } from "./errors.js";
 import { randomToken, sameSecret, sha256, verifyPassword } from "./secrets.js";
 
-export const SESSION_MS = 24 * 60 * 60 * 1000;
+// Longer than a non-stop 24-hour event: nobody is logged out in the middle.
+export const SESSION_MS = 72 * 60 * 60 * 1000;
 // A closed or crashed browser frees its account after this silence.
 export const IDLE_MS = 2 * 60 * 1000;
 const SEEN_MS = 15 * 1000;

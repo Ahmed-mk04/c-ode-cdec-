@@ -1,4 +1,12 @@
+import { gunzipSync, gzipSync } from "node:zlib";
 import { createWorld, memoryStorage } from "./world.js";
+
+// The score history passes 1 MB in a long event and is written at every change.
+// Compressed, it is twelve times smaller for the database and the network.
+const PACKED = "gzip:";
+const pack = (value) => (value.length < 4096 ? value : PACKED + gzipSync(value).toString("base64"));
+const unpack = (value) => (value.startsWith(PACKED)
+  ? gunzipSync(Buffer.from(value.slice(PACKED.length), "base64")).toString() : value);
 
 export function createStore({ database, now = () => Date.now() }) {
   let cache = { version: 0, entries: new Map() };
@@ -12,7 +20,7 @@ export function createStore({ database, now = () => Date.now() }) {
     const { rows } = await client.query(
       "select key, value from c_ode.state where version > $1", [since]);
     const entries = new Map(since ? cache.entries : []);
-    rows.forEach(({ key, value }) => entries.set(key, value));
+    rows.forEach(({ key, value }) => entries.set(key, unpack(value)));
     return entries;
   }
   const remember = (version, entries) => {
@@ -59,7 +67,7 @@ export function createStore({ database, now = () => Date.now() }) {
                on conflict (key) do update set value = excluded.value, version = excluded.version
              )
              update c_ode.meta set version = $3::bigint, epoch = $4::bigint, due_at = $5::bigint where id = 1`,
-            [keys, keys.map((key) => storage.getItem(key)), next, epoch, due]);
+            [keys, keys.map((key) => pack(storage.getItem(key))), next, epoch, due]);
         }
         after = { version: next, entries: storage.entries() };
         return value;

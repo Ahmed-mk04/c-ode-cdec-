@@ -49,6 +49,21 @@ Le projet gratuit est mis en pause après environ une semaine sans activité : o
 
 ## 2. Vercel
 
+**Le plus simple, sur le Mac préparé :** double-cliquer sur `Mettre-en-ligne.command`. Il crée le projet `c-ode`,
+envoie les réglages de `.env.live` sans les afficher, met le site en ligne, le vérifie et note son adresse pour le juge.
+Le relancer après chaque changement met le site à jour. Il faut être connecté (`npx vercel login`).
+
+La version gratuite s'arrête à 1 million de demandes par mois, partagées par tous les sites du compte.
+50 écrans d'équipes ouverts 24 h sans arrêt en font environ 540 000, l'admin, le projecteur et le juge environ
+200 000 de plus. Fermer les pages et le juge après chaque utilisation.
+
+`Verifier-le-site.command` contrôle le site en ligne avec le juge, sur un site encore vide, puis efface ses données.
+
+**Si Vercel tombe en panne pendant l'événement :** double-cliquer sur `Demarrer-le-site-secours.command`. Ce Mac
+remplace Vercel avec les mêmes données Supabase, pour les ordinateurs du même Wi-Fi.
+
+Sinon, à la main :
+
 1. **Add New → Project**, puis choisir le dépôt GitHub. Laisser le dossier racine : `vercel.json` règle le reste.
 2. Dans **Environment Variables**, ajouter :
 

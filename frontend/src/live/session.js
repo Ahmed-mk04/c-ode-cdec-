@@ -1,10 +1,12 @@
+import { PROJECTOR_PAGES } from '../features/projector/projectorRoutes.js';
+
 // Who is connected, as confirmed by the server. The server checks every request
 // again: this only chooses which approved screens are displayed.
 let current = { role: null, team: null };
 export const session = () => current;
 export const setSession = (next) => { current = next; };
 
-const PROJECTOR = '/projector/live-ranking';
+const [PROJECTOR] = PROJECTOR_PAGES;
 const OPEN = ['/', '/login'];
 export const homeFor = ({ role, team }) => ({
   ADMIN: '/settings?role=admin', PROJECTOR, TEAM: `/waiting-room?team=${team?.id}`,
@@ -17,7 +19,8 @@ export function identityUrl({ pathname, search, hash }, { role, team }) {
   if (path.startsWith('/preview')) return null;
   if (path.startsWith('/projector')) {
     if (role && role !== 'PROJECTOR') return homeFor({ role, team });
-    return null; // The projector screens manage their own login page.
+    // The projector screens manage their own login page.
+    return path === '/projector/login' || PROJECTOR_PAGES.includes(path) ? null : PROJECTOR;
   }
   if (!role) return OPEN.includes(path) ? null : '/login';
   if (role === 'PROJECTOR') return PROJECTOR;

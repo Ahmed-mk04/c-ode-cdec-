@@ -1,3 +1,5 @@
+import { promisify } from "node:util";
+import { gzip } from "node:zlib";
 import express from "express";
 import { createCommands } from "./commands.js";
 import { createJobs } from "./jobs.js";
@@ -9,6 +11,16 @@ import { ApiError, forbidden, unauthenticated } from "./errors.js";
 
 const small = express.json({ limit: "300kb" });
 const large = express.json({ limit: "4mb" }); // Vercel stops at 4.5 MB.
+const compress = promisify(gzip);
+
+async function send(req, res, body) {
+  const text = JSON.stringify(body);
+  res.type("json");
+  res.vary("Accept-Encoding");
+  if (text.length < 2048 || !req.acceptsEncodings("gzip")) return res.send(text);
+  res.setHeader("Content-Encoding", "gzip");
+  return res.send(await compress(text, { level: 4 }));
+}
 
 export function createLiveRouter({ database, accounts, judgeToken, secureCookies = false, trustProxy = false, now = () => Date.now() }) {
   const store = createStore({ database, now });
@@ -84,13 +96,13 @@ export function createLiveRouter({ database, accounts, judgeToken, secureCookies
     res.json({ ok: true });
   });
   router.post("/sync", sameSite, signedIn, small, async (req, res) => {
-    res.json(await sync(req.session, req.body?.known));
+    await send(req, res, await sync(req.session, req.body?.known));
   });
   router.post("/command", sameSite, signedIn, only("ADMIN"), large, async (req, res) => {
     const { target, method, args = [], known } = req.body ?? {};
     const result = await store.change((scope) => command(scope, target, method, args));
     if (target === "teams") presence.at = 0;
-    res.json({ result, sync: await sync(await latest(req.session), known) });
+    await send(req, res, { result, sync: await sync(await latest(req.session), known) });
   });
   router.post("/submissions", sameSite, signedIn, only("TEAM"), small, async (req, res) => {
     res.status(202).json(await jobs.submit(req.session.teamId, req.body));

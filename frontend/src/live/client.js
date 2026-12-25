@@ -2,7 +2,13 @@
 import { COMMANDS, KEYS } from './commands.js';
 import { homeFor, identityUrl, session, setSession } from './session.js';
 
+// Vercel's free plan stops a site after one million requests in a month, which
+// 40 screens refreshing every 2 seconds would reach in 14 hours.
 const SYNC_MS = 2000;
+const PLAYING_MS = 4000;
+const HIDDEN_MS = 30_000;
+// Together, all team screens stay under 540,000 requests a day, whatever their number.
+const SHARED_MS = 160;
 const values = new Map();
 const known = {};
 const listeners = new Set();
@@ -112,15 +118,25 @@ export function sync() {
   return current;
 }
 
+// A start plays a 10-second opening: teams that may be waiting for one keep the
+// fast pace. While they are solving, nothing on screen needs it.
+function refreshPace(context, stage) {
+  if (document.visibilityState === 'hidden') return HIDDEN_MS;
+  if (session().role !== 'TEAM') return SYNC_MS;
+  const shared = SHARED_MS * Object.values(presence).filter((state) => state !== 'Offline').length;
+  const playing = context?.phase === 'phase-one' || (context?.phase === 'knockout' && stage?.status === 'running');
+  return Math.max(playing ? PLAYING_MS : SYNC_MS, shared);
+}
 function nextDelay() {
   if (failures) return Math.min(8000, 1000 * failures);
   const read = (key) => { try { return JSON.parse(values.get(key) ?? 'null'); } catch { return null; } };
+  const context = read(KEYS.context);
   const stage = read(KEYS.tournament)?.sessions?.at(-1);
   const attempt = stage?.suddenDeaths?.at(-1);
-  const moments = [read(KEYS.context)?.phaseOneClock?.endsAt, stage?.matchStart, stage?.endsAt, attempt?.endsAt]
+  const moments = [context?.phaseOneClock?.endsAt, stage?.matchStart, stage?.endsAt, attempt?.endsAt]
     .map((time) => time - Date.now()).filter((delay) => delay > 0);
   // Ask again right when a match starts or a timer ends.
-  return Math.min(SYNC_MS, ...moments.map((delay) => delay + 60 + Math.random() * 250));
+  return Math.min(refreshPace(context, stage), ...moments.map((delay) => delay + 60 + Math.random() * 250));
 }
 function schedule() {
   clearTimeout(timer);
@@ -140,7 +156,7 @@ export async function boot() {
   Date.now = () => Math.round(browserNow() + offset);
   if (window.location.pathname === '/logout') {
     await request('/auth/logout', {}).catch(() => {});
-    window.history.replaceState(null, '', '/login');
+    window.history.replaceState(null, '', window.location.search === '?projector' ? '/projector/login' : '/login');
   }
   for (;;) {
     try { await sync(); break; }
@@ -191,8 +207,11 @@ export function openHome() {
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
+// randomUUID only exists on https pages, not on the emergency local address.
+const newId = () => crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(16))]
+  .map((byte) => byte.toString(16).padStart(2, '0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
 const orderFor = (data, language, code) => ({
-  id: crypto.randomUUID(), challengeId: data.id, phase: data.phase, attemptId: data.attemptId ?? null,
+  id: newId(), challengeId: data.id, phase: data.phase, attemptId: data.attemptId ?? null,
   language, code, declaration: data.starterCode[language].declaration,
 });
 // The same identifier is sent again after a network failure: it counts once.

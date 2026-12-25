@@ -29,6 +29,8 @@ const navItems = [
 ];
 
 const MOBILE_LABEL_WIDTH = 72;
+// "Leaderboard" does not fit in the usual width.
+const labelWidth = (label) => (label.length > 9 ? 108 : MOBILE_LABEL_WIDTH);
 
 export function BottomNavBar({
   className,
@@ -84,7 +86,7 @@ export function BottomNavBar({
             <motion.div
               initial={false}
               animate={{
-                width: isActive ? `${MOBILE_LABEL_WIDTH}px` : "0px",
+                width: isActive ? `${labelWidth(item.label)}px` : "0px",
                 opacity: isActive ? 1 : 0,
                 marginLeft: isActive ? "8px" : "0px",
               }}

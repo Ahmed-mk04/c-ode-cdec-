@@ -1,9 +1,10 @@
 import { adminRoutes, routes } from "../routes";
-import { Settings } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 import { isMockRulesAdmin } from "../features/protocol/rulesRole";
 import BottomNavBar from "./ui/bottom-nav-bar";
 import "./COdeNavBar.css";
-import { AVAILABLE } from "../live/mode.js";
+import { AVAILABLE, LIVE } from "../live/mode.js";
+import { session } from "../live/session.js";
 
 export default function COdeNavBar({ path, onNavigate, stickyBottom = false }) {
   const params = new URLSearchParams();
@@ -17,12 +18,18 @@ export default function COdeNavBar({ path, onNavigate, stickyBottom = false }) {
   const items = !params.size ? visibleRoutes : visibleRoutes.map((item) => ({
     ...item, path: `${item.path}?${params}`,
   }));
+  const leaving = LIVE && onNavigate && session().role ? [{ path: "/logout", label: "Log out", icon: LogOut }] : [];
+  // The link itself opens /logout: only a refused confirmation stops it.
+  const follow = onNavigate && ((event, target) => {
+    if (target !== "/logout") onNavigate(event, target);
+    else if (!window.confirm("Log out of C-ODE?")) event.preventDefault();
+  });
   return (
     <BottomNavBar
       className="code-nav"
-      items={items}
+      items={[...items, ...leaving]}
       activeIndex={path == null ? undefined : visibleRoutes.findIndex(item => item.path === path)}
-      onNavigate={onNavigate}
+      onNavigate={follow}
       stickyBottom={stickyBottom}
     />
   );

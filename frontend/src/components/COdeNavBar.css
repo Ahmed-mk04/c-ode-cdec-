@@ -31,6 +31,10 @@
 .participant-music button:disabled { opacity: .55; cursor: not-allowed; }
 .participant-music input { width: 74px; accent-color: #f4e542; }
 .participant-music-status { font: 600 10px Inter, sans-serif; }
+/* Without room beside the navigation, the music control sits above it. */
+@media (max-width: 900px) {
+  .participant-music { bottom: calc(1rem + 60px + env(safe-area-inset-bottom, 0px)); }
+}
 
 .code-nav.bottom-nav-bar--sticky {
   bottom: calc(1rem + env(safe-area-inset-bottom, 0px));

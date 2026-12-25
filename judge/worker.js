@@ -45,6 +45,7 @@ export function createWorker({ siteUrl, token, sandbox, slots, log = console.log
     stop() { stopped = true; },
     async run() {
       let failures = 0;
+      let lastJob = Date.now();
       while (!stopped) {
         const free = slots - active;
         if (free <= 0) { await wait(50); continue; }
@@ -54,7 +55,9 @@ export function createWorker({ siteUrl, token, sandbox, slots, log = console.log
           failures = 0;
           active += jobs.length;
           jobs.forEach((job) => { void work(job); });
-          await wait(jobs.length ? 100 : idleMs);
+          if (jobs.length) lastJob = Date.now();
+          // Every question counts in the hosting quota: ask less often in a long silence.
+          await wait(jobs.length ? 100 : Date.now() - lastJob > 10 * 60_000 ? 3 * idleMs : idleMs);
         } catch (error) {
           if (error.status === 401) throw new Error('JUDGE_TOKEN is not the one configured on the site.');
           if (!failures) log(`The site cannot be reached (${error.message}). Waiting…`);
