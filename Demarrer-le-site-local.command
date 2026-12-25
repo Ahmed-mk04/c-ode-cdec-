@@ -10,4 +10,5 @@ npm run build:frontend >/tmp/c-ode-site.log 2>&1 || stop "Le site n'a pas pu êt
 print "✅ Le site va s'ouvrir : http://localhost:5050"
 print "   Connexion admin : nom « admin », mot de passe ADMIN_PASSWORD dans le fichier .env.live\n"
 (sleep 2; open "http://localhost:5050/login") &
-node backend/src/live/local.js || stop "Le site s'est arrêté (voir le message ci-dessus)."
+# Une base vide force la base locale : la répétition ne touche jamais Supabase.
+DATABASE_URL= node backend/src/live/local.js || stop "Le site s'est arrêté (voir le message ci-dessus)."

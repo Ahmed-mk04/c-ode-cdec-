@@ -31,7 +31,7 @@ function withSchema(raw) {
   };
 }
 
-export function createPgDatabase({ connectionString, ca, max = 3 }) {
+export function createPgDatabase({ connectionString, ca, max = 5 }) {
   const url = new URL(connectionString);
   const local = ["localhost", "127.0.0.1", "db", "::1", "[::1]"].includes(url.hostname);
   // The URL's sslmode would override the explicit setting below.
@@ -45,13 +45,17 @@ export function createPgDatabase({ connectionString, ca, max = 3 }) {
     ssl: local ? false : ca ? { ca } : { rejectUnauthorized: false },
   });
   pool.on("error", () => {});
+  // The pool only watches idle connections: without this, losing one in the
+  // middle of a transaction would stop the whole server.
+  pool.on("connect", (client) => client.on("error", () => {}));
   return withSchema({
     query: (sql, params) => pool.query(sql, params),
     async transaction(run) {
       const client = await pool.connect();
       let broken;
       try {
-        await client.query("begin");
+        // An interrupted server must not keep the competition locked.
+        await client.query("begin; set local idle_in_transaction_session_timeout = '15s'");
         const result = await run({
           query: (sql, params) => client.query(sql, params),
           exec: (sql) => client.query(sql),

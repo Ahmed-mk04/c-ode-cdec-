@@ -35,7 +35,12 @@ Sur le Mac déjà préparé, tout est prêt : double-cliquer sur `Demarrer-le-si
 
 1. Créer un projet. Choisir une région proche de l'événement et noter le mot de passe de la base.
 2. Bouton **Connect** → **Transaction pooler** (port `6543`) → copier l'adresse.
-3. Remplacer `[YOUR-PASSWORD]` par le mot de passe dans l'adresse.
+   Ne pas remplacer la partie entre crochets : c'est la place du mot de passe.
+3. Enregistrer l'adresse complète dans `.env.live`. Le mot de passe est demandé sans être affiché :
+
+   ```bash
+   node backend/scripts/set-database-password.js 'l-adresse-copiée'
+   ```
 
 Il n'y a aucun SQL à lancer : le site crée ses tables tout seul au premier appel.
 Elles sont dans un espace privé (`c_ode`), invisible depuis l'API publique de Supabase.
@@ -49,7 +54,7 @@ Le projet gratuit est mis en pause après environ une semaine sans activité : o
 
    | Nom | Valeur |
    |---|---|
-   | `DATABASE_URL` | L'adresse Supabase de l'étape 1 |
+   | `DATABASE_URL` | La valeur enregistrée dans `.env.live` à l'étape 1 |
    | `ADMIN_PASSWORD` | 12 caractères ou plus |
    | `PROJECTOR_PASSWORD` | 12 caractères ou plus, différent |
    | `JUDGE_TOKEN` | 24 caractères ou plus, au hasard |
@@ -57,7 +62,7 @@ Le projet gratuit est mis en pause après environ une semaine sans activité : o
    Facultatif : `ADMIN_LOGIN` (sinon `admin`), `PROJECTOR_LOGIN` (sinon `projector`), et `DATABASE_CA`
    (le certificat à télécharger dans Supabase → Database → SSL, pour vérifier aussi l'identité de la base).
 
-3. **Settings → Functions → Region** : choisir la même région que Supabase, sinon le site sera lent.
+3. La région est déjà réglée sur Paris (`"regions": ["cdg1"]` dans `vercel.json`), comme la base Supabase. Si la base est ailleurs, changer cette valeur, sinon le site sera lent.
 4. **Deploy**. Vérifier `https://votre-site/api/health`. S'il manque un réglage, son nom est affiché.
 
 Après un changement de variable, il faut redéployer.

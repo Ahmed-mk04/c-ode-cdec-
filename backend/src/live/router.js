@@ -36,10 +36,13 @@ export function createLiveRouter({ database, accounts, judgeToken, secureCookies
   const only = (...roles) => (req, _res, next) => { requireRole(req.session, ...roles); next(); };
 
   let presence = { at: 0, value: {} };
+  // When a deadline passes, every open page asks at once: one update is enough.
+  let ticking = null;
+  const tick = () => (ticking ??= store.change(() => {}).finally(() => { ticking = null; }));
   async function sync(session, known = {}) {
     let { version, epoch } = session;
     if (session.dueAt !== null && session.dueAt <= now()) {
-      await store.change(() => {});
+      await tick();
       const { rows: [meta] } = await database.query("select version, epoch from c_ode.meta where id = 1");
       version = Number(meta.version);
       epoch = Number(meta.epoch);

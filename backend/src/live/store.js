@@ -3,6 +3,7 @@ import { createWorld, memoryStorage } from "./world.js";
 export function createStore({ database, now = () => Date.now() }) {
   let cache = { version: 0, entries: new Map() };
   let world = null;
+  let line = Promise.resolve();
 
   async function load(client, version) {
     if (cache.version === version) return cache.entries;
@@ -27,8 +28,15 @@ export function createStore({ database, now = () => Date.now() }) {
       if (cache.version !== version) return createWorld({ storage: memoryStorage(entries), now });
       return (world ??= createWorld({ storage: memoryStorage(entries), now }));
     },
-    // One competition change at a time, all or nothing.
-    async change(run) {
+    // One competition change at a time, all or nothing. Changes wait for their
+    // turn here, not in PostgreSQL, where each would hold a connection and leave
+    // none for the teams that only read.
+    change(run) {
+      const turn = line.then(() => this.apply(run));
+      line = turn.catch(() => {});
+      return turn;
+    },
+    async apply(run) {
       let after;
       const result = await database.transaction(async (tx) => {
         const meta = (await tx.query("select version, epoch, due_at from c_ode.meta where id = 1 for update")).rows[0];
@@ -41,14 +49,17 @@ export function createStore({ database, now = () => Date.now() }) {
         current.tick();
         const due = current.nextDeadline();
         const next = storage.changed.size ? version + 1 : version;
-        for (const key of storage.changed) {
-          await tx.query(
-            `insert into c_ode.state (key, value, version) values ($1, $2, $3)
-             on conflict (key) do update set value = excluded.value, version = excluded.version`,
-            [key, storage.getItem(key), next]);
-        }
         if (next !== version || epoch !== Number(meta.epoch) || due !== (meta.due_at === null ? null : Number(meta.due_at))) {
-          await tx.query("update c_ode.meta set version = $1, epoch = $2, due_at = $3 where id = 1", [next, epoch, due]);
+          // A single statement: every other change is waiting for this one.
+          const keys = [...storage.changed];
+          await tx.query(
+            `with saved as (
+               insert into c_ode.state (key, value, version)
+               select key, value, $3::bigint from unnest($1::text[], $2::text[]) as entry (key, value)
+               on conflict (key) do update set value = excluded.value, version = excluded.version
+             )
+             update c_ode.meta set version = $3::bigint, epoch = $4::bigint, due_at = $5::bigint where id = 1`,
+            [keys, keys.map((key) => storage.getItem(key)), next, epoch, due]);
         }
         after = { version: next, entries: storage.entries() };
         return value;

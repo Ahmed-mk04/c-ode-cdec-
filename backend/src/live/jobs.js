@@ -74,20 +74,15 @@ const INTERNAL_ERROR = {
 };
 
 export function createJobs({ database, store, now = () => Date.now() }) {
-  const insert = (client, { id, kind, teamId, challengeId, payload }) => client.query(
-    `insert into c_ode.jobs (id, kind, team_id, challenge_id, status, payload, created_at)
-     values ($1, $2, $3, $4, 'queued', $5, $6)`, [id, kind, teamId, challengeId, payload, now()]);
-
-  function settle({ world, tx }, id, result) {
+  function settle(world, id, result) {
     const pending = world.competition.snapshot().pendingSubmissions.find((entry) => entry.id === id);
-    if (!pending) return undefined;
-    const { verdict, publicTests, hiddenTests, passed, total, duration, memory, stderr = "" } = result;
+    if (!pending) return;
+    const { verdict, publicTests, hiddenTests, passed, total, duration, memory } = result;
     world.competition.finishSubmission(id, {
       teamId: pending.teamId, challengeId: pending.challengeId, phase: pending.phase, matchId: pending.matchId,
       attemptId: pending.attemptId, code: pending.code, language: pending.language, scoring: pending.scoring,
       verdict, publicTests, hiddenTests: hiddenTests?.total ? hiddenTests : null, passed, total, duration, memory,
     });
-    return tx.query("update c_ode.sources set stderr = $2 where id = $1", [id, String(stderr).slice(0, 4000)]);
   }
 
   return {
@@ -113,8 +108,11 @@ export function createJobs({ database, store, now = () => Date.now() }) {
             attemptId: entry.attemptId ?? null, at: now(), code: `ref:${request.id}`, language: request.language, context,
           });
         } catch (error) { throw closed(error.message); }
-        await tx.query("insert into c_ode.sources (id, team_id, code) values ($1, $2, $3)", [request.id, teamId, request.code]);
-        await insert(tx, { id: request.id, kind: "submit", teamId, challengeId: entry.id, payload: jobPayload("submit", record, request) });
+        await tx.query(
+          `with source as (insert into c_ode.sources (id, team_id, code) values ($1, $2, $3))
+           insert into c_ode.jobs (id, kind, team_id, challenge_id, status, payload, created_at)
+           values ($1, 'submit', $2, $4, 'queued', $5, $6)`,
+          [request.id, teamId, request.code, entry.id, jobPayload("submit", record, request), now()]);
       });
       return { id: request.id };
     },
@@ -128,7 +126,10 @@ export function createJobs({ database, store, now = () => Date.now() }) {
         await tx.query("delete from c_ode.jobs where team_id = $1 and kind = 'run' and status <> 'running'", [teamId]);
         const { rows: [{ count }] } = await tx.query("select count(*) as count from c_ode.jobs where team_id = $1 and kind = 'run'", [teamId]);
         if (Number(count) > 1) throw new ApiError(429, "RATE_LIMITED", "Your previous run is still finishing. Try again in a moment.");
-        await insert(tx, { id: request.id, kind: "run", teamId, challengeId: entry.id, payload: jobPayload("run", record, request) });
+        await tx.query(
+          `insert into c_ode.jobs (id, kind, team_id, challenge_id, status, payload, created_at)
+           values ($1, 'run', $2, $3, 'queued', $4, $5)`,
+          [request.id, teamId, entry.id, jobPayload("run", record, request), now()]);
       });
       return { id: request.id };
     },
@@ -187,9 +188,12 @@ export function createJobs({ database, store, now = () => Date.now() }) {
     },
     async finish({ id, kind }, result) {
       if (kind === "submit") {
-        await store.change(async (scope) => {
-          await settle(scope, id, result);
-          await scope.tx.query("update c_ode.jobs set status = 'done', payload = null, lease = null where id = $1", [id]);
+        await store.change(async ({ world, tx }) => {
+          settle(world, id, result);
+          await tx.query(
+            `with source as (update c_ode.sources set stderr = $2 where id = $1)
+             update c_ode.jobs set status = 'done', payload = null, lease = null where id = $1`,
+            [id, String(result.stderr ?? "").slice(0, 4000)]);
         });
       } else {
         const shown = result === INTERNAL_ERROR
